@@ -195,6 +195,11 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 | `--dry-run` | Enumerates eligible files and reports planned paths without creating the destination. Encryption options are checked too. |
 | `--json` | Requests the JSON result envelope. The current implementation emits the envelope for backup operations in both modes. |
 
+## Runbooks
+
+- [`docs/runbooks/operator.md`](docs/runbooks/operator.md): roles, approvals by role, daily checks, the weekly runner recertification and where alerts arrive.
+- [`docs/runbooks/incident.md`](docs/runbooks/incident.md): leaked secret, runaway cost, Gateway down, bad merge and stuck run, each with detection, first action, who approves and rollback.
+
 ## Repository layout
 
 ```text
@@ -212,6 +217,7 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 ├── docs/
 │   ├── TEAM-DELIVERY-v8.md         # Draft delivery policy and ordered gates
 │   ├── agent-engineers-extract.md  # Phase 7 concepts kept from Agent-Engineers
+│   ├── runbooks/                   # Operator and incident runbooks
 │   ├── templates/                  # Reusable run-guide template
 │   └── assets/                     # README images
 ├── AGENTS.md                       # Guidance for coding agents
