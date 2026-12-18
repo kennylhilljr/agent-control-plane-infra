@@ -937,7 +937,7 @@
     {
       "status": "met",
       "target": "no merge bypasses required verification",
-      "value": "0 of 28 merged units (23 M0, 5 M1) reached the merge queue without passing gates and an approved review"
+      "value": "0 of 28 merged units (23 M0, 5 M1) reached the merge queue without passing gates and an approved review; the 7 operator commits made directly to the target branch during M0 changed only AGENTS.md, README.md and a header image (no source or tests) and are counted as interventions"
     },
     {
       "status": "met",
