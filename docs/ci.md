@@ -16,7 +16,7 @@ git config core.hooksPath githooks
 
 To bump an action, resolve the new tag to its commit (`gh api repos/actions/checkout/git/ref/tags/v4.4.0 --jq .object.sha`; for an annotated tag, follow `.object.url` to the commit) and update both the SHA and the comment.
 
-The job is named `check` in each matrix leg (`check (3.11)` and `check (3.13)`). Both are required status checks on `main` through the repository ruleset "main: require check" (2026-12-17, #89), which has no other rules: no required approvals and no force-push or deletion blocks.
+The job is named `check` in each matrix leg (`check (3.11)` and `check (3.13)`). Both are required status checks on `main` through the repository ruleset "main: require check" (2026-12-17, #89). The ruleset has no other rules.
 
 ## Later gates
 

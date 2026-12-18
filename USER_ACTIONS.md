@@ -10,6 +10,7 @@ validation, and verification.
 2. Choose how to preserve current uncommitted work in
    `my-research-mcp-server`. Recommended: a dedicated migration checkpoint
    branch with separate commits for specification and partial implementation.
+   **Done 2026-12-17:** approved (#55); the checkpoint itself is #56.
 3. Confirm the local backup destination. **Confirmed 2026-09-24:**
    `/Users/bkh223/AgentPlatformBackups`, outside Git and protected with
    owner-only permissions.
@@ -97,6 +98,10 @@ Required decisions/actions:
 4. Decide whether remote access is required. If yes, choose an approved
    Tailscale/TLS topology; do not expose the Gateway directly to the public
    internet.
+5. Done 2026-12-17: approved the conductor and specialist agent roster as
+   recommended (#62), with each agent's spending limit set to last month's
+   actual spend plus 100 percent, reviewed after a month. #66 and #67
+   implement it.
 
 ## Provider retention decisions
 
@@ -110,7 +115,8 @@ Required decisions/actions:
 6. Confirm that direct OpenAI API coding is disabled unless an API-only use case
    is documented.
 7. OpenRouter: parked by operator decision 2026-10-18 (mostly Claude and Codex
-   in use; Gemini, Groq and Kimi cover economical work). The adapter remains,
+   in use; Gemini, Groq and Kimi cover economical work; Kimi was retired
+   2026-12-17). The adapter remains,
    gated off by policy (`policy_not_approved`).
 8. Codex: the ChatGPT plan hit its usage limit during certification
    (2026-09-24, reset within minutes). Decide whether the plan's limits suit
@@ -129,7 +135,10 @@ Required decisions/actions:
 2. Review the pilot's cost, quality, escalation, and intervention report.
 3. Approve wider rollout or require corrections.
 4. Approve Agent-Engineers service shutdown only after the pilot passes.
-5. Approve archival retention and the future deletion date.
+5. Approve archival retention and the future deletion date. Done 2026-12-17
+   (#82): keep the archived Agent-Engineers repository and the local backup
+   read-only for 12 months and never delete them automatically; after 12
+   months the operator decides.
 
 ## Normal ongoing operation
 
@@ -142,3 +151,7 @@ Intervene only when:
 - a merge conflict requires product judgment;
 - a provider requires new credentials or terms acceptance;
 - the system proposes enabling a beta or experimental feature.
+
+Decided 2026-12-17: remote/cloud workers (#94) and experimental Swarm (#96)
+stay off. Revisit them together only after the DAG reliability target holds
+for two consecutive milestones, starting with one repository.

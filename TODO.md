@@ -118,7 +118,7 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
 - [x] **MANUAL** Configure Kimi credential.
   Stored in the macOS Keychain 2026-10-18 (account recharged by the operator). Certified on `kimi-k2.7-code`; the probe sends no temperature (`kimi-k3` accepts only 1).
 - [x] **AUTO** Benchmark Kimi against Gemini on long-context tasks. Issue #58.
-  2026-12-17: not needed; Kimi was retired without a benchmark (#59), so #58 closed as not planned.
+  2026-12-17: not run and no longer needed; Kimi was retired without a benchmark (#59), so #58 closed as not planned. Marked complete because nothing remains to do.
 - [~] **APPROVAL** Retain or retire Kimi based on benchmark. Issues #59, #60.
   2026-12-17: decided, retire Kimi (#59). Applying it (routing, config, certification, credential rotation) is #60.
 - [x] **AUTO** Remove Windsurf and Pi from all active inventories and routes.
@@ -272,11 +272,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   percent, a ruff lint and a strict mypy type check (a missing tool fails
   unless `ALLOW_NO_DEV_TOOLS=1`), and `.github/dependabot.yml` covers GitHub Actions
   and pip. 2026-11-24: `.github/workflows/check.yml` runs that script on
-  pushes and pull requests to `main`. Still open (see `docs/ci.md`): making
-  `check` a required status check on `main`, formatter, diff coverage,
-  dependency vulnerability and SBOM gates. 2026-12-17: a repository ruleset
-  makes both `check` jobs required status checks on `main` (#89); formatter,
-  diff coverage, dependency vulnerability and SBOM gates remain.
+  pushes and pull requests to `main`. 2026-12-17: a repository ruleset makes
+  both `check` jobs required status checks on `main` (#89). Still open (see
+  `docs/ci.md`): formatter, diff coverage, dependency vulnerability and SBOM
+  gates.
 - [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
   2026-10-18: launchd agent `local.openclaw-ecc-orchestrator.recertify` runs
@@ -288,7 +287,7 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 - [ ] **AUTO** Add one application repository at a time. Issue #92.
 - [ ] **APPROVAL** Enable remote/cloud workers after security review. Issues #93, #94.
   2026-12-17: decided to keep remote/cloud workers off (#94); revisit together
-  with Swarm.
+  with Swarm, under the same conditions as the next item.
 - [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met. Issues #95, #96.
   2026-12-17: decided to keep Swarm off (#96); revisit only after the
   reliability target holds for two consecutive milestones, starting with one
