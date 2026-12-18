@@ -25,7 +25,8 @@ subcommand that changes state accepts `--dry-run`; use it first.
 Until #63 names a second human operator, the owner is the only human role
 holder. OpenClaw ownership is coordination, not a security boundary
 (`MIGRATION_SPEC.md` section 6, invariant 9): separate agents keep separate
-credentials.
+credentials. `AGENTS.md`, `MIGRATION_SPEC.md` and `USER_ACTIONS.md` say "the
+operator" for the decisions this runbook gives to the owner role.
 
 ## Approvals by role
 
@@ -121,7 +122,7 @@ checkout; it exits 0 when the gate is met and 1 otherwise.
 | pending orchestrator approvals | ECC tab in the OpenClaw Control UI, `bin/ecc-decide list` | role in "Approvals by role" |
 | run attention (`needs_user`, `long_running`, `hung` cancellations, `unit.health`) | ECC tab, `bin/ecc status`, `bin/ecc events tail` | operator triages, owner decides |
 | owner decisions from bots | GitHub issues with the owner-decision label named in `TODO.md` (notifications from the repository) | owner |
-| failed checks and secret scans | the `check` status on the pull request or `main` | bot fixes; owner for what `AGENTS.md` reserves to the operator |
+| failed checks and secret scans | the `check` status on the pull request or `main` | bot fixes; owner for what `AGENTS.md` reserves to the operator (the owner role) |
 | Gateway and channel problems | `openclaw status`, `openclaw logs`, a Control UI that stops connecting | operator triages, owner restarts |
 
 No alert goes to email, chat or phone outside these surfaces. Adding one is a
