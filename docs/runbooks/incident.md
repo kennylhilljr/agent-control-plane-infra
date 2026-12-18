@@ -26,14 +26,15 @@ issue, log, transcript, inventory or model prompt.
   flagging a credential-shaped value; GitHub secret scanning; a provider's
   own leak notice; a person spotting it.
 - **First action:** the owner revokes or rotates the credential at the
-  provider, before cleaning up the copy, because a published value may
-  already be cached. Then stores the replacement only in the macOS
+  provider, recommended before cleaning up the copy, because a published
+  value may already be cached. Then stores the replacement only in the macOS
   Keychain (loaded through `bin/with-keychain-secrets`) or the OpenClaw
   secret store, never in a file in Git. Anyone who finds a leak tells the
   owner by naming the credential and the location, not the value.
-  `MIGRATION_SPEC.md` section 14 (revoke only after replacement runners pass
-  certification) covers planned rotation; for a leak the owner decides the
-  order, and revoking before recertifying is the recommended choice.
+  `MIGRATION_SPEC.md` section 14 says credentials are not revoked until
+  replacement runners pass live certification, for migration-phase
+  revocation; for a leak the owner decides the order, and revoking before
+  recertifying is the recommended choice.
 - **Who approves:** owner (secret access). Removing the value from Git
   history needs a force push, which is also owner only; a revoked credential
   makes the old copy useless, so history rewriting is optional.
@@ -55,15 +56,15 @@ retrying, or a model routed above its tier.
   Interrupt the `ecc drive` (or `dispatch`) process that is running; its run
   state is durable and the same command continues it later. If the spend
   comes from an OpenClaw agent rather than a run, tell the owner, who stops
-  that agent's work in OpenClaw. Then find the unit or agent with `bin/ecc status
-  --config <config> --run-id <run>`.
-- **Who approves:** any operator may stop a run; the owner stops an agent. Raising a
-  budget, a spending limit or a unit's tier, or changing routing, is an owner
-  decision.
+  that agent's work in OpenClaw. Then find the unit or agent with
+  `bin/ecc status --config <config> --run-id <run>`.
+- **Who approves:** any operator may stop a run; the owner stops an agent.
+  Raising a budget, a spending limit or a unit's tier, or changing routing,
+  is an owner decision.
 - **Rollback:** resume the stopped work with the same `ecc drive` command
   (or `bin/ecc resume --config <config> --run-id <run> --unit <unit>` for one
-  unit in `needs_user` or `failed`) once the cause is fixed. Lower budgets stay in
-  place until the owner raises them.
+  unit in `needs_user` or `failed`) once the cause is fixed. Lower budgets
+  stay in place until the owner raises them.
 
 ## Gateway down
 

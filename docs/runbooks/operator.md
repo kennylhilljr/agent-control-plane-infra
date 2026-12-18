@@ -25,8 +25,9 @@ subcommand that changes state accepts `--dry-run`; use it first.
 Until #63 names a second human operator, the owner is the only human role
 holder. OpenClaw ownership is coordination, not a security boundary
 (`MIGRATION_SPEC.md` section 6, invariant 9): separate agents keep separate
-credentials. `AGENTS.md`, `MIGRATION_SPEC.md` and `USER_ACTIONS.md` say "the
-operator" for the decisions this runbook gives to the owner role.
+credentials. Where `AGENTS.md`, `MIGRATION_SPEC.md` or `USER_ACTIONS.md`
+reserve a decision to "the operator", this runbook gives it to the owner
+role.
 
 ## Approvals by role
 
@@ -42,6 +43,7 @@ Decided by the owner on 2026-12-17 (#64):
 | deployments, including OpenClaw upgrades and rollbacks | owner |
 | merging a low-risk pull request whose CI is green | bot (or owner) |
 | dependency installation | bot (or owner) |
+| restarting the Gateway, stopping an OpenClaw agent | owner |
 | any other merge, and anything not listed | owner |
 
 "Low risk" follows each repository's `AGENTS.md`. In this repository that is
