@@ -63,7 +63,7 @@ class AgentEngineersExtractTests(unittest.TestCase):
 
     def test_records_source_revisions(self) -> None:
         """AE-EXTRACT-04: the doc records the Agent-Engineers and orchestrator commits it read."""
-        self.assertRegex(self.text, r"Agent-Engineers was read read-only at commit `[0-9a-f]{7,40}`")
+        self.assertRegex(self.text, r"Agent-Engineers was read at commit `[0-9a-f]{7,40}`")
         self.assertRegex(self.text, r"`openclaw-ecc-orchestrator` at commit `[0-9a-f]{7,40}`")
 
     def test_no_home_paths_contact_details_or_credentials(self) -> None:
