@@ -281,6 +281,9 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   evidence (#88). Still open (see `docs/ci.md`): formatter, diff coverage,
   dependency vulnerability gates and uploading the SBOM as a CI artifact.
 - [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
+  2026-12-18: backup, restore and upgrade runbooks are in `docs/runbooks/`
+  (#90); the restore runbook was rehearsed against a disposable checkpoint.
+  Operator and incident runbooks remain (#91).
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
   2026-10-18: launchd agent `local.openclaw-ecc-orchestrator.recertify` runs
   `bin/recertify-weekly` Sundays 09:00 (certification lasts 7 days; each run
