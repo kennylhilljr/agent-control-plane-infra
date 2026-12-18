@@ -75,7 +75,18 @@ TOOL_STATUSES = ("pass", "fail", "incomplete", "error")
 SHELL_RC_STATUSES = ("complete", "incomplete")
 # The startup files in the home folder. Files they source (for example
 # ~/.zshrc.d/*) and system-wide files under /etc are not read here.
-SHELL_RC_FILES = (".zshrc", ".zprofile", ".zshenv", ".zlogin", ".zlogout", ".bashrc", ".bash_profile", ".profile")
+SHELL_RC_FILES = (
+    ".zshrc",
+    ".zprofile",
+    ".zshenv",
+    ".zlogin",
+    ".zlogout",
+    ".bashrc",
+    ".bash_profile",
+    ".bash_login",
+    ".bash_logout",
+    ".profile",
+)
 NEEDLE = re.compile(rb"agent[-_]?engineers", re.IGNORECASE)
 DEPENDENCY_TOOL = Path("scripts") / "scan_agent_engineers_deps.py"
 DEPENDENCY_TOOL_TIMEOUT = 1800.0
