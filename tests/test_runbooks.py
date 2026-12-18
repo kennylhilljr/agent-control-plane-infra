@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNBOOKS = ROOT / "docs" / "runbooks"
+OPERATOR = RUNBOOKS / "operator.md"
+INCIDENT = RUNBOOKS / "incident.md"
+INCIDENTS = (
+    "Leaked secret",
+    "Runaway cost",
+    "Gateway down",
+    "Bad merge",
+    "Stuck run",
+)
+FIELDS = ("Detection", "First action", "Who approves", "Rollback")
+OPERATOR_SECTIONS = (
+    "Roles",
+    "Approvals by role",
+    "Daily checks",
+    "Weekly recertification",
+    "Where alerts arrive",
+)
+OWNER_ONLY = (
+    "secret access",
+    "network access",
+    "destructive filesystem operations",
+    "database migrations",
+    "force pushes",
+    "deployments",
+)
+
+
+def h2_sections(text: str) -> dict[str, str]:
+    """Return the body under each `## Title` heading."""
+    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    return {parts[i].strip(): parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+class RunbookTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.operator = OPERATOR.read_text(encoding="utf-8")
+        self.incident = INCIDENT.read_text(encoding="utf-8")
+
+    def test_readme_links_both_runbooks(self) -> None:
+        """RUNBOOK-01: README.md links the operator and incident runbooks."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("(docs/runbooks/operator.md)", readme)
+        self.assertIn("(docs/runbooks/incident.md)", readme)
+
+    def test_operator_runbook_sections(self) -> None:
+        """RUNBOOK-02: the operator runbook covers roles, approvals, daily checks, recertification and alerts."""
+        self.assertEqual(tuple(h2_sections(self.operator)), OPERATOR_SECTIONS)
+
+    def test_owner_only_approvals_match_the_recorded_decision(self) -> None:
+        """RUNBOOK-03: every owner-only category from #64 maps to the owner; the bot gets exactly two."""
+        table = h2_sections(self.operator)["Approvals by role"]
+        rows = [
+            [c.strip() for c in line.strip().strip("|").split("|")]
+            for line in table.splitlines()
+            if line.startswith("|") and not line.startswith("| ---")
+        ][1:]
+        for category in OWNER_ONLY:
+            matches = [r for r in rows if r[0].startswith(category)]
+            self.assertEqual(len(matches), 1, category)
+            self.assertEqual(matches[0][1], "owner", category)
+        bot_rows = [r[0] for r in rows if r[1].startswith("bot")]
+        self.assertEqual(len(bot_rows), 2, bot_rows)
+        self.assertTrue(any("CI is green" in r for r in bot_rows))
+        self.assertTrue(any(r == "dependency installation" for r in bot_rows))
+
+    def test_each_incident_has_the_four_fields(self) -> None:
+        """RUNBOOK-04: every incident lists detection, first action, who approves and rollback, in order."""
+        sections = h2_sections(self.incident)
+        self.assertEqual(tuple(sections), INCIDENTS)
+        for name, body in sections.items():
+            labels = re.findall(r"^- \*\*(.+?):\*\*", body, flags=re.M)
+            self.assertEqual(tuple(labels), FIELDS, name)
+
+    def test_relative_links_resolve(self) -> None:
+        """RUNBOOK-05: relative Markdown links in the runbooks point at files that exist."""
+        for doc in (OPERATOR, INCIDENT):
+            for target in re.findall(r"\]\(([^)#:]+)\)", doc.read_text(encoding="utf-8")):
+                self.assertTrue((doc.parent / target).exists(), f"{doc.name}: {target}")
+
+    def test_no_personal_details(self) -> None:
+        """RUNBOOK-06: the public runbooks name roles only: no home paths, emails or @handles."""
+        for doc in (OPERATOR, INCIDENT):
+            text = doc.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r"/(?:Users|home)/\w", text), doc.name)
+            self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.\w", text), doc.name)
+            self.assertIsNone(re.search(r"(?<![\w`])@[A-Za-z0-9-]+", text), doc.name)
+
+
+if __name__ == "__main__":
+    unittest.main()
