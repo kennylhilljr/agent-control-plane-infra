@@ -146,6 +146,27 @@ class RepositoryTests(FileScanTestCase):
         self.assertIn("dependency link", found["shared/node_modules"]["evidence"])
         self.assertIn("viaalias/.venv", found)
 
+    def test_links_inside_a_symlinked_dependency_folder_are_checked(self) -> None:
+        shared = self.system / "shared"
+        (shared / "nm").mkdir(parents=True)
+        os.symlink(self.legacy, shared / "nm" / "dep")
+        self.put(shared / "env" / "lib" / "python3.11" / "site-packages" / "x.pth", str(self.legacy) + "\n")
+        repo = self.repo("hoisted")
+        os.symlink(shared / "nm", repo / "node_modules")
+        os.symlink(shared / "env", repo / ".venv")
+        os.symlink(shared / "nm", self.repo("hoisted2") / "node_modules")
+        report = self.scan()
+        found = self.by_id(report, "repository-reference")
+        self.assertIn("hoisted/node_modules/dep", found)
+        self.assertIn("hoisted/.venv/lib/python3.11/site-packages/x.pth", found)
+        self.assertNotIn("hoisted/node_modules", found)
+        self.assertNotIn("hoisted2/node_modules/dep", found)
+
+    def test_unrelated_ancestor_output_argument_is_not_stripped(self) -> None:
+        strip = self.module._strip_scanner_invocation
+        self.assertEqual(strip("tool --output ~/agent-engineers/x"), "tool --output ~/agent-engineers/x")
+        self.assertNotIn("agent-engineers", strip("python3 scan_agent_engineers_deps.py --output inv/agent-engineers-d.json"))
+
     def test_symlink_to_folder_above_a_scanned_root_is_partial(self) -> None:
         os.symlink(self.home, self.repo("loop") / "home-link")
         report = self.scan()

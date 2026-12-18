@@ -304,6 +304,8 @@ _OUTPUT_ARGUMENT = re.compile(r"--output(?:=|\s+)\S+")
 
 def _strip_scanner_invocation(command: str) -> str:
     """Remove the scanner's own file name and its --output path from a command line."""
+    if SCANNER_NAME not in command.lower():
+        return command
     command = _OUTPUT_ARGUMENT.sub("", command)
     return re.sub(re.escape(SCANNER_NAME), "", command, flags=re.IGNORECASE)
 
@@ -366,6 +368,7 @@ class DependencyScanner:
         self.reported_labels: set[str] = set()
         self.repo_skips: dict[str, int] = {}
         self.walked_real: set[str] = set()
+        self.linked_dependency_real: set[str] = set()
 
     # ------------------------------------------------------------------ helpers
 
@@ -997,6 +1000,7 @@ class DependencyScanner:
                             files.append(".git/config")
                         elif child.is_symlink():
                             self._link_terms(child, walk_shown / relative / name, src, visit)
+                            self._linked_dependency_folder(child, walk_shown / relative / name, src, visit)
                         else:
                             self._dependency_links(child, walk_shown / relative / name, src, visit)
                         continue
@@ -1041,14 +1045,39 @@ class DependencyScanner:
         if terms:
             visit(link, self.display(shown), terms, ["symlink target", "dependency link"])
 
+    def _linked_dependency_folder(
+        self,
+        link: Path,
+        shown: Path,
+        src: Source,
+        visit: Callable[[Path, str, list[str], list[str]], None],
+    ) -> None:
+        """Check the links and install metadata inside the folder a symlinked dependency folder points to."""
+        try:
+            real = os.path.realpath(link)
+        except OSError:
+            src.skip(self.display(shown), "unresolved symlink")
+            return
+        if not os.path.isdir(real):
+            return
+        if real in self.linked_dependency_real:
+            return
+        self.linked_dependency_real.add(real)
+        self._dependency_links(Path(real), shown, src, visit, layout=link.name)
+
     def _dependency_links(
         self,
         folder: Path,
         shown: Path,
         src: Source,
         visit: Callable[[Path, str, list[str], list[str]], None],
+        layout: str | None = None,
     ) -> None:
         """Check the links and install metadata inside a skipped dependency folder.
+
+        layout is the folder's role ("node_modules", ".venv" or "venv"); it
+        defaults to the folder name and differs when a symlinked dependency
+        folder resolves to a folder with another name.
 
         npm links (node_modules/<name> or node_modules/@scope/<name> symlinks)
         and editable Python installs (.pth, .egg-link and direct_url.json in
@@ -1056,13 +1085,14 @@ class DependencyScanner:
         the repository itself naming it.
         """
         candidates: list[Path] = []
+        layout = layout or folder.name
         try:
-            if folder.name == "node_modules":
+            if layout == "node_modules":
                 for entry in folder.iterdir():
                     candidates.append(entry)
                     if entry.name.startswith("@") and entry.is_dir() and not entry.is_symlink():
                         candidates.extend(entry.iterdir())
-            elif folder.name in (".venv", "venv"):
+            elif layout in (".venv", "venv"):
                 for site in folder.glob("lib/python*/site-packages"):
                     for entry in site.iterdir():
                         if entry.name.endswith(DEPENDENCY_METADATA_SUFFIXES) or entry.is_symlink():
