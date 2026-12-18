@@ -39,11 +39,20 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   keeping secret counts and token usage. Does not resolve the Agent-Engineers
   credential triage below.
 - [!] **AUTO** Scan reports and repositories for committed secrets. Issue #57.
-  Blocked on credential triage: the three new/current repositories pass, but
-  Agent-Engineers contains 23 findings. Its ignored `.env`, generated `.env`,
-  and generated private key are not Git-tracked but may be live credentials;
-  tracked documentation/workflow findings require false-positive review before
-  archive or migration.
+  Triaged in `inventories/agent-engineers-secret-triage-2026-12.json`: the
+  three new/current repositories pass; Agent-Engineers has 23 working-tree and
+  26 history occurrences, 21 unique findings. Six (documentation curl examples
+  and a public Supabase demo JWT) are verified placeholders. Fifteen stay
+  `possibly_live` and need Kenny's rotation in Phase 7 issue #79: `api_token`
+  (finding-0021, an Atlassian token in the public Git history of
+  `slack-jira-bridge/config.yaml`, rotate first), the ignored `.env` keys
+  `ANTHROPIC_API_KEY`, `ARCADE_API_KEY`, `ASSISTANTS_API_KEY`,
+  `GEMINI_API_KEY`, `GROQ_API_KEY`, `JIRA_API_TOKEN`, `JIRA_OAUTH_CLIENT_ID`,
+  `JIRA_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `OPENAI_API_KEY`,
+  `OPENROUTER_API_KEY`, `SLACK_BOT_TOKEN`, `ALEXA_CLIENT_SECRET` (HomeSentinel
+  `.env`) and the untracked HomeSentinel TLS private key (finding-0020). The
+  separate nested repositories under `generations/` were scanned in the working
+  tree only, not their own histories.
 
 ## Phase 1 — OpenClaw 2.0 upgrade
 
