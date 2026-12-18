@@ -101,7 +101,8 @@ for name, digest in manifest["files"].items():
     if st.st_size != meta["size"] or f"{stat.S_IMODE(st.st_mode):04o}" != meta["mode"]:
         bad.append(("size-or-mode", name))
 extra = sorted(str(p.relative_to(root)) for p in root.rglob("*")
-               if p.is_file() and str(p.relative_to(root)) not in manifest["files"])
+               if p.is_file() and not p.is_symlink()
+               and str(p.relative_to(root)) not in manifest["files"])
 print(json.dumps({"files": len(manifest["files"]), "problems": len(bad),
                   "problem_kinds": sorted({k for k, _ in bad}), "extra_files": len(extra),
                   "symlinks_left_out": len(manifest.get("symlinks", {}))}, indent=2, sort_keys=True))
@@ -115,9 +116,10 @@ Expect `"problems": 0`, `"extra_files": 0` and exit 0. On a failure, the script 
 
 ## 4. Check that the restored state is readable
 
-Point OpenClaw at the restored copy with environment variables. Both are set explicitly so nothing falls back to `~/.openclaw`:
+Point OpenClaw at the restored copy with environment variables. Both are set explicitly so nothing falls back to `~/.openclaw`, and a Gateway URL left over in the shell is cleared so no call goes to another Gateway:
 
 ```bash
+unset OPENCLAW_GATEWAY_URL
 export OPENCLAW_STATE_DIR="$WORK/state/openclaw"
 export OPENCLAW_CONFIG_PATH="$WORK/state/openclaw/openclaw.json"
 openclaw doctor --lint
@@ -157,6 +159,7 @@ OPENCLAW_SKIP_CHANNELS=1 OPENCLAW_SKIP_CRON=1 \
 In a second terminal, export the same two `OPENCLAW_*` variables plus the port, so that commands without a `--port` option (such as `cron list`) reach the isolated Gateway and never the production one:
 
 ```bash
+unset OPENCLAW_GATEWAY_URL
 export OPENCLAW_STATE_DIR="$WORK/state/openclaw"
 export OPENCLAW_CONFIG_PATH="$WORK/state/openclaw/openclaw.json"
 export OPENCLAW_GATEWAY_PORT=18999
@@ -198,7 +201,7 @@ Only with the operator's explicit approval for this checkpoint, and only after s
    openclaw gateway status
    ```
 
-2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4, skipping its step 5 restart.
+2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4. Skip its step 1 (it needs a running Gateway) and its step 5 restart; the Gateway stays stopped on purpose.
 
 3. Move the live state aside and the restored state into place. Both stay on disk:
 
