@@ -1,0 +1,1782 @@
+{
+  "active_consumer_count": 25,
+  "collected_at": "2026-12-20T03:02:12+00:00",
+  "commands": [
+    "read ~/Documents/GitHub/agent-engineers/pyproject.toml",
+    "read ~/Documents/GitHub/agent-engineers/package.json",
+    "read ~/Documents/GitHub/agent-engineers/**/*.plist Label",
+    "launchctl list",
+    "launchctl print system",
+    "read ~/Library/LaunchAgents/*.plist",
+    "read /Library/LaunchAgents/*.plist",
+    "read /Library/LaunchDaemons/*.plist",
+    "crontab -l",
+    "read /etc/crontab",
+    "read /usr/lib/cron/tabs/root",
+    "osascript -l JavaScript (System Events login items: name and path)",
+    "sfltool dumpbtm",
+    "ps -axww -o pid=,ppid=,command=",
+    "read ~/.openclaw/** (except logs/, tmp/ and backups folders)",
+    "openclaw cron list --all --json --timeout 15000",
+    "read ~/Documents/GitHub/*/** (plus .git/config and .gitmodules of each repository)",
+    "gh api -X GET repos/kennylhilljr/Agent-Engineers",
+    "gh api -X GET repos/kennylhilljr/Agent-Engineers/actions/workflows?per_page=100&page=1",
+    "gh api -X GET repos/kennylhilljr/Agent-Engineers/hooks?per_page=100&page=1",
+    "gh api -X GET repos/kennylhilljr/Agent-Engineers/keys?per_page=100&page=1"
+  ],
+  "consumers": [
+    {
+      "activity": "active",
+      "checkpoint": "none",
+      "description": "Performance Benchmarks (AI-248), state active",
+      "evidence": [
+        "state active"
+      ],
+      "identifier": ".github/workflows/benchmarks.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 236010698 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none",
+      "description": "CI, state active",
+      "evidence": [
+        "state active"
+      ],
+      "identifier": ".github/workflows/ci.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 235698239 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none",
+      "description": "Deploy to Production, state active",
+      "evidence": [
+        "state active"
+      ],
+      "identifier": ".github/workflows/deploy-production.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 235698728 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none",
+      "description": "Deploy to Staging, state active",
+      "evidence": [
+        "state active"
+      ],
+      "identifier": ".github/workflows/deploy-staging.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 235698115 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none",
+      "description": "Deploy Documentation, state active",
+      "evidence": [
+        "state active"
+      ],
+      "identifier": ".github/workflows/docs.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 234795499 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none",
+      "description": "Merge Conflict Check, state active",
+      "evidence": [
+        "state active"
+      ],
+      "identifier": ".github/workflows/merge-conflict-check.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 235532488 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "inactive",
+      "checkpoint": "none",
+      "description": "Dependency Security Audit, state disabled_inactivity",
+      "evidence": [
+        "state disabled_inactivity"
+      ],
+      "identifier": ".github/workflows/security.yml",
+      "kind": "github-workflow",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "github-workflows",
+      "undo": "gh workflow enable 235532518 --repo kennylhilljr/Agent-Engineers"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "copy of the plist",
+      "description": "launchd-agent running zsh (RunAtLoad, KeepAlive)",
+      "evidence": [
+        "KeepAlive",
+        "RunAtLoad",
+        "loaded in launchctl list"
+      ],
+      "identifier": "com.homesentinel.backend",
+      "kind": "launchd-agent",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "launchd-user-agents",
+      "undo": "launchctl bootstrap gui/501 ~/Library/LaunchAgents/com.homesentinel.backend.plist, then launchctl enable gui/501/com.homesentinel.backend if it was disabled by label"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "copy of the plist",
+      "description": "launchd-agent running node (RunAtLoad, KeepAlive)",
+      "evidence": [
+        "KeepAlive",
+        "RunAtLoad",
+        "loaded in launchctl list"
+      ],
+      "identifier": "com.homesentinel.frontend",
+      "kind": "launchd-agent",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "launchd-user-agents",
+      "undo": "launchctl bootstrap gui/501 ~/Library/LaunchAgents/com.homesentinel.frontend.plist, then launchctl enable gui/501/com.homesentinel.frontend if it was disabled by label"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "copy of the plist",
+      "description": "launchd-agent running node (RunAtLoad, KeepAlive)",
+      "evidence": [
+        "KeepAlive",
+        "RunAtLoad",
+        "loaded in launchctl list"
+      ],
+      "identifier": "com.truecourse.server",
+      "kind": "launchd-agent",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "launchd-user-agents",
+      "undo": "launchctl bootstrap gui/501 ~/Library/LaunchAgents/com.truecourse.server.plist, then launchctl enable gui/501/com.truecourse.server if it was disabled by label"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/architect/agent/codex-home/.tmp/plugins-backup-dsA9SA/repo/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/architect/agent/codex-home/.tmp/plugins/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "binary file"
+      ],
+      "identifier": "~/.openclaw/agents/architect/agent/openclaw-agent.sqlite",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/coder/agent/codex-home/.tmp/plugins-backup-lxOXXN/repo/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/coder/agent/codex-home/.tmp/plugins/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/main/agent/codex-home/.tmp/plugins/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/ops/agent/codex-home/.tmp/plugins/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "binary file"
+      ],
+      "identifier": "~/.openclaw/agents/ops/agent/openclaw-agent.sqlite",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "binary file"
+      ],
+      "identifier": "~/.openclaw/agents/ops/agent/openclaw-agent.sqlite-wal",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "binary file"
+      ],
+      "identifier": "~/.openclaw/agents/ops/agent/openclaw-agent.sqlite.pre-startup-migration-42eb2273-32d7-8c64-81cc-7142bc3d0d8f.bak",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "~/.openclaw/agents/researcher/agent/codex-home/.tmp/plugins/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "binary file"
+      ],
+      "identifier": "~/.openclaw/state/openclaw.sqlite",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "binary file"
+      ],
+      "identifier": "~/.openclaw/state/openclaw.sqlite.pre-startup-migration-42eb2273-32d7-8c64-81cc-7142bc3d0d8f.bak",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json.bak",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json.bak-20261219-215055",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json.bak-20261219T182047",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json.bak-20261219T190444",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json.bak-20261219T214845",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/kenny-questions.json.bak-20261219T214901",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation or transcript"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/ops-issue-sweep.md",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/memory/ops-issue-sweep.md.bak-20261219T214901",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/scripts/deps-audit.sh",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/scripts/ops-sweep-classify.py",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "agent-platform backup of ~/.openclaw",
+      "description": "openclaw-config file mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "config or unclassified file"
+      ],
+      "identifier": "~/.openclaw/workspace-ops/scripts/ops-sweep-classify.py.bak-20261219",
+      "kind": "openclaw-config",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "openclaw-files",
+      "undo": "restore ~/.openclaw from the agent-platform backup checkpoint taken before the change"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "ps -o command= output and lsof -a -p <pid> -d cwd output for the pid saved outside the repository",
+      "description": "running process node",
+      "evidence": [
+        "match in arguments (not recorded)",
+        "running process"
+      ],
+      "identifier": "pid 4999",
+      "kind": "process",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "processes",
+      "undo": "start it again with the saved command line from the saved working directory, or from its launcher"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "ps -o command= output and lsof -a -p <pid> -d cwd output for the pid saved outside the repository",
+      "description": "running process esbuild",
+      "evidence": [
+        "running process"
+      ],
+      "identifier": "pid 6978",
+      "kind": "process",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "disable",
+      "source": "processes",
+      "undo": "start it again with the saved command line from the saved working directory, or from its launcher"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "agent instruction file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/AGENTS.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/HANDOFF_TO_CLAUDE.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/MIGRATION_SPEC.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/TODO.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/USER_ACTIONS.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v1.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v2.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v3.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v4.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v5.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v6.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/docs/specs/TEAM-DELIVERY-v7.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "committed evidence in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "committed evidence"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/inventories/latest.json",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "committed evidence in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "committed evidence"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/inventories/runner-certification-2026-09-24.json",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/.claude/worktrees/sdd-implementation/src/agent_platform/cli.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "agent instruction file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "agent-control-plane-infra/AGENTS.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/HANDOFF_TO_CLAUDE.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/MIGRATION_SPEC.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/README.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/TODO.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/USER_ACTIONS.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/agent-engineers-extract.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/definition-of-done.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v1.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v2.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v3.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v4.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v5.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v6.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "agent-control-plane-infra/docs/specs/TEAM-DELIVERY-v7.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "committed evidence in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "committed evidence"
+      ],
+      "identifier": "agent-control-plane-infra/inventories/agent-engineers-secret-triage-2026-12.json",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-dashboard",
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "committed evidence in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "committed evidence"
+      ],
+      "identifier": "agent-control-plane-infra/inventories/latest.json",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "committed evidence in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "committed evidence"
+      ],
+      "identifier": "agent-control-plane-infra/inventories/runner-certification-2026-09-24.json",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "executable bit in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "executable bit"
+      ],
+      "identifier": "agent-control-plane-infra/scripts/check_inventories.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "the dependency scanner itself in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "the dependency scanner itself"
+      ],
+      "identifier": "agent-control-plane-infra/scripts/scan_agent_engineers_deps.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers",
+        "agentengineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/src/agent_platform/cli.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/src/agent_platform/retirement.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/tests/adversarial/test_retirement_leakage.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_agent_engineers_extract.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agentengineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_agent_engineers_secret_triage.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-dashboard",
+        "agent-engineers",
+        "agentengineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_cli_retirement.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_retirement.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_retirement_docs.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "the dependency scanner itself in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "the dependency scanner itself"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_scan_agent_engineers_deps.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "the dependency scanner itself in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "the dependency scanner itself"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_scan_agent_engineers_files.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "the dependency scanner itself in agent-control-plane-infra mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "the dependency scanner itself"
+      ],
+      "identifier": "agent-control-plane-infra/tests/test_scan_agent_engineers_github.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers",
+        "agent_engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "possibly-active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "agent instruction file in homesentinel-v2 mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "agent instruction file"
+      ],
+      "identifier": "homesentinel-v2/AGENTS.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in homesentinel-v2 mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "homesentinel-v2/docs/adr/0001-new-repo-v1-read-only.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in homesentinel-v2 mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "homesentinel-v2/docs/migration/MIGRATION-SPEC-v1.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in homesentinel-v2 mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "homesentinel-v2/docs/migration/v1-inventory-v1.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in homesentinel-v2 mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "homesentinel-v2/docs/prd/PRD-v1.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in openclaw-ecc-orchestrator-readme mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "openclaw-ecc-orchestrator-readme/src/openclaw_ecc_orchestrator/team/personas.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in openclaw-ecc-orchestrator mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "openclaw-ecc-orchestrator/.claude/worktrees/openclaw-sdd-improvements/src/openclaw_ecc_orchestrator/team/personas.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "git remote or submodule in openclaw-ecc-orchestrator mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "git remote or submodule"
+      ],
+      "identifier": "openclaw-ecc-orchestrator/.git/config",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "active",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "source file in openclaw-ecc-orchestrator mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "source file"
+      ],
+      "identifier": "openclaw-ecc-orchestrator/src/openclaw_ecc_orchestrator/team/personas.py",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-engineers"
+      ],
+      "proposed_action": "remove-reference",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    },
+    {
+      "activity": "reference",
+      "checkpoint": "none (the change is a git commit)",
+      "description": "documentation in plugins mentioning Agent-Engineers (text not recorded)",
+      "evidence": [
+        "documentation"
+      ],
+      "identifier": "plugins/plugins/zoom/skills/general/use-cases/customer-support-cobrowsing.md",
+      "kind": "repository-reference",
+      "matched_terms": [
+        "agent-dashboard"
+      ],
+      "proposed_action": "leave",
+      "source": "repositories",
+      "undo": "git revert the commit that removed the reference"
+    }
+  ],
+  "coverage_complete": true,
+  "dropped_term_count": 0,
+  "excluded": [
+    {
+      "path": ".git",
+      "reason": "history; .git/config and .gitmodules scanned"
+    },
+    {
+      "path": ".mypy_cache",
+      "reason": "dependency or cache folder"
+    },
+    {
+      "path": ".pytest_cache",
+      "reason": "dependency or cache folder"
+    },
+    {
+      "path": ".ruff_cache",
+      "reason": "dependency or cache folder"
+    },
+    {
+      "path": ".venv",
+      "reason": "dependency folder; links and install metadata scanned"
+    },
+    {
+      "path": "__pycache__",
+      "reason": "dependency or cache folder"
+    },
+    {
+      "path": "node_modules",
+      "reason": "dependency folder; links and install metadata scanned"
+    },
+    {
+      "path": "~/.openclaw/backups",
+      "reason": "OpenClaw backup folder"
+    },
+    {
+      "path": "~/.openclaw/logs",
+      "reason": "OpenClaw log folder"
+    },
+    {
+      "path": "~/.openclaw/tmp",
+      "reason": "OpenClaw temporary folder"
+    },
+    {
+      "path": "~/Documents/GitHub/agent-engineers",
+      "reason": "the repository being retired"
+    }
+  ],
+  "github_repository": {
+    "archived": true,
+    "visibility": "public"
+  },
+  "notes": [],
+  "permitted_gaps": [
+    "github-apps",
+    "root-crontab"
+  ],
+  "possibly_active_consumer_count": 27,
+  "repository": "kennylhilljr/Agent-Engineers",
+  "scanned_sources": [
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "legacy-identifiers",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "launchd-user-agents",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "launchd-global-agents",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "launchd-daemons",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "launchctl-list",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "launchctl-system-domain",
+      "status": "scanned"
+    },
+    {
+      "notes": [
+        "no crontab"
+      ],
+      "required": true,
+      "skipped": [],
+      "source": "user-crontab",
+      "status": "scanned"
+    },
+    {
+      "notes": [
+        "file absent"
+      ],
+      "required": true,
+      "skipped": [],
+      "source": "system-crontab",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "root-crontab",
+      "status": "not scanned (needs root)"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "login-items",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "background-task-management",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "processes",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "openclaw-files",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "openclaw-cron",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "repositories",
+      "status": "scanned"
+    },
+    {
+      "notes": [
+        "scanned as part of repositories"
+      ],
+      "required": true,
+      "skipped": [],
+      "source": "orchestrator-checkout",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "github-repository",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "github-workflows",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "github-webhooks",
+      "status": "scanned"
+    },
+    {
+      "notes": [],
+      "required": true,
+      "skipped": [],
+      "source": "github-deploy-keys",
+      "status": "scanned"
+    },
+    {
+      "notes": [
+        "operator: list installed apps in the repository Settings, GitHub Apps"
+      ],
+      "required": true,
+      "skipped": [],
+      "source": "github-apps",
+      "status": "not scanned (needs admin)"
+    }
+  ],
+  "schema_version": "1.0",
+  "search_terms": [
+    {
+      "match": "substring",
+      "term": "agent-dashboard"
+    },
+    {
+      "match": "substring",
+      "term": "agent-engineers"
+    },
+    {
+      "match": "substring",
+      "term": "agent_engineers"
+    },
+    {
+      "match": "substring",
+      "term": "agentengineers"
+    }
+  ]
+}
