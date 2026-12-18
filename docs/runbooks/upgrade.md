@@ -86,7 +86,7 @@ Then compare with step 1:
 
 ## 6. Record the evidence
 
-Write `inventories/openclaw-<version>-validation.json` in the shape of the existing two files: version and build, runtime, configuration and migration results, Gateway status, state counts, security summary, backup paths (`~/...` only), rollback rehearsal result and an overall `result`. Then:
+Write `inventories/openclaw-<version>-validation.json` in the shape of the existing two files: version and build, runtime, configuration and migration results, Gateway status, state counts, security summary, backup paths (`~/...` only), rollback rehearsal result and an overall `result`. `scripts/check_inventories.py` also validates it against `schemas/evidence.schema.json`, which needs a `schema_version` string and a date member such as `validated_on`. Then:
 
 ```bash
 python3 scripts/check_inventories.py
