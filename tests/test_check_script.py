@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import shutil
@@ -32,7 +33,29 @@ FAILING_TEST = (
 )
 
 INVENTORY_BANNER = "==> inventory"
-DEV_MODULES = ("coverage", "ruff", "mypy")
+DEV_MODULES = ("coverage", "ruff", "mypy", "cyclonedx_py")
+CHECK_SBOM = REPO / "scripts" / "check_sbom.py"
+SBOM_PATH = "build/sbom.cdx.json"
+SBOM_ARGV = "cyclonedx_py environment --pyproject pyproject.toml --output-reproducible -o " + SBOM_PATH
+FIXTURE_PYPROJECT = (
+    "[project]\n"
+    'name = "fixture-pkg"\n'
+    'version = "0.0.1"\n'
+    "\n"
+    "[project.optional-dependencies]\n"
+    'dev = ["ruff>=0.6", "typing_extensions"]\n'
+)
+
+
+def fixture_sbom(names: tuple[str, ...] = ("fixture-pkg", "ruff", "typing-extensions")) -> str:
+    return json.dumps(
+        {
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "metadata": {"component": {"name": "fixture-pkg", "type": "application"}},
+            "components": [{"name": name, "type": "library"} for name in names],
+        }
+    )
 
 # A stub package whose import fails, so check.sh sees the module as missing
 # whatever the interpreter running this suite has installed.
@@ -41,7 +64,8 @@ MISSING_MODULE = "raise ImportError('stubbed out by test_check_script')\n"
 # A stub "python3 -m <module>" that records its cwd and argv, then exits with
 # the code named in STUB_<MODULE>_EXIT (default 0). The coverage stub's "run"
 # subcommand really runs the module after "-m", so the fixture tests execute,
-# and only its "report" subcommand uses STUB_COVERAGE_EXIT.
+# and only its "report" subcommand uses STUB_COVERAGE_EXIT. The cyclonedx_py
+# stub writes STUB_SBOM_CONTENT to the "-o" path unless STUB_SBOM_SKIP is set.
 STUB_MAIN = (
     "import os, runpy, sys\n"
     "name = __package__\n"
@@ -55,6 +79,9 @@ STUB_MAIN = (
     "    raise SystemExit(0)\n"
     "if name == 'coverage' and args[:1] != ['report']:\n"
     "    raise SystemExit(0)\n"
+    "if name == 'cyclonedx_py' and not os.environ.get('STUB_SBOM_SKIP'):\n"
+    "    with open(args[args.index('-o') + 1], 'w') as handle:\n"
+    "        handle.write(os.environ.get('STUB_SBOM_CONTENT', ''))\n"
     "raise SystemExit(int(os.environ.get('STUB_' + name.upper() + '_EXIT', '0')))\n"
 )
 INVENTORY_SKIP = "scripts/check_inventories.py not present; skipping"
@@ -98,7 +125,9 @@ class CheckScriptTests(unittest.TestCase):
         (self.fixture / "src" / "fixmod" / "__init__.py").write_text("VALUE = 1\n")
         (self.fixture / "tests" / "__init__.py").write_text("")
         (self.fixture / "tests" / "test_fixture.py").write_text(GOOD_TEST)
-        (self.fixture / ".gitignore").write_text("__pycache__/\n*.pyc\n")
+        (self.fixture / ".gitignore").write_text("__pycache__/\n*.pyc\nbuild/\n")
+        shutil.copyfile(CHECK_SBOM, self.fixture / "scripts" / "check_sbom.py")
+        (self.fixture / "pyproject.toml").write_text(FIXTURE_PYPROJECT)
 
         os.symlink(sys.executable, self.tools / "python3")
         for name in DEV_MODULES:
@@ -127,6 +156,7 @@ class CheckScriptTests(unittest.TestCase):
             "HOME": str(self.home),
             "TMPDIR": str(self.tmpdir),
             "SHIM_RECORD": str(self.record),
+            "STUB_SBOM_CONTENT": fixture_sbom(),
             "PYTHONPATH": str(self.modules),
             # Most cases exercise other stages; the dev tool cases below
             # clear this or install stub modules.
@@ -345,6 +375,8 @@ class CheckScriptTests(unittest.TestCase):
                 "ruff not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> type check",
                 "mypy not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
+                "==> sbom",
+                "cyclonedx_py not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> shell syntax",
             ],
         )
@@ -380,6 +412,7 @@ class CheckScriptTests(unittest.TestCase):
                 "coverage report",
                 "ruff check .",
                 "mypy",
+                SBOM_ARGV,
                 "dir . --no-banner --redact --exit-code 1",
             ],
         )
@@ -397,7 +430,8 @@ class CheckScriptTests(unittest.TestCase):
         cases = (
             ("coverage", "STUB_COVERAGE_EXIT", "coverage failed", "==> lint"),
             ("ruff", "STUB_RUFF_EXIT", "lint failed", "==> type check"),
-            ("mypy", "STUB_MYPY_EXIT", "type check failed", "==> shell syntax"),
+            ("mypy", "STUB_MYPY_EXIT", "type check failed", "==> sbom"),
+            ("cyclonedx_py", "STUB_CYCLONEDX_PY_EXIT", "sbom failed", "==> shell syntax"),
         )
         self.add_shim("gitleaks")
         for name in DEV_MODULES:
@@ -408,6 +442,55 @@ class CheckScriptTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
                 self.assertNotIn(later, result.stdout)
+
+    def test_sbom_is_written_and_validated(self) -> None:
+        self.add_shim("gitleaks")
+        self.install_module("cyclonedx_py")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_in_order(result.stdout, ["==> type check", "==> sbom", "sbom check: CycloneDX SBOM", "==> shell syntax"])
+        self.assertEqual(json.loads((self.fixture / SBOM_PATH).read_text())["bomFormat"], "CycloneDX")
+
+    def test_invalid_sbom_stops_before_later_stages(self) -> None:
+        cases = (
+            ("not JSON", "{"),
+            ("missing extra", fixture_sbom(("fixture-pkg", "ruff"))),
+            ("missing package", fixture_sbom(("ruff", "typing-extensions"))),
+        )
+        self.add_shim("gitleaks")
+        self.install_module("cyclonedx_py")
+        for label, content in cases:
+            with self.subTest(case=label):
+                result = self.run_check({"STUB_SBOM_CONTENT": content})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("sbom failed", result.stderr)
+                self.assertNotIn("==> shell syntax", result.stdout)
+
+    def test_stale_sbom_is_not_reused(self) -> None:
+        self.add_shim("gitleaks")
+        self.install_module("cyclonedx_py")
+        (self.fixture / "build").mkdir()
+        (self.fixture / SBOM_PATH).write_text(fixture_sbom())
+        result = self.run_check({"STUB_SBOM_SKIP": "1"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sbom failed", result.stderr)
+        self.assertFalse((self.fixture / SBOM_PATH).exists())
+
+    def test_missing_sbom_tool_fails_without_opt_in(self) -> None:
+        self.add_shim("gitleaks")
+        for name in ("coverage", "ruff", "mypy"):
+            self.install_module(name)
+        result = self.run_check({"ALLOW_NO_DEV_TOOLS": ""})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sbom failed", result.stderr)
+        self.assertIn("cyclonedx_py", result.stderr)
+        self.assertNotIn("==> shell syntax", result.stdout)
+
+    def test_repo_gitignore_covers_sbom_output(self) -> None:
+        # The SBOM names the local checkout path, so it must never be committed.
+        lines = (REPO / ".gitignore").read_text().splitlines()
+        self.assertIn("build/", lines)
+        self.assertNotIn("!" + SBOM_PATH, lines)
 
     def test_runs_from_non_root_cwd(self) -> None:
         self.add_shim("gitleaks")

@@ -5,6 +5,7 @@
 *.key
 *.token
 backups/
+build/
 artifacts/
 reports/private/
 state/

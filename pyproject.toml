@@ -22,8 +22,8 @@ Repository = "https://github.com/kennylhilljr/agent-control-plane-infra"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
-# Check tooling for scripts/check.sh: lint, type check and coverage.
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "coverage>=7.10"]
+# Check tooling for scripts/check.sh: lint, type check, coverage and SBOM.
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "coverage>=7.10", "cyclonedx-bom>=7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

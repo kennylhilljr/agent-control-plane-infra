@@ -12,8 +12,8 @@ fail() {
     exit 1
 }
 
-# The lint, type check and coverage stages use the ruff, mypy and coverage
-# modules of the same python3 (install them with: pip install -e ".[dev]").
+# The lint, type check, coverage and sbom stages use the ruff, mypy, coverage
+# and cyclonedx_py modules of the same python3 (install them with: pip install -e ".[dev]").
 # A missing module fails its stage unless ALLOW_NO_DEV_TOOLS=1 is set, which
 # skips it instead.
 have_module() {
@@ -61,6 +61,20 @@ if have_module mypy; then
     python3 -m mypy || fail "type check"
 else
     missing_tool mypy "type check"
+fi
+
+echo "==> sbom"
+if have_module cyclonedx_py; then
+    # A CycloneDX SBOM of the python3 environment, with pyproject.toml as the
+    # root component, goes to the ignored build/ folder. The old file is
+    # removed first so a generator that writes nothing cannot pass on a stale
+    # SBOM. scripts/check_sbom.py checks it lists the package and its extras.
+    mkdir -p build || fail "sbom"
+    rm -f build/sbom.cdx.json || fail "sbom"
+    python3 -m cyclonedx_py environment --pyproject pyproject.toml --output-reproducible -o build/sbom.cdx.json || fail "sbom"
+    python3 scripts/check_sbom.py build/sbom.cdx.json || fail "sbom"
+else
+    missing_tool cyclonedx_py sbom
 fi
 
 echo "==> shell syntax"
