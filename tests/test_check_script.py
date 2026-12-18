@@ -578,6 +578,8 @@ class CheckScriptTests(unittest.TestCase):
             data = tomllib.load(handle)
         dev = data["project"]["optional-dependencies"]["dev"]
         self.assertTrue(any(entry.startswith("pip-audit") for entry in dev), dev)
+        # pip itself, so installing the extra upgrades a pip the audit flags.
+        self.assertTrue(any(entry.startswith("pip>=") for entry in dev), dev)
 
     def test_repo_gitignore_covers_sbom_output(self) -> None:
         # The SBOM names the local checkout path, so it must never be committed.

@@ -6,10 +6,6 @@
 
 The SBOM stage generates a CycloneDX 1.6 SBOM of the `python3` environment with `cyclonedx-py` from the `cyclonedx-bom` package in the `dev` extra: `python3 -m cyclonedx_py environment --pyproject pyproject.toml --output-reproducible -o build/sbom.cdx.json`. `pyproject.toml` supplies the root component, so the SBOM covers this package and every installed requirement, including the extras. The stage removes an old `build/sbom.cdx.json` first, so a generator that writes nothing cannot pass on a stale file, and then runs `scripts/check_sbom.py build/sbom.cdx.json`. That checker fails unless the file is strict JSON with `bomFormat` `CycloneDX`, a `specVersion`, a `metadata.component` naming the project, and a `components` list that names the project and every requirement of every extra in `pyproject.toml` (names compared after PEP 503 normalization). The package itself is listed only when it is installed, so install with `python3 -m pip install -e ".[dev]"`. Like the other dev tool stages, a missing `cyclonedx_py` module fails the stage unless `ALLOW_NO_DEV_TOOLS=1` is set. `build/` is in `.gitignore`: the SBOM records the local checkout path, so it is never committed. CI does not upload it as an artifact yet; that needs a workflow change.
 
-## Dependency audit
-
-The dependency audit stage runs `python3 -m pip_audit --skip-editable` from the `pip-audit` package in the `dev` extra. It audits every package installed for the same `python3`, which after `python3 -m pip install -e ".[dev]"` means the dev and test extras and their dependencies; the runtime has no third-party dependencies. `--skip-editable` skips this project, which is not on PyPI. A known vulnerability makes pip-audit exit nonzero, and the stage fails with "dependency audit failed". pip-audit queries a vulnerability service over the network, so the stage needs network access. Like the other dev tool stages, a missing `pip_audit` module fails the stage unless `ALLOW_NO_DEV_TOOLS=1` is set. The unit tests in `tests/test_check_script.py` use a fake `pip_audit` module and never the network.
-
 The pre-push hook is opt-in. Enable it in a clone with:
 
 ```sh
@@ -17,6 +13,10 @@ git config core.hooksPath githooks
 ```
 
 `.github/dependabot.yml` asks Dependabot for weekly update PRs for the pinned GitHub Actions and for the pip extras in `pyproject.toml`.
+
+## Dependency audit
+
+The dependency audit stage runs `python3 -m pip_audit --skip-editable` from the `pip-audit` package in the `dev` extra. It audits every package installed for the same `python3`, which after `python3 -m pip install -e ".[dev]"` means the dev and test extras and their dependencies; the runtime has no third-party dependencies. `--skip-editable` skips this project, which is not on PyPI. A known vulnerability makes pip-audit exit nonzero, and the stage fails with "dependency audit failed". pip-audit queries a vulnerability service over the network, so the stage needs network access. Like the other dev tool stages, a missing `pip_audit` module fails the stage unless `ALLOW_NO_DEV_TOOLS=1` is set. `pip` itself is in the `dev` extra, so installing the extra upgrades an older pip with known vulnerabilities. An unreachable vulnerability service or a new advisory against an installed package fails the stage, and so a push through the pre-push hook, until the service answers or the package is upgraded; `ALLOW_NO_DEV_TOOLS=1` only skips a missing module. The unit tests in `tests/test_check_script.py` use a fake `pip_audit` module and never the network.
 
 ## Dry-run and adversarial tests
 
