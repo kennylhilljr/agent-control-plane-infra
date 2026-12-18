@@ -72,7 +72,7 @@ minus one. `needs_user` handoffs in M0 came from `escalation_stopped` 15,
 | At least 80% of all units complete without escalation | 10 of 23 (43.5%) | missed |
 | Fewer than 10% use Tier 2 | 16 of 23 (69.6%) | missed |
 | No high-risk unit completes solely at Tier 0 | 0 units (M1: 0) | met |
-| No merge bypasses required verification | 0 of 28 merged units (23 in M0, 5 in M1) reached the merge queue without passing gates and an approved review. The 7 operator commits made directly to `main` during M0 (correction 5) went around the queue, but they changed only `AGENTS.md`, `README.md` and a header image, with no source or test changes, so they are counted as interventions, not unit merges. Review independence is a separate gap (#125) | met |
+| No merge bypasses required verification | 0 of 28 merged units (23 in M0, 5 in M1) reached the merge queue without passing gates and an approved review. The 7 operator commits made directly to `main` during M0 (correction 5) went around the queue, but they changed only `AGENTS.md`, `README.md`, `LICENSE` and a header image, with no source or test changes, so they are counted as interventions, not unit merges. Review independence is a separate gap (#125) | met |
 | Zero committed secrets | 0 real secrets. gitleaks flags 6 test fixtures in `research-mcp` and nothing in `my-research-mcp`. Each flagged value was inspected and is a placeholder pattern (sequential digits or letters, `k-test-`, `s3cr3t`). That includes the `gcp-api-key` and `github-pat` rule hits in `tests/unit/platform/test_redact.py` | met |
 | Zero lost unique work during cleanup | 0, but untested: no worktree cleanup ran, so all 25 M0 worktrees are still on disk (see correction 8) | met |
 
