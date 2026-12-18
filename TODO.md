@@ -123,13 +123,13 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   Installed official `@openai/codex@alpha` (`0.158.0-alpha.7`) in the default
   Node 24 prefix; ChatGPT login and native plugin discovery verified.
 - [~] **AUTO** Certify Codex read/edit/test/commit/review/cancel workflow. Issue #61.
-  Certified 2026-09-24 (expires 2026-10-01): codex-cli 0.158.0-alpha.7, `gpt-6-luna` from the live catalog, all 7 checks pass incl. failing-unittest fix, commit and process-group cancel; the review role is not yet exercised. Recertified 2026-09-25 (expires 2026-10-02) with the event triggered cancel check (`inventories/runner-certification-2026-09-25.json`). Recertified 2026-10-18 (expires 2026-10-25), `inventories/runner-certification-2026-10-18.json`.
+  Certified 2026-09-24 (expires 2026-10-01): codex-cli 0.158.0-alpha.7, `gpt-6-luna` from the live catalog, all 7 checks pass incl. failing-unittest fix, commit and process-group cancel; the review role is not yet exercised. Recertified 2026-09-25 (expires 2026-10-02) with the event triggered cancel check (`inventories/runner-certification-2026-09-25.json`). Recertified 2026-10-18 (expires 2026-10-25), `inventories/runner-certification-2026-10-18.json`. Review check added 2026-12-18 (openclaw-ecc-orchestrator#87); the live run that day could not exercise it because the Codex account hit its usage limit (resets 2026-12-21), `inventories/runner-certification-2026-12-18.json`. Rerun `--runners codex` after the reset.
 - [x] **AUTO** Certify Gemini API worker; decide whether CLI auth adds value.
   Certified 2026-10-18 on `gemini-3.5-flash-lite` (live catalog, 46 models), `inventories/runner-certification-2026-10-18.json`. Needed a log inspection fix: Gemini's opaque `thoughtSignature` no longer counts as a leaked secret. CLI auth not pursued; the API worker is sufficient.
 - [x] **AUTO** Replace retired Groq model with dynamic discovery.
   2026-10-18: live selection picked `openai/gpt-oss-20b` from 11 listed models by pattern (patterns updated; the old `instant`/8b models are gone). Groq's edge required a named User-Agent (HTTP 403, error 1010, before the fix).
-- [~] **AUTO** Certify Groq low-cost task and review roles. Issue #61.
-  Low-cost task certified 2026-10-18 on `openai/gpt-oss-20b` (free tier; probe budget raised to 512 tokens for this reasoning model), `inventories/runner-certification-2026-10-18.json`. Review role not yet exercised.
+- [x] **AUTO** Certify Groq low-cost task and review roles. Issue #61.
+  Low-cost task certified 2026-10-18 on `openai/gpt-oss-20b` (free tier; probe budget raised to 512 tokens for this reasoning model), `inventories/runner-certification-2026-10-18.json`. Review role certified 2026-12-18 (expires 2026-12-25) with the planted-defect `review` check (openclaw-ecc-orchestrator#87): `openai/gpt-oss-20b` named the defect within the free tier's 8K tokens per minute (277 input, 410 output tokens), `inventories/runner-certification-2026-12-18.json`.
 - [x] **AUTO** Certify OpenRouter approved fallback models and data policy.
   Resolved by operator decision 2026-10-18: OpenRouter is parked, not certified. The adapter stays in the code, gated off by policy (`policy_not_approved`); the key was removed from the Keychain. Reopen by approving pinned models and a data policy.
 - [x] **MANUAL** Configure Kimi credential.

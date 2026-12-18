@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "captured": "2026-12-18",
+  "source": "openclaw_ecc_orchestrator.runners.certify --runners codex,groq (single run, review check added in openclaw-ecc-orchestrator#87)",
+  "launcher": "bin/with-keychain-secrets (keys read from the macOS login Keychain; no values recorded)",
+  "orchestrator_commit": "42995dde7096caa8213e46a93dc960111d7e54cd",
+  "orchestrator_tests": "scripts/check.sh green in CI (check 3.11 and 3.12) on the merged head of openclaw-ecc-orchestrator#87; tests/test_review_probe.py covers pass, wrong verdict, malformed verdict, over-budget, HTTP 413/429 and truncated output",
+  "gate": {
+    "coding_runners_certified": false,
+    "economical_workers_certified": [
+      "groq"
+    ],
+    "gate_met": false
+  },
+  "runners": {
+    "codex": {
+      "status": "failed",
+      "version": "codex-cli 0.178.0",
+      "models": [
+        "gpt-6-luna"
+      ],
+      "model_selection": {
+        "model": "gpt-6-luna",
+        "source": "codex debug models"
+      },
+      "certified_at": "2026-12-18T07:27:38Z",
+      "expires_at": null,
+      "usage": null,
+      "checks": [
+        {
+          "name": "installed",
+          "status": "pass",
+          "reason": "installed"
+        },
+        {
+          "name": "authentication",
+          "status": "pass",
+          "reason": "authenticated"
+        },
+        {
+          "name": "live_inference",
+          "status": "fail",
+          "reason": "inference error: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 21st, 2026 11:06 PM."
+        },
+        {
+          "name": "repo_exercise",
+          "status": "fail",
+          "reason": "agent edit error: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 21st, 2026 11:06 PM."
+        },
+        {
+          "name": "cancellation_timeout",
+          "status": "pass",
+          "reason": "cancelled on the first stream event; whole process group gone"
+        },
+        {
+          "name": "review",
+          "status": "fail",
+          "reason": "review error: You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 21st, 2026 11:06 PM.",
+          "detail": "exit 1"
+        },
+        {
+          "name": "log_inspection",
+          "status": "pass",
+          "reason": "no secret-like content in runner output"
+        },
+        {
+          "name": "metadata_capture",
+          "status": "fail",
+          "reason": "model or usage/cost metadata missing"
+        }
+      ]
+    },
+    "groq": {
+      "status": "certified",
+      "version": null,
+      "models": [
+        "openai/gpt-oss-20b"
+      ],
+      "model_selection": {
+        "model": "openai/gpt-oss-20b",
+        "source": "live catalog"
+      },
+      "certified_at": "2026-12-18T07:28:08Z",
+      "expires_at": "2026-12-25T07:28:08Z",
+      "usage": {
+        "cost_usd": null,
+        "input_tokens": 81,
+        "model": "openai/gpt-oss-20b",
+        "output_tokens": 37
+      },
+      "checks": [
+        {
+          "name": "installed",
+          "status": "skip",
+          "reason": "api runner: no local installation"
+        },
+        {
+          "name": "authentication",
+          "status": "pass",
+          "reason": "authenticated"
+        },
+        {
+          "name": "live_inference",
+          "status": "pass",
+          "reason": "inference ok"
+        },
+        {
+          "name": "repo_exercise",
+          "status": "skip",
+          "reason": "not a coding runner"
+        },
+        {
+          "name": "cancellation_timeout",
+          "status": "skip",
+          "reason": "api runner: per request timeout enforced by the harness"
+        },
+        {
+          "name": "review",
+          "status": "pass",
+          "reason": "named the planted defect (discount.py line 5)",
+          "detail": "input_tokens=277 output_tokens=410; {\"findings\": [{\"description\": \"apply_discount returns discount amount instead of the price reduced by percent\", \"file\": \"discount.py\", \"line\": 5, \"severity\": \"P0\"}], \"verdict\": \"request_changes\"}"
+        },
+        {
+          "name": "log_inspection",
+          "status": "pass",
+          "reason": "no secret-like content in runner output"
+        },
+        {
+          "name": "metadata_capture",
+          "status": "pass",
+          "reason": "model and usage captured"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "review check: a unified diff with one planted defect (discount.py line 5 returns the discount amount, not the reduced price); the runner must return a JSON verdict naming it",
+    "groq: review passed on openai/gpt-oss-20b within the free tier; the request reserves about 2.6K tokens (prompt plus 2048 output allowance) against the 8K tokens per minute budget and used 277 input and 410 output tokens",
+    "codex: not certified in this run; the ChatGPT account hit its Codex usage limit (resets 2026-12-21 23:06 America/New_York), so live inference, repo exercise and review returned the usage-limit error before any model output; rerun --runners codex after the reset",
+    "gate_met is false because this run selected only codex and groq and codex hit its usage limit; it is not a gate run"
+  ]
+}
