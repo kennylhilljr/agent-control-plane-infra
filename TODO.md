@@ -61,6 +61,8 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
 - [x] **AUTO** Upgrade to selected current stable and repeat verification.
   Validation: `inventories/openclaw-2026.9.6-validation.json`; native rollback
   rehearsal restored 353 entries successfully.
+  2026-12-18: the Gateway now runs `2026.11.3`, which has no recorded
+  validation or rollback rehearsal yet. Issue #117.
 
 ## Phase 2 — ECC installation
 
@@ -93,6 +95,8 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   `/Users/bkh223/AgentPlatformBackups/skillfish-ecc-per-skill-20260924T115032Z`
   (checksummed tarballs, MANIFEST.md with rollback). `claude-api` was kept
   because native ECC does not provide it, so it is not a duplicate.
+  2026-12-18: under re-check: `claude plugin list` shows `ecc@ecc` 2.2.2 at
+  both `user` and `project` scope. Issue #118.
 
 ## Phase 3 — Runner certification
 
@@ -295,16 +299,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   `~/.local/share/openclaw-ecc-orchestrator/runtime`, because macOS privacy
   protection blocks launchd jobs from `~/Documents`.
 - [ ] **AUTO** Add one application repository at a time. Issue #92.
-- [ ] **APPROVAL** Enable remote/cloud workers after security review. Issues #93, #94.
-  2026-12-17: decided to keep remote/cloud workers off (#94); revisit together
-  with Swarm, under the same conditions as the next item.
-  2026-12-18: the security review is in `docs/security/remote-workers.md`
-  (#93); enabling any placement still needs operator approval.
-- [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met. Issues #95, #96.
-  2026-12-17: decided to keep Swarm off (#96); revisit only after the
-  reliability target holds for two consecutive milestones, starting with one
-  repository.
-- [ ] **AUTO** Verify all definition-of-done conditions. Issue #97.
+- [~] **AUTO** Verify all definition-of-done conditions. Issue #97.
+  2026-12-18: checked in `docs/definition-of-done.md`: 3 of 15 conditions
+  met, 4 partly, 8 not met, each with its blocking issues. Recheck as those
+  issues close; remote/cloud workers and Swarm moved to the Backlog.
 
 ## Backlog (useful, not blocking)
 
@@ -343,3 +341,12 @@ Recorded 2026-10-18. Each item has value but none blocks the pilot;
 - [ ] **AUTO** Local runner for the ECC router once the Mac Studio arrives:
   an Ollama-backed runner with cost 0 for tier 0 and 1 units, still reviewed
   by a cloud family; also a candidate for OpenClaw heartbeats and the ops agent.
+- [ ] **APPROVAL** Enable remote/cloud workers after security review. Issues #93, #94.
+  Post-migration: decided off 2026-12-17 (#94); revisit together with Swarm,
+  under the same conditions as the next item. The security review is in
+  `docs/security/remote-workers.md` (#93); enabling any placement still needs
+  operator approval.
+- [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met. Issues #95, #96.
+  Post-migration: decided off 2026-12-17 (#96); revisit only after the
+  reliability target holds for two consecutive milestones, starting with one
+  repository.

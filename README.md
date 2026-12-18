@@ -20,7 +20,7 @@ This repository is an active migration workspace, not a finished control-plane p
 - `inventory`: records host, runner, provider-presence, OpenClaw, ECC, and Git metadata without reading credential values, prompts, messages, or file contents.
 - `backup`: creates an owner-only OpenClaw checkpoint, excludes live logs and the top-level tmp/ scratch directory, writes SHA-256 checksums, verifies a disposable restore before reporting success, and with `--encrypt-to` encrypts the archive with age.
 
-[`MIGRATION_SPEC.md`](MIGRATION_SPEC.md) describes the target architecture and acceptance gates. The draft [`TEAM-DELIVERY v8`](docs/TEAM-DELIVERY-v8.md) guide defines plan readiness, cross-unit contracts, run hygiene, and milestone close; use its [`run-guide template`](docs/templates/TEAM-DELIVERY-v8-run-guide.md) for individual runs. [`TODO.md`](TODO.md) is the durable status ledger, and [`USER_ACTIONS.md`](USER_ACTIONS.md) tracks decisions that need an operator. TEAM-DELIVERY v8 remains pending owner approval.
+[`MIGRATION_SPEC.md`](MIGRATION_SPEC.md) describes the target architecture and acceptance gates. The draft [`TEAM-DELIVERY v8`](docs/TEAM-DELIVERY-v8.md) guide defines plan readiness, cross-unit contracts, run hygiene, and milestone close; use its [`run-guide template`](docs/templates/TEAM-DELIVERY-v8-run-guide.md) for individual runs. [`TODO.md`](TODO.md) is the durable status ledger, and [`USER_ACTIONS.md`](USER_ACTIONS.md) tracks decisions that need an operator. [`docs/definition-of-done.md`](docs/definition-of-done.md) checks each section 16 completion condition against its evidence. TEAM-DELIVERY v8 remains pending owner approval.
 
 ## Architecture
 
@@ -220,6 +220,7 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 ├── docs/
 │   ├── TEAM-DELIVERY-v8.md         # Draft delivery policy and ordered gates
 │   ├── agent-engineers-extract.md  # Phase 7 concepts kept from Agent-Engineers
+│   ├── definition-of-done.md       # Section 16 conditions checked against evidence
 │   ├── runbooks/                   # Operator, incident, backup, restore and upgrade runbooks
 │   ├── templates/                  # Reusable run-guide template
 │   └── assets/                     # README images
