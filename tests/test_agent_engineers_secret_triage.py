@@ -50,11 +50,37 @@ FINDING_FIELDS = {
     "variable_names",
     "verdict",
 }
-OCCURRENCE_FIELDS = {"end_column", "end_line", "path", "scan", "start_column", "start_line"}
+OCCURRENCE_FIELDS = {"end_line", "path", "scan", "start_line"}
 HISTORY_OCCURRENCE_FIELDS = OCCURRENCE_FIELDS | {"commit"}
 REASONS = {
     "false_positive": {"verified_placeholder", "verified_noncredential_match"},
     "possibly_live": {"credential_validity_unverified", "insufficient_context"},
+}
+
+# Triage verdicts per finding, pinned so flipping a possibly_live finding to
+# false_positive (and adjusting the counts) does not pass.
+VERDICTS = {
+    "finding-0001": ("anthropic-api-key", "possibly_live"),
+    "finding-0002": ("atlassian-api-token", "possibly_live"),
+    "finding-0003": ("gcp-api-key", "possibly_live"),
+    "finding-0004": ("generic-api-key", "possibly_live"),
+    "finding-0005": ("generic-api-key", "possibly_live"),
+    "finding-0006": ("generic-api-key", "possibly_live"),
+    "finding-0007": ("generic-api-key", "possibly_live"),
+    "finding-0008": ("generic-api-key", "possibly_live"),
+    "finding-0009": ("generic-api-key", "possibly_live"),
+    "finding-0010": ("linear-api-key", "possibly_live"),
+    "finding-0011": ("openai-api-key", "possibly_live"),
+    "finding-0012": ("openai-api-key", "possibly_live"),
+    "finding-0013": ("curl-auth-header", "false_positive"),
+    "finding-0014": ("curl-auth-header", "false_positive"),
+    "finding-0015": ("curl-auth-header", "false_positive"),
+    "finding-0016": ("curl-auth-header", "false_positive"),
+    "finding-0017": ("curl-auth-header", "false_positive"),
+    "finding-0018": ("generic-api-key", "possibly_live"),
+    "finding-0019": ("jwt", "false_positive"),
+    "finding-0020": ("private-key", "possibly_live"),
+    "finding-0021": ("atlassian-api-token", "possibly_live"),
 }
 
 # Independently derived from the scanner reports at triage time:
@@ -170,6 +196,8 @@ def problems(document: dict[str, Any]) -> list[str]:
             found.append("a finding with history occurrences is not tracked")
     if found:
         return found
+    if {f["group_id"]: (f["rule_id"], f["verdict"]) for f in findings} != VERDICTS:
+        found.append("verdicts or rules differ from the pinned triage")
     rows = occurrence_rows(document)
     counts = Counter(rows)
     if any(n > 1 for n in counts.values()):
@@ -245,6 +273,14 @@ class AgentEngineersSecretTriageTest(unittest.TestCase):
         todo = (REPO_ROOT / "TODO.md").read_text(encoding="utf-8")
         entry = next(block for block in todo.split("\n- ") if "Issue #57." in block)
         self.assertIn(EVIDENCE_NAME, entry, "TODO entry does not link the evidence")
+        counts = self.document["counts"]
+        prose = " ".join(entry.split())
+        self.assertIn(
+            f"{counts['working_tree_occurrences']} working-tree and {counts['history_occurrences']} history"
+            f" occurrences, {counts['findings']} unique findings",
+            prose,
+            "TODO counts differ from the evidence",
+        )
         live = [f for f in self.document["findings"] if f["verdict"] == "possibly_live"]
         if live:
             self.assertTrue(entry.startswith("[!]"), "TODO entry must stay blocked while findings need Kenny")
@@ -275,6 +311,16 @@ class AgentEngineersSecretTriageTest(unittest.TestCase):
         finding = document["findings"][0]
         finding["occurrences"].append(copy.deepcopy(finding["occurrences"][0]))
         self.assertIn("an occurrence appears more than once", problems(document))
+
+    def test_rejects_a_flipped_verdict_with_adjusted_counts(self) -> None:
+        document = self._mutated()
+        live = next(f for f in document["findings"] if f["verdict"] == "possibly_live" and f["variable_names"])
+        live["verdict"], live["reason"] = "false_positive", "verified_placeholder"
+        document["counts"]["possibly_live_findings"] -= 1
+        document["counts"]["false_positive_findings"] += 1
+        names = {n for f in document["findings"] if f["verdict"] == "possibly_live" for n in f["variable_names"]}
+        document["rotation_inputs"]["variable_names"] = sorted(names)
+        self.assertIn("verdicts or rules differ from the pinned triage", problems(document))
 
     def test_rejects_a_missing_finding(self) -> None:
         document = self._mutated()

@@ -50,7 +50,9 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   `GEMINI_API_KEY`, `GROQ_API_KEY`, `JIRA_API_TOKEN`, `JIRA_OAUTH_CLIENT_ID`,
   `JIRA_OAUTH_CLIENT_SECRET`, `LINEAR_API_KEY`, `OPENAI_API_KEY`,
   `OPENROUTER_API_KEY`, `SLACK_BOT_TOKEN`, `ALEXA_CLIENT_SECRET` (HomeSentinel
-  `.env`) and the untracked HomeSentinel TLS private key (finding-0020).
+  `.env`) and the untracked HomeSentinel TLS private key (finding-0020). The
+  separate nested repositories under `generations/` were scanned in the working
+  tree only, not their own histories.
 
 ## Phase 1 — OpenClaw 2.0 upgrade
 
