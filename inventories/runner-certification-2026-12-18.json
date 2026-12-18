@@ -135,8 +135,8 @@
   },
   "notes": [
     "review check: a unified diff with one planted defect (discount.py line 5 returns the discount amount, not the reduced price); the runner must return a JSON verdict naming it",
-    "groq: review passed on openai/gpt-oss-20b within the free tier; the request reserves about 2.6K tokens (prompt plus 2048 output allowance) against the 8K tokens per minute budget and used 277 input and 410 output tokens",
-    "codex: not certified in this run; the ChatGPT account hit its Codex usage limit (resets 2026-12-21 23:06 America/New_York), so live inference, repo exercise and review returned the usage-limit error before any model output; rerun --runners codex after the reset",
+    "groq: review passed on openai/gpt-oss-20b within the free tier; the probe's pre-send estimate is 2299 tokens (prompt characters / 3 plus the 2048 output allowance), under the 8K tokens per minute budget and used 277 input and 410 output tokens",
+    "codex: not certified in this run; the ChatGPT account hit its Codex usage limit (the CLI reported a reset at Dec 21st, 2026 11:06 PM, host local time), so live inference, repo exercise and review returned the usage-limit error before any model output; rerun --runners codex after the reset",
     "gate_met is false because this run selected only codex and groq and codex hit its usage limit; it is not a gate run"
   ]
 }
