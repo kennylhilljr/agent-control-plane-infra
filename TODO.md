@@ -360,12 +360,12 @@ Recorded 2026-10-18. Each item has value but none blocks the pilot;
   Post-migration: decided off 2026-12-17 (#96); revisit only after the
   reliability target holds for two consecutive milestones, starting with one
   repository.
-  DAG reliability target (proposed 2026-12-18 from `MIGRATION_SPEC.md`
-  section 13, #95): a milestone meets it when at least 80% of its units
-  complete without escalation, no merge bypasses required verification, no
-  unique work is lost during cleanup and no run is restarted because of an
-  orchestrator defect. The target is met when two consecutive milestones meet
-  it, measured from the run logs of the research-mcp pilot and then the next
+  DAG reliability target (proposed 2026-12-18, #95): a milestone meets it
+  when at least 80% of its units complete without escalation, no merge
+  bypasses required verification and no unique work is lost during cleanup
+  (`MIGRATION_SPEC.md` section 13), and no run is restarted because of an
+  orchestrator defect (added by #95; not in section 13). The target is met
+  when two consecutive milestones meet it (#96), measured from the run logs of the research-mcp pilot and then the next
   repository (#92). Measurement in
   `inventories/dag-reliability-2026-12-18.json`: incomplete, 0 of 2 milestones
   measured, because no pilot run records are committed yet (#70, #106);

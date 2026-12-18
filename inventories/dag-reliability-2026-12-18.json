@@ -1,6 +1,6 @@
 {
   "assessment": {
-    "met": false,
+    "met": null,
     "reason": "No milestone has been measured: no sanitized pilot run records are committed under inventories/ yet, and the next repository has not been added. Not meeting the target is not evidence of failing it; the assessment stays pending.",
     "status": "pending"
   },
@@ -23,7 +23,6 @@
   "measurement": {
     "milestones": [
       {
-        "completed_without_escalation": null,
         "lost_unique_work": null,
         "merges_bypassing_verification": null,
         "milestone": "Research MCP v2 M0",
@@ -31,10 +30,10 @@
         "repository": "my-research-mcp",
         "run_ids": [],
         "status": "not measured",
+        "units_completed_without_escalation": null,
         "units_total": 16
       },
       {
-        "completed_without_escalation": null,
         "lost_unique_work": null,
         "merges_bypassing_verification": null,
         "milestone": "first milestone of the next repository (#92)",
@@ -42,6 +41,7 @@
         "repository": null,
         "run_ids": [],
         "status": "not measured",
+        "units_completed_without_escalation": null,
         "units_total": null
       }
     ],
@@ -50,14 +50,15 @@
     "status": "incomplete"
   },
   "notes": [
-    "null means not recorded, not zero.",
+    "All milestone fields are integer counts; null means not recorded, not zero.",
     "Cost is out of scope for this target; the pilot export records it as not recorded (defect #6).",
     "Swarm stays off (#96) until assessment.status is met."
   ],
   "schema_version": "1",
-  "source": "MIGRATION_SPEC.md section 13 initial targets; TODO.md Phase 8 and Backlog",
+  "source": "MIGRATION_SPEC.md section 13 initial targets (escalation, verification bypass, lost work); issue #95 (orchestrator-defect restarts); issue #96 (two consecutive milestones)",
   "target": {
     "consecutive_milestones_required": 2,
+    "definition": "A milestone meets the target when units_completed_without_escalation / units_total >= min_fraction_completed_without_escalation and merges_bypassing_verification, lost_unique_work and orchestrator_defect_restarts (all counts) are each at or below their max_ value. The target is met when consecutive_milestones_required consecutive milestones meet it; assessment.met is null while assessment.status is pending.",
     "measured_from": "run logs (unit outcomes, escalation events, verification and merge records, cleanup outcomes, restarts) of the research-mcp pilot, then the next repository (#92)",
     "per_milestone": {
       "max_lost_unique_work": 0,
