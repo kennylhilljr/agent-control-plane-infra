@@ -118,7 +118,7 @@ EOF
 
 Expect `"problems": 0`, `"extra_files": 0`, `"unexpected_symlinks": 0` and exit 0. On a failure, the script prints only counts and problem kinds on purpose; rerun it with a `print(bad)` added if you need the file names, in a terminal that is not logged.
 
-`symlinks_left_out` counts the symbolic links recorded under `symlinks` in the manifest that are not in the restored tree yet. The backup does not archive links; recreate any you need by hand (`ln -s <target> <name>`) after reading the targets in the manifest. A recreated link counts as restored when its target matches the manifest, and any other link is reported under `unexpected_symlinks` and fails the check.
+`symlinks_left_out` counts the symbolic links recorded under `symlinks` in the manifest that are not in the restored tree yet. The backup does not archive links; recreate any you need by hand (`ln -s <target> <name>`) after reading the targets in the manifest. A recreated link counts as restored when it sits at the same relative path and its target matches the manifest, and any other link is reported under `unexpected_symlinks` and fails the check.
 
 ## 4. Check that the restored state is readable
 
@@ -199,7 +199,7 @@ The `case` guard only removes a `restore-XXXXXX` folder made by `mktemp` above. 
 
 Only with the operator's explicit approval for this checkpoint, and only after steps 1 to 5 passed for it. Promotion never deletes the current state; it moves it aside so it can be put back. It uses a fresh extraction, not the tree the isolated Gateway ran on:
 
-0. Repeat steps 1 to 3 into a new work folder (`WORK=$(mktemp -d ~/AgentPlatformBackups/restore-XXXXXX)`), and skip steps 4 and 5 so nothing writes to the new tree. The tree has no `logs/` or `tmp/` folders, because the backup leaves them out (the rehearsal Gateway started without them). If step 3 reported `symlinks_left_out` above 0, recreate those links in `$WORK/state/openclaw` now from the targets under `symlinks` in the manifest (`mkdir -p` a parent folder first when the archive had no files in it), then run step 3 once more: it must report `"symlinks_left_out": 0` and `"unexpected_symlinks": 0`.
+0. Repeat steps 1 to 3 into a new work folder (`WORK=$(mktemp -d ~/AgentPlatformBackups/restore-XXXXXX)`), and skip steps 4 and 5 so nothing writes to the new tree. The tree has no `logs/` or `tmp/` folders, because the backup leaves them out (the rehearsal Gateway started without them). If step 3 reported `symlinks_left_out` above 0, recreate those links in `$WORK/state/openclaw` now from the targets under `symlinks` in the manifest (`mkdir -p` a parent folder first when the archive had no files in it), then run step 3 once more, right before the move in item 3: it must report `"symlinks_left_out": 0` and `"unexpected_symlinks": 0`.
 
 1. Stop the Gateway and anything else using the state (node hosts, foreground `gateway run` processes), and leave them stopped until step 4, so nothing changes between the backup and the move:
 
@@ -208,7 +208,7 @@ Only with the operator's explicit approval for this checkpoint, and only after s
    openclaw gateway status
    ```
 
-2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4. In its step 1, skip `openclaw gateway status --deep` and `openclaw status`, which need a running Gateway, but record the rest; skip its step 5 restart. The Gateway stays stopped on purpose. Run the `unset` line from step 6 first, so no override from part A is still set in this shell.
+2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4. In its step 1, skip `openclaw gateway status --deep` and `openclaw status`, which need a running Gateway, but record the rest; skip its step 5 restart. The Gateway stays stopped on purpose. First run `unset OPENCLAW_STATE_DIR OPENCLAW_CONFIG_PATH OPENCLAW_GATEWAY_PORT OPENCLAW_GATEWAY_URL`, so no override from part A is still set in this shell.
 
 3. Move the live state aside and the restored state into place. Both stay on disk:
 
