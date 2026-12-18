@@ -50,37 +50,37 @@ FINDING_FIELDS = {
     "variable_names",
     "verdict",
 }
-OCCURRENCE_FIELDS = {"end_line", "path", "scan", "start_line"}
+OCCURRENCE_FIELDS = {"path", "scan", "start_line"}
 HISTORY_OCCURRENCE_FIELDS = OCCURRENCE_FIELDS | {"commit"}
 REASONS = {
     "false_positive": {"verified_placeholder", "verified_noncredential_match"},
     "possibly_live": {"credential_validity_unverified", "insufficient_context"},
 }
 
-# Triage verdicts per finding, pinned so flipping a possibly_live finding to
+# Rule, verdict and variable names per finding, pinned so flipping a possibly_live finding to
 # false_positive (and adjusting the counts) does not pass.
 VERDICTS = {
-    "finding-0001": ("anthropic-api-key", "possibly_live"),
-    "finding-0002": ("atlassian-api-token", "possibly_live"),
-    "finding-0003": ("gcp-api-key", "possibly_live"),
-    "finding-0004": ("generic-api-key", "possibly_live"),
-    "finding-0005": ("generic-api-key", "possibly_live"),
-    "finding-0006": ("generic-api-key", "possibly_live"),
-    "finding-0007": ("generic-api-key", "possibly_live"),
-    "finding-0008": ("generic-api-key", "possibly_live"),
-    "finding-0009": ("generic-api-key", "possibly_live"),
-    "finding-0010": ("linear-api-key", "possibly_live"),
-    "finding-0011": ("openai-api-key", "possibly_live"),
-    "finding-0012": ("openai-api-key", "possibly_live"),
-    "finding-0013": ("curl-auth-header", "false_positive"),
-    "finding-0014": ("curl-auth-header", "false_positive"),
-    "finding-0015": ("curl-auth-header", "false_positive"),
-    "finding-0016": ("curl-auth-header", "false_positive"),
-    "finding-0017": ("curl-auth-header", "false_positive"),
-    "finding-0018": ("generic-api-key", "possibly_live"),
-    "finding-0019": ("jwt", "false_positive"),
-    "finding-0020": ("private-key", "possibly_live"),
-    "finding-0021": ("atlassian-api-token", "possibly_live"),
+    "finding-0001": ("anthropic-api-key", "possibly_live", ('ANTHROPIC_API_KEY',)),
+    "finding-0002": ("atlassian-api-token", "possibly_live", ('JIRA_API_TOKEN',)),
+    "finding-0003": ("gcp-api-key", "possibly_live", ('GEMINI_API_KEY',)),
+    "finding-0004": ("generic-api-key", "possibly_live", ('ARCADE_API_KEY',)),
+    "finding-0005": ("generic-api-key", "possibly_live", ('GROQ_API_KEY',)),
+    "finding-0006": ("generic-api-key", "possibly_live", ('JIRA_OAUTH_CLIENT_ID',)),
+    "finding-0007": ("generic-api-key", "possibly_live", ('JIRA_OAUTH_CLIENT_SECRET',)),
+    "finding-0008": ("generic-api-key", "possibly_live", ('OPENROUTER_API_KEY',)),
+    "finding-0009": ("generic-api-key", "possibly_live", ('SLACK_BOT_TOKEN',)),
+    "finding-0010": ("linear-api-key", "possibly_live", ('LINEAR_API_KEY',)),
+    "finding-0011": ("openai-api-key", "possibly_live", ('OPENAI_API_KEY',)),
+    "finding-0012": ("openai-api-key", "possibly_live", ('ASSISTANTS_API_KEY',)),
+    "finding-0013": ("curl-auth-header", "false_positive", ()),
+    "finding-0014": ("curl-auth-header", "false_positive", ()),
+    "finding-0015": ("curl-auth-header", "false_positive", ()),
+    "finding-0016": ("curl-auth-header", "false_positive", ()),
+    "finding-0017": ("curl-auth-header", "false_positive", ()),
+    "finding-0018": ("generic-api-key", "possibly_live", ('ALEXA_CLIENT_SECRET',)),
+    "finding-0019": ("jwt", "false_positive", ('SUPABASE_SERVICE_KEY',)),
+    "finding-0020": ("private-key", "possibly_live", ()),
+    "finding-0021": ("atlassian-api-token", "possibly_live", ('api_token',)),
 }
 
 # Independently derived from the scanner reports at triage time:
@@ -196,8 +196,8 @@ def problems(document: dict[str, Any]) -> list[str]:
             found.append("a finding with history occurrences is not tracked")
     if found:
         return found
-    if {f["group_id"]: (f["rule_id"], f["verdict"]) for f in findings} != VERDICTS:
-        found.append("verdicts or rules differ from the pinned triage")
+    if {f["group_id"]: (f["rule_id"], f["verdict"], tuple(f["variable_names"])) for f in findings} != VERDICTS:
+        found.append("verdicts, rules or names differ from the pinned triage")
     rows = occurrence_rows(document)
     counts = Counter(rows)
     if any(n > 1 for n in counts.values()):
@@ -320,7 +320,14 @@ class AgentEngineersSecretTriageTest(unittest.TestCase):
         document["counts"]["false_positive_findings"] += 1
         names = {n for f in document["findings"] if f["verdict"] == "possibly_live" for n in f["variable_names"]}
         document["rotation_inputs"]["variable_names"] = sorted(names)
-        self.assertIn("verdicts or rules differ from the pinned triage", problems(document))
+        self.assertIn("verdicts, rules or names differ from the pinned triage", problems(document))
+
+    def test_rejects_a_dropped_rotation_name(self) -> None:
+        document = self._mutated()
+        live = next(f for f in document["findings"] if f["verdict"] == "possibly_live" and f["variable_names"])
+        name = live["variable_names"].pop()
+        document["rotation_inputs"]["variable_names"].remove(name)
+        self.assertIn("verdicts, rules or names differ from the pinned triage", problems(document))
 
     def test_rejects_a_missing_finding(self) -> None:
         document = self._mutated()
