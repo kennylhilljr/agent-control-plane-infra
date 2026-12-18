@@ -249,7 +249,8 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   can be checked.
 - [ ] **AUTO** Configure model fallbacks and spending limits. Issue #67.
 - [ ] **MANUAL** Define human operator identities and roles. Issue #63.
-- [ ] **MANUAL** Assign approval rights for secrets, destructive operations, and merges. Issue #64.
+- [x] **MANUAL** Assign approval rights for secrets, destructive operations, and merges. Issue #64.
+  Decided 2026-12-17; recorded in `USER_ACTIONS.md` under Multiplayer policy.
 - [ ] **AUTO** Verify ownership, presence, assignment, and audit events. Issue #68.
 - [ ] **AUTO** Verify users cannot access unintended agents or credentials. Issue #69.
 - [ ] **APPROVAL** Configure secure remote access if needed. Issue #65.

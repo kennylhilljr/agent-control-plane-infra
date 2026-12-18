@@ -102,6 +102,13 @@ Required decisions/actions:
    - force pushes;
    - pull-request merges;
    - deployments.
+
+   **Decided 2026-12-17** (owner decision relayed on issue #64): the owner
+   alone may approve secret access, network access, destructive filesystem
+   operations, database migrations, force pushes and deployments.
+   The bot may approve two things: merging low-risk pull requests whose CI is
+   green, and dependency installation. Every other approval, including any
+   pull-request merge that is not low risk with green CI, needs the owner.
 4. Decide whether remote access is required. If yes, choose an approved
    Tailscale/TLS topology; do not expose the Gateway directly to the public
    internet.
