@@ -14,6 +14,7 @@ Before changing code, the CLI, `MIGRATION_SPEC.md` or the safety rules below, re
 - `schemas/` holds the JSON Schemas for inventory output, backup manifests and other committed evidence.
 - `tests/` has `unittest` test cases for inventory and backup; `tests/adversarial/` holds the table-driven dry-run no-mutation and adversarial tests (MIGRATION_SPEC section 12).
 - `inventories/` stores sanitized evidence JSON that is committed to Git.
+- `scripts/scan_agent_engineers_deps.py` is the read-only Agent-Engineers dependency scan (Phase 7). It writes sanitized evidence with `--output`, never loads, unloads, edits or kills anything, and never uses sudo. With `--expect-none` it exits 4 when coverage is incomplete, 3 when active or possibly active consumers remain, and 5 when only the permitted root or admin gaps remain (0 with `--accept-permitted-gaps`). Its tests use fakes for every command and temporary folders for every path.
 
 ## Setup
 
