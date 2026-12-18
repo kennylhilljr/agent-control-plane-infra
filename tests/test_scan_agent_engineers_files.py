@@ -134,6 +134,18 @@ class RepositoryTests(FileScanTestCase):
         self.assertIn("linked/.venv/lib/python3.11/site-packages/legacy-0.1.dist-info/direct_url.json", found)
         self.assertNotIn("linked/.venv/lib/python3.11/site-packages/big/module.py", found)
 
+    def test_symlinked_dependency_folder_target_is_checked(self) -> None:
+        repo = self.repo("shared")
+        (self.legacy / "node_modules").mkdir()
+        os.symlink(self.legacy / "node_modules", repo / "node_modules")
+        indirect = self.system / "alias"
+        os.symlink(self.legacy, indirect)
+        venv = self.repo("viaalias") / ".venv"
+        os.symlink(indirect, venv)
+        found = self.by_id(self.scan(), "repository-reference")
+        self.assertIn("dependency link", found["shared/node_modules"]["evidence"])
+        self.assertIn("viaalias/.venv", found)
+
     def test_symlink_to_folder_above_a_scanned_root_is_partial(self) -> None:
         os.symlink(self.home, self.repo("loop") / "home-link")
         report = self.scan()

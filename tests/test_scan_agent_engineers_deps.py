@@ -427,7 +427,8 @@ class ProcessTests(ScannerTestCase):
         self.answers[("ps", "-axww", "-o", "pid=,ppid=,command=")] = ok(
             "    1     0 /sbin/launchd\n"
             "   50     1 /bin/zsh -c agent-engineers-parent\n"
-            "  100    50 /bin/zsh -c 'python3 scripts/scan_agent_engineers_deps.py --output x'\n"
+            "  100    50 /bin/zsh -c 'python3 scripts/scan_agent_engineers_deps.py"
+            " --output inventories/agent-engineers-dependencies-x.json'\n"
             "  200   100 python3 scripts/scan_agent_engineers_deps.py\n"
             "  300     1 /usr/bin/python3 /opt/agent-engineers/daemon.py --secret-arg-1\n"
             "  400     1 /opt/agent-engineers/bin/worker\n"
@@ -441,6 +442,14 @@ class ProcessTests(ScannerTestCase):
         self.assertEqual(by_id["pid 300"]["description"], "running process python3")
         self.assertNotIn("secret-arg-1", json.dumps(report))
         self.assertIn("saved outside the repository", by_id["pid 300"]["checkpoint"])
+
+
+class ProcessTableTests(ScannerTestCase):
+    def test_missing_own_pid_makes_processes_partial(self) -> None:
+        self.answers[("ps", "-axww", "-o", "pid=,ppid=,command=")] = ok("    1     0 /sbin/launchd")
+        report = self.scan()
+        self.assertEqual(self.status(report, "processes"), "partial")
+        self.assertFalse(report["coverage_complete"])
 
 
 class TermTests(ScannerTestCase):

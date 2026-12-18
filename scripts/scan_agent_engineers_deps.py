@@ -299,6 +299,15 @@ def _looks_binary(head: bytes) -> bool:
     return b"\0" in head[:8192]
 
 
+_OUTPUT_ARGUMENT = re.compile(r"--output(?:=|\s+)\S+")
+
+
+def _strip_scanner_invocation(command: str) -> str:
+    """Remove the scanner's own file name and its --output path from a command line."""
+    command = _OUTPUT_ARGUMENT.sub("", command)
+    return re.sub(re.escape(SCANNER_NAME), "", command, flags=re.IGNORECASE)
+
+
 def _admin_denied(output: str) -> bool:
     """A GitHub failure that shows missing admin rights, not a rate limit or a bad login."""
     lowered = output.lower()
@@ -881,6 +890,8 @@ class DependencyScanner:
             if len(parts) < 3 or not parts[0].isdigit() or not parts[1].isdigit():
                 continue
             table[int(parts[0])] = (int(parts[1]), parts[2])
+        if self.own_pid not in table:
+            src.skip("ps", "scanner's own process not listed; the process table may be incomplete")
         # The scanner itself is skipped. Its ancestors (the shell or agent that
         # started it) are still checked, with the scanner's own file name
         # removed from their command lines first, so starting the scan does not
@@ -896,7 +907,7 @@ class DependencyScanner:
                 continue
             command = table[pid][1]
             if pid in ancestors:
-                command = re.sub(re.escape(SCANNER_NAME), "", command, flags=re.IGNORECASE)
+                command = _strip_scanner_invocation(command)
             executable = command.split()[0] if command.split() else ""
             terms = self.matched_terms(command)
             if not terms:
@@ -984,6 +995,8 @@ class DependencyScanner:
                         self.exclude(name, WALK_EXCLUDED[name])
                         if name == ".git":
                             files.append(".git/config")
+                        elif child.is_symlink():
+                            self._link_terms(child, walk_shown / relative / name, src, visit)
                         else:
                             self._dependency_links(child, walk_shown / relative / name, src, visit)
                         continue
@@ -1009,6 +1022,24 @@ class DependencyScanner:
                     visit(path, self.display(shown_path), [], [])
         if skip_counter is not None:
             self.repo_skips[skip_counter] = self.repo_skips.get(skip_counter, 0) + len(src.skipped) - base_skips
+
+    def _link_terms(
+        self,
+        link: Path,
+        shown: Path,
+        src: Source,
+        visit: Callable[[Path, str, list[str], list[str]], None],
+    ) -> None:
+        """Report a dependency symlink whose target text or resolved path names a search term."""
+        try:
+            target = os.readlink(link)
+            real = os.path.realpath(link)
+        except OSError:
+            src.skip(self.display(shown), "unreadable symlink")
+            return
+        terms = sorted(set(self.matched_terms(target)) | set(self.matched_terms(real)))
+        if terms:
+            visit(link, self.display(shown), terms, ["symlink target", "dependency link"])
 
     def _dependency_links(
         self,
@@ -1044,14 +1075,7 @@ class DependencyScanner:
         for entry in sorted(candidates):
             shown_entry = shown / entry.relative_to(folder)
             if entry.is_symlink():
-                try:
-                    target = os.readlink(entry)
-                except OSError:
-                    src.skip(self.display(shown_entry), "unreadable symlink")
-                    continue
-                terms = self.matched_terms(target)
-                if terms:
-                    visit(entry, self.display(shown_entry), terms, ["symlink target", "dependency link"])
+                self._link_terms(entry, shown_entry, src, visit)
             elif entry.is_file() and (entry.name.endswith(DEPENDENCY_METADATA_SUFFIXES) or entry.name == "direct_url.json"):
                 visit(entry, self.display(shown_entry), [], [])
 
