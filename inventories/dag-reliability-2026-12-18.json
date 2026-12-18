@@ -1,0 +1,71 @@
+{
+  "assessment": {
+    "met": null,
+    "reason": "No milestone has been measured: no sanitized pilot run records are committed under inventories/ yet, and the next repository has not been added. A missing measurement is not evidence of failure, so the assessment stays pending.",
+    "status": "pending"
+  },
+  "blocked_by": [
+    {
+      "issue": 70,
+      "reason": "research-mcp pilot units have not been run and verified against the Phase 6 gate"
+    },
+    {
+      "issue": 106,
+      "reason": "sanitized research-mcp pilot run records are not yet exported into inventories/"
+    },
+    {
+      "issue": 92,
+      "reason": "the next application repository has not been added, so its first milestone cannot be measured"
+    }
+  ],
+  "collected_on": "2026-12-18",
+  "issue": 95,
+  "measurement": {
+    "milestones": [
+      {
+        "lost_unique_work": null,
+        "merges_bypassing_verification": null,
+        "milestone": "Research MCP v2 M0",
+        "orchestrator_defect_restarts": null,
+        "repository": "my-research-mcp",
+        "run_ids": [],
+        "status": "not measured",
+        "units_completed_without_escalation": null,
+        "units_total": 16
+      },
+      {
+        "lost_unique_work": null,
+        "merges_bypassing_verification": null,
+        "milestone": "first milestone of the next repository (#92)",
+        "orchestrator_defect_restarts": null,
+        "repository": null,
+        "run_ids": [],
+        "status": "not measured",
+        "units_completed_without_escalation": null,
+        "units_total": null
+      }
+    ],
+    "milestones_measured": 0,
+    "milestones_required": 2,
+    "status": "incomplete"
+  },
+  "notes": [
+    "All milestone fields are integer counts; null means not recorded, not zero.",
+    "Cost is out of scope for this target; the pilot export records it as not recorded (pilot export defect 6).",
+    "Swarm stays off (#96) until assessment.met is true."
+  ],
+  "schema_version": "1",
+  "source": "MIGRATION_SPEC.md section 13 initial targets (escalation, verification bypass, lost work); issue #95 (orchestrator-defect restarts); issue #96 (two consecutive milestones)",
+  "target": {
+    "consecutive_milestones_required": 2,
+    "definition": "A milestone meets the target when units_completed_without_escalation / units_total >= min_fraction_completed_without_escalation and merges_bypassing_verification, lost_unique_work and orchestrator_defect_restarts (all counts) are each at or below their max_ value; a milestone with units_total null or 0 does not count. The target is met when consecutive_milestones_required consecutive milestones meet it; assessment.met is null while assessment.status is pending. assessment.status is one of pending, met, not_met.",
+    "measured_from": "run logs (unit outcomes, escalation events, verification and merge records, cleanup outcomes, restarts) of the research-mcp pilot, then the next repository (#92)",
+    "per_milestone": {
+      "max_lost_unique_work": 0,
+      "max_merges_bypassing_verification": 0,
+      "max_orchestrator_defect_restarts": 0,
+      "min_fraction_completed_without_escalation": 0.8
+    },
+    "proposed_on": "2026-12-18"
+  }
+}
