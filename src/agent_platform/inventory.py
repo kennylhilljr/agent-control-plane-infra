@@ -210,14 +210,20 @@ def _redact_url(value: str) -> str:
         parts = urlsplit(value)
     except ValueError:
         return "<redacted-url>"
-    query = [
-        (name, REDACTED if is_sensitive_key(name) else item) for name, item in parse_qsl(parts.query, keep_blank_values=True)
-    ]
     hostname = parts.hostname or ""
     netloc = hostname
     if parts.port:
         netloc = f"{netloc}:{parts.port}"
-    return urlunsplit((parts.scheme, netloc, parts.path, urlencode(query), parts.fragment))
+    # A fragment shaped like parameters (OAuth implicit flow: #access_token=...)
+    # gets the query rules; any other fragment is an anchor and stays as it is.
+    # Path segments are not redacted.
+    fragment = _redact_parameters(parts.fragment) if "=" in parts.fragment else parts.fragment
+    return urlunsplit((parts.scheme, netloc, parts.path, _redact_parameters(parts.query), fragment))
+
+
+def _redact_parameters(text: str) -> str:
+    pairs = parse_qsl(text, keep_blank_values=True)
+    return urlencode([(name, REDACTED if is_sensitive_key(name) else item) for name, item in pairs])
 
 
 def _text(value: bytes | str | None) -> str:

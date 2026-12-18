@@ -71,6 +71,8 @@ This standalone checker, with its diagnostic array instead of the result envelop
 - a compact name such as `PRIVATEKEYPRESENT` or `secretcount` uses the same suffixes when the part before the suffix is itself sensitive, so `maxtokens` stays redacted;
 - any other sensitive key keeps bool values only. URL query parameters get no metadata exceptions.
 
+In a URL string, `redact` drops userinfo and replaces the value of every query parameter whose name is sensitive. A fragment that contains `=` (an OAuth-style `#access_token=...`) is parsed as parameters and gets the same rules, also with no metadata exceptions, and is re-serialised like the query. A fragment without `=` (`#section`) is kept exactly. Path segments are not redacted, so a token embedded in a path (`/bot<token>/getMe`) survives `redact`; the checker's credential-shape rules are the only guard for those.
+
 ## Code conventions
 
 - Modules start with `from __future__ import annotations` and use type hints.
