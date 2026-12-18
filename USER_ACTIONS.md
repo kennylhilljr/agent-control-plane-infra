@@ -84,9 +84,10 @@ Required decisions/actions:
 10. Clear the audit findings that block #66 (evidence
     `inventories/openclaw-agent-roster-2026-12-18.json`): move
     `gateway.auth.password` and the `anthropic:manual` auth-profile key to
-    SecretRefs, and suppress (reviewed false positive) or remove the
-    `gpt-image-2` and `security-and-hardening` skills flagged critical by
-    `openclaw security audit --deep`.
+    SecretRefs; for the two skills flagged critical by
+    `openclaw security audit --deep`, suppress `security-and-hardening` (a
+    prose false positive) and review, pin or remove `gpt-image-2` (it sends its
+    API key to an endpoint an environment variable can override).
 
 ## Multiplayer policy
 
