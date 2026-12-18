@@ -203,7 +203,10 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 ├── src/agent_platform/
 │   ├── backup.py                   # Checkpoint creation and restore verification
 │   ├── cli.py                      # Command parsing and JSON envelopes
-│   └── inventory.py                # Sanitized host and tool discovery
+│   ├── inventory.py                # Sanitized host and tool discovery
+│   └── schema.py                   # Standard-library JSON Schema subset validator
+├── schemas/                        # JSON Schemas for inventory output, backup manifests and evidence
+├── scripts/                        # check.sh and the inventory evidence checker
 ├── tests/                          # Dependency-free unit tests
 ├── inventories/                    # Sanitized migration evidence
 ├── docs/

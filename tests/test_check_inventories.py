@@ -20,6 +20,10 @@ CREDENTIAL_NAME = "member name looks like a credential"
 HOME_PATH = "value contains an absolute home folder path"
 HOME_PATH_NAME = "member name contains an absolute home folder path"
 
+# The members the evidence schema requires, added to dict fixtures by write().
+EVIDENCE_ENVELOPE = {"schema_version": "1.0", "validated_on": "2026-12-18"}
+SCHEMA_TYPE = "schema: wrong type"
+
 
 def shown(path: object) -> str:
     """The checker's display form of an absolute fixture path.
@@ -61,7 +65,12 @@ class CheckInventoriesTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.dir = Path(self._tmp.name)
 
-    def write(self, name: str, document: object) -> Path:
+    def write(self, name: str, document: object, *, envelope: bool = True) -> Path:
+        """Write a fixture. A dict gets the evidence schema's required members
+        (unless ``envelope`` is false) so redaction and credential tests see
+        only their own findings."""
+        if envelope and isinstance(document, dict):
+            document = {**EVIDENCE_ENVELOPE, **document}
         path = self.dir / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(document), encoding="utf-8")
@@ -95,7 +104,7 @@ class CheckInventoriesTests(unittest.TestCase):
             "clean.json",
             {
                 "security": {"plaintext_secret_count": 0, "secrets_audit_status": "clean"},
-                "providers": {"openai": {"credential_configured": True}},
+                "provider_flags": {"openai": {"credential_configured": True}},
                 "usage": {"input_tokens": 12, "output_tokens": 3},
                 "token": REDACTED,
                 "note": "plain text without credential shapes",
@@ -204,7 +213,8 @@ class CheckInventoriesTests(unittest.TestCase):
         secret = openai_key()
         path = self.write("root.json", secret)
         code, findings, stdout, stderr = self.run_checker(str(path))
-        self.assertEqual((code, self.locations(findings)), (1, {("", CREDENTIAL)}))
+        # A bare string is not an evidence object, so the schema check fails too.
+        self.assertEqual((code, self.locations(findings)), (1, {("", CREDENTIAL), ("", SCHEMA_TYPE)}))
         self.assertNoLeak(secret, stdout, stderr)
 
     def test_escaped_pointers(self) -> None:
@@ -311,7 +321,7 @@ class CheckInventoriesTests(unittest.TestCase):
         user = "examplealice"
         nested = self.dir / "users" / user / "home" / user / "bad.json"
         nested.parent.mkdir(parents=True)
-        nested.write_text(json.dumps({"key": openai_key()}), encoding="utf-8")
+        nested.write_text(json.dumps({**EVIDENCE_ENVELOPE, "key": openai_key()}), encoding="utf-8")
         code, findings, stdout, stderr = self.run_checker(str(nested))
         self.assertEqual(code, 1)
         self.assertEqual(len(findings), 1)
@@ -416,11 +426,14 @@ class CheckInventoriesTests(unittest.TestCase):
                         ignore=shutil.ignore_patterns("__pycache__"))
         (repo / "scripts").mkdir(parents=True)
         shutil.copy2(CHECKER, repo / "scripts" / "check_inventories.py")
+        shutil.copytree(REPO_ROOT / "schemas", repo / "schemas")
         inventories = repo / "inventories"
         (inventories / "deep" / "deeper").mkdir(parents=True)
-        (inventories / "a.json").write_text(json.dumps({"ok": True}), encoding="utf-8")
-        (inventories / "deep" / "deeper" / "b.json").write_text(json.dumps({"token": "v"}), encoding="utf-8")
-        (inventories / "deep" / "c.json").write_text(json.dumps({"tokens": [openai_key()]}), encoding="utf-8")
+        (inventories / "a.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "ok": True}), encoding="utf-8")
+        (inventories / "deep" / "deeper" / "b.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "token": "v"}),
+                                                                encoding="utf-8")
+        (inventories / "deep" / "c.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "tokens": [openai_key()]}),
+                                                     encoding="utf-8")
         (inventories / "notes.txt").write_text("sk-ignored", encoding="utf-8")
         (repo / "outside.json").write_text(json.dumps({"token": "v"}), encoding="utf-8")
         before = {path: path.read_bytes() for path in repo.rglob("*") if path.is_file()}

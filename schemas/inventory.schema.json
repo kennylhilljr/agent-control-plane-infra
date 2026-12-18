@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kennylhilljr/agent-control-plane-infra/schemas/inventory.schema.json",
+  "title": "agent-platform inventory",
+  "description": "Sanitized output of `agent-platform inventory` (InventoryCollector.collect), schema_version 1.0.",
+  "type": "object",
+  "required": ["schema_version", "collected_at", "host", "runners", "providers", "installations", "ecc", "openclaw", "repositories"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "collected_at": {"$ref": "#/$defs/timestamp"},
+    "host": {
+      "type": "object",
+      "required": ["system", "release", "machine", "python"],
+      "additionalProperties": false,
+      "properties": {
+        "system": {"type": "string"},
+        "release": {"type": "string"},
+        "machine": {"type": "string"},
+        "python": {"type": "string"}
+      }
+    },
+    "runners": {"type": "object", "additionalProperties": {"$ref": "#/$defs/runner"}},
+    "providers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["credential_configured"],
+        "additionalProperties": false,
+        "properties": {"credential_configured": {"type": "boolean"}}
+      }
+    },
+    "installations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["present", "path"],
+        "additionalProperties": false,
+        "properties": {"present": {"type": "boolean"}, "path": {"type": "string"}}
+      }
+    },
+    "ecc": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["present", "surface", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "present": {"type": "boolean"},
+          "surface": {"type": ["string", "null"]},
+          "path": {"type": "string"}
+        }
+      }
+    },
+    "openclaw": {"anyOf": [{"$ref": "#/$defs/openclaw_missing"}, {"$ref": "#/$defs/openclaw_ready"}]},
+    "repositories": {"type": "array", "items": {"$ref": "#/$defs/repository"}}
+  },
+  "$defs": {
+    "timestamp": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"},
+    "count": {"type": "integer", "minimum": 0},
+    "runner": {
+      "type": "object",
+      "required": ["status", "executable", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["missing", "ready", "error", "timeout"]},
+        "executable": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "exit_code": {"type": ["integer", "null"]}
+      }
+    },
+    "openclaw_missing": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {"status": {"const": "missing"}}
+    },
+    "openclaw_ready": {
+      "type": "object",
+      "required": ["status", "agents", "plugins", "cron", "devices", "models"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"const": "ready"},
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "default", "binding_count"],
+            "additionalProperties": false,
+            "properties": {"id": true, "default": {"type": "boolean"}, "binding_count": {"type": "integer"}}
+          }
+        },
+        "plugins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "enabled", "status", "version"],
+            "additionalProperties": false,
+            "properties": {"id": true, "enabled": {"type": "boolean"}, "status": true, "version": true}
+          }
+        },
+        "cron": {
+          "type": "object",
+          "required": ["job_count", "enabled_count"],
+          "additionalProperties": false,
+          "properties": {"job_count": {"$ref": "#/$defs/count"}, "enabled_count": {"$ref": "#/$defs/count"}}
+        },
+        "devices": {
+          "type": "object",
+          "required": ["paired_count", "pending_count", "roles"],
+          "additionalProperties": false,
+          "properties": {
+            "paired_count": {"$ref": "#/$defs/count"},
+            "pending_count": {"$ref": "#/$defs/count"},
+            "roles": {"type": "array"}
+          }
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "available", "context_window", "local"],
+            "additionalProperties": false,
+            "properties": {"key": true, "available": {"type": "boolean"}, "context_window": true, "local": {"type": "boolean"}}
+          }
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "required": ["path", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string"},
+        "status": {"enum": ["ready", "not-a-repository"]},
+        "branch": {"type": ["string", "null"]},
+        "head": {"type": ["string", "null"]},
+        "dirty": {"type": "boolean"},
+        "changed_files": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

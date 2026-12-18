@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check committed inventory evidence for unredacted or credential-shaped values.
+"""Check committed inventory evidence for unredacted or credential-shaped values
+and validate each file against its JSON Schema in ``schemas/``.
 
 Usage:
     python3 scripts/check_inventories.py            # every inventories/**/*.json
@@ -28,6 +29,23 @@ if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
 from agent_platform.inventory import REDACTED, redact  # noqa: E402
+from agent_platform.schema import load_schema, validate  # noqa: E402
+
+SCHEMA_DIR = REPO_ROOT / "schemas"
+KIND_INVENTORY = "inventory"
+KIND_BACKUP_MANIFEST = "backup-manifest"
+KIND_EVIDENCE = "evidence"
+SCHEMA_FILES = {
+    KIND_INVENTORY: "inventory.schema.json",
+    KIND_BACKUP_MANIFEST: "backup-manifest.schema.json",
+    KIND_EVIDENCE: "evidence.schema.json",
+}
+# Top-level members only the backup manifest or the collector output has. A
+# document with any of them is validated as that kind, so a malformed
+# inventory or manifest cannot pass as loosely-checked evidence by dropping
+# some of its other members.
+MANIFEST_MARKERS = frozenset({"archive_sha256", "checksum_file", "file_metadata", "symlink_policy", "restore_verified"})
+INVENTORY_MARKERS = frozenset({"providers", "installations", "ecc", "repositories"})
 
 REASON_UNREADABLE = "unreadable file"
 REASON_INVALID_UTF8 = "invalid UTF-8"
@@ -39,6 +57,8 @@ REASON_CREDENTIAL = "value looks like a credential"
 REASON_CREDENTIAL_NAME = "member name looks like a credential"
 REASON_HOME_PATH = "value contains an absolute home folder path"
 REASON_HOME_PATH_NAME = "member name contains an absolute home folder path"
+REASON_SCHEMA_UNAVAILABLE = "schema unavailable"
+REASON_SCHEMA_FAILED = "schema validation failed"
 
 # Committed evidence uses home-relative paths ("~/.openclaw"), so an absolute
 # home folder path such as /Users/<name> or /home/<name> leaks a user name.
@@ -211,6 +231,42 @@ def parse_json(text: str) -> Any:
     return json.loads(text, object_pairs_hook=_unique_members, parse_constant=_reject_constant)
 
 
+def document_kind(path: Path, document: Any) -> str:
+    """Pick the schema for a document: backup manifest, inventory or evidence.
+
+    ``manifest.json`` (the name ``backup`` writes) and any object with a
+    manifest-only member is a backup manifest; ``latest.json`` (the default
+    ``inventory`` output) and any object with a collector-only member is an
+    inventory; everything else is hand-written evidence.
+    """
+    keys = set(document) if isinstance(document, dict) else set()
+    if path.name == "manifest.json" or keys & MANIFEST_MARKERS:
+        return KIND_BACKUP_MANIFEST
+    if path.name == "latest.json" or keys & INVENTORY_MARKERS:
+        return KIND_INVENTORY
+    return KIND_EVIDENCE
+
+
+_SCHEMA_CACHE: dict[str, Any] = {}
+
+
+def schema_for(kind: str) -> Any:
+    if kind not in _SCHEMA_CACHE:
+        _SCHEMA_CACHE[kind] = load_schema(SCHEMA_DIR / SCHEMA_FILES[kind])
+    return _SCHEMA_CACHE[kind]
+
+
+def schema_findings(path: Path, document: Any) -> list[tuple[tuple[str, ...], str]]:
+    try:
+        schema = schema_for(document_kind(path, document))
+    except Exception:
+        return [((), REASON_SCHEMA_UNAVAILABLE)]
+    try:
+        return list(validate(document, schema))
+    except Exception:
+        return [((), REASON_SCHEMA_FAILED)]
+
+
 def check_file(path: Path, shown: str) -> list[dict[str, str]]:
     def finding(location: tuple[str, ...], reason: str) -> dict[str, str]:
         return {"file": shown, "pointer": pointer(location), "reason": reason}
@@ -244,6 +300,7 @@ def check_file(path: Path, shown: str) -> list[dict[str, str]]:
         findings.extend(finding(location, reason) for location, reason in credential_strings(document))
     except Exception:
         findings.append(finding((), REASON_REDACTION_FAILED))
+    findings.extend(finding(location, reason) for location, reason in schema_findings(path, document))
     return findings
 
 

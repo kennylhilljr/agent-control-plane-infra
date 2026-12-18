@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kennylhilljr/agent-control-plane-infra/schemas/evidence.schema.json",
+  "title": "committed verification evidence",
+  "description": "Hand-written evidence under inventories/ (validation, preflight and certification records) that is neither collector output nor a backup manifest. Each record carries a schema_version and a date.",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"type": "string", "minLength": 1}
+  },
+  "anyOf": [
+    {"required": ["validated_on"], "properties": {"validated_on": {"$ref": "#/$defs/date"}}},
+    {"required": ["collected_on"], "properties": {"collected_on": {"$ref": "#/$defs/date"}}},
+    {"required": ["collected_at"], "properties": {"collected_at": {"$ref": "#/$defs/date"}}},
+    {"required": ["captured"], "properties": {"captured": {"$ref": "#/$defs/date"}}}
+  ],
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"}
+  }
+}

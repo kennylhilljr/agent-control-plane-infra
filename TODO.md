@@ -276,8 +276,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   both `check` jobs required status checks on `main` (#89). 2026-12-18:
   `scripts/check.sh` generates a CycloneDX SBOM to the ignored
   `build/sbom.cdx.json` and checks it lists the package and its extras (#85).
-  Still open (see `docs/ci.md`): formatter, diff coverage, dependency
-  vulnerability gates and uploading the SBOM as a CI artifact.
+  `scripts/check_inventories.py` validates committed evidence against JSON
+  Schemas in `schemas/` for inventory output, backup manifests and other
+  evidence (#88). Still open (see `docs/ci.md`): formatter, diff coverage,
+  dependency vulnerability gates and uploading the SBOM as a CI artifact.
 - [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
   2026-10-18: launchd agent `local.openclaw-ecc-orchestrator.recertify` runs
