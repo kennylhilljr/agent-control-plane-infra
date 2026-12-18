@@ -118,6 +118,31 @@ def ancestors(uid: str, deps: dict[str, list[str]]) -> set[str]:
     return seen
 
 
+def in_scope(path: str, scope: list[str]) -> bool:
+    return any(path == entry or (entry.endswith("/") and path.startswith(entry)) for entry in scope)
+
+
+def recomputed_isolation_problems(units: list[dict[str, Any]]) -> list[str]:
+    """Recompute worktree, branch and scope isolation from the unit records, not the stored flags."""
+    problems: list[str] = []
+    for rid in sorted({u["run_id"] for u in units}):
+        run_units = [u for u in units if u["run_id"] == rid]
+        for key in ("worktree", "branch"):
+            values = [u[key] for u in run_units]
+            if len(values) != len(set(values)):
+                problems.append(f"{rid} shares a {key}")
+        deps = {u["unit_id"]: u["depends_on"] for u in run_units}
+        for i, a in enumerate(run_units):
+            for b in run_units[i + 1 :]:
+                ordered = a["unit_id"] in ancestors(b["unit_id"], deps) or b["unit_id"] in ancestors(a["unit_id"], deps)
+                if not ordered and set(a["declared_scope"]) & set(b["declared_scope"]):
+                    problems.append(f"{rid}: unordered {a['unit_id']} and {b['unit_id']} share scope")
+    for u in units:
+        if any(not in_scope(p, u["declared_scope"]) for p in u["observed_changed_paths"] or []):
+            problems.append(f"{u['observation_id']} changed a path outside its declared scope")
+    return problems
+
+
 def assessment_problems(doc: dict[str, Any]) -> list[str]:
     """Reasons the four assessments are unsupported by the document's own records."""
     problems: list[str] = []
@@ -171,6 +196,7 @@ def assessment_problems(doc: dict[str, Any]) -> list[str]:
                     problems.append(f"{aid}: {rid} shares a worktree, branch or unordered scope")
             if any(s["changed_outside_scope"] for s in support):
                 problems.append(f"{aid}: a unit changed files outside its scope")
+            problems.extend(f"{aid}: {p}" for p in recomputed_isolation_problems(support))
         elif aid == "tests-and-independent-reviews":
             for s in support:
                 tests = s["required_tests"] or []
@@ -296,6 +322,13 @@ class AssessmentRejectionTest(unittest.TestCase):
         problems = assessment_problems(doc)
         self.assertTrue(any("unresolved gap" in p for p in problems))
         self.assertTrue(any("different-family" in p for p in problems))
+
+    def test_shared_scope_is_rejected_even_with_clean_flags(self) -> None:
+        doc = copy.deepcopy(self.doc)
+        roots = {f"rm-m0f/M0-{n}" for n in ("08", "17")}
+        units = [u for u in doc["units"] if u["observation_id"] in roots]
+        units[1]["declared_scope"] = units[1]["declared_scope"] + [units[0]["declared_scope"][0]]
+        self.assertTrue(any("share scope" in p for p in assessment_problems(doc)))
 
     def test_blocked_without_follow_up_is_rejected(self) -> None:
         doc = copy.deepcopy(self.doc)

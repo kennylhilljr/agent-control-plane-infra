@@ -280,7 +280,8 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 - [!] **APPROVAL** Merge pilot units sequentially. Issue #70.
   The merge queue merged one unit at a time with linear history
   (`rm-m0b`, `rm-m0f`, `rm-m1f`), but agents decided every merge approval,
-  with no owner approval record. Follow-up: #126.
+  with no owner approval record, and `main` took commits outside the queue
+  during `rm-m0b` (1) and `rm-m0f` (6). Follow-up: #126.
 - [ ] **AUTO** Publish time, cost, quality, escalation, and intervention report. Issue #71.
 - [ ] **APPROVAL** Approve platform corrections and wider rollout. Issue #72.
 
