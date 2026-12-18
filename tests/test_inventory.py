@@ -397,6 +397,36 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(redact(sanitized), sanitized)
         self.assertEqual(redact({"tokens": REDACTED}), {"tokens": REDACTED})
 
+    def test_redact_removes_sensitive_url_fragment_parameters(self) -> None:
+        self.assertEqual(redact({"u": "https://h/p#access_token=VALUE"}), {"u": "https://h/p#access_token=%3Credacted%3E"})
+        # Anchors and path segments are kept exactly.
+        for kept in ("https://h/p#section", "https://api.example/botVALUE/getMe", "https://h/p#a/b?c"):
+            with self.subTest(url=kept):
+                self.assertEqual(redact({"u": kept}), {"u": kept})
+        secret = fake_secret()
+        cases = {
+            f"https://h/p#state=ok&id_token={secret}": "https://h/p#state=ok&id_token=%3Credacted%3E",
+            f"https://h/p#token={secret}&token={secret}": "https://h/p#token=%3Credacted%3E&token=%3Credacted%3E",
+            "https://h/p#access_token=&x=": "https://h/p#access_token=%3Credacted%3E&x=",
+            f"https://h/p#access%5Ftoken={secret}": "https://h/p#access_token=%3Credacted%3E",
+            f"https://h/p#Client-Secret={secret}": "https://h/p#Client-Secret=%3Credacted%3E",
+            f"https://h/p#API.Key={secret}": "https://h/p#API.Key=%3Credacted%3E",
+            # Fragment parameters, like query parameters, get no metadata exemptions.
+            "https://h/p#token_count=3&secrets_audit_status=clean": (
+                "https://h/p#token_count=%3Credacted%3E&secrets_audit_status=%3Credacted%3E"
+            ),
+            f"https://h/p?token={secret}#refresh_token={secret}&view=1": (
+                "https://h/p?token=%3Credacted%3E#refresh_token=%3Credacted%3E&view=1"
+            ),
+            f"file:///tmp/x#secret={secret}": "file:///tmp/x#secret=%3Credacted%3E",
+        }
+        for url, expected in cases.items():
+            with self.subTest(url=url.replace(secret, "SECRET")):
+                sanitized = redact({"u": url})
+                self.assertEqual(sanitized, {"u": expected})
+                self.assertNotIn(secret, repr(sanitized))
+                self.assertEqual(redact(sanitized), sanitized)
+
     def test_paths_under_home_are_written_home_relative(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory) / "home"

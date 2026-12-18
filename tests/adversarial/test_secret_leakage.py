@@ -62,6 +62,12 @@ def sensitive_key_cases() -> dict[str, dict[str, Any]]:
         "url-query-key": {"endpoint": f"https://example.invalid/v1?API-KEY={SECRET}"},
         "url-in-list": {"urls": [f"wss://example.invalid/?token={SECRET}"]},
         "file-url-query": {"path": f"file:///tmp/x?secret={SECRET}"},
+        # Parameter-shaped fragments get the same rules as the query.
+        "url-fragment": {"endpoint": f"https://example.invalid/cb#access_token={SECRET}&state=1"},
+        "url-fragment-key": {"endpoint": f"https://example.invalid/cb#X-Auth-Token={SECRET}"},
+        "url-fragment-and-query": {"endpoint": f"https://example.invalid/cb?token={SECRET}#id_token={SECRET}"},
+        "url-fragment-in-list": {"urls": [{"u": f"wss://example.invalid/#token={SECRET}"}]},
+        "file-url-fragment": {"path": f"file:///tmp/x#secret={SECRET}"},
     }
 
 
@@ -150,6 +156,14 @@ class CheckInventoriesLeakageTests(unittest.TestCase):
             }.items():
                 with self.subTest(credential=name, shape=shape):
                     self.assert_flagged_without_leak(f"{name}-{shape}.json", json.dumps(document), value)
+
+    def test_fragment_secret_is_flagged_without_leak(self) -> None:
+        self.write("fragment.json", json.dumps({"endpoint": f"https://example.invalid/cb#access_token={SECRET}"}))
+        status, output = self.run_checker("fragment.json")
+        self.assertEqual(status, 1, output)
+        findings = json.loads(output)
+        self.assertIn({"file": "fragment.json", "pointer": "/endpoint", "reason": "value changes under redaction"}, findings)
+        self.assertNotIn(SECRET, output)
 
     def test_duplicate_member_cannot_hide_a_credential(self) -> None:
         key = openai_key()
