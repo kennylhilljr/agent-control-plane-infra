@@ -1,0 +1,968 @@
+{
+  "collected_on": "2026-12-18",
+  "cost": {
+    "M0_author_cost_reason": "not recorded (defect #6): cost_usd is 0.0 on all 102 M0 attempts",
+    "M0_author_cost_usd": null,
+    "M0_reviewer_cost_usd_reported": 28.65,
+    "M1_author_cost_usd_reported": 85.47,
+    "M1_reviewer_cost_usd_reported": 11.81,
+    "llm_usage": null,
+    "llm_usage_reason": "not recorded: usage is null on all 141 M0 and M1 attempts"
+  },
+  "human_interventions": {
+    "M0": {
+      "owner_resumes_of_needs_user_units": 25,
+      "plan_revisions": 6,
+      "replacement_runs_created": 10,
+      "target_branch_commits_outside_merge_queue": 7,
+      "target_branch_commits_outside_merge_queue_source": "inventories/pilot-gate-research-mcp-2026-12-18.json (rm-m0b 1, rm-m0f 6, rm-m1f 0)",
+      "unit_branch_edits": null,
+      "unit_branch_edits_reason": "not recorded: run records do not log operator commits on unit branches"
+    },
+    "M1": {
+      "owner_resumes_of_needs_user_units": 0,
+      "plan_revisions": 5,
+      "replacement_runs_created": 5,
+      "target_branch_commits_outside_merge_queue": 0,
+      "unit_branch_edits": null,
+      "unit_branch_edits_reason": "not recorded: run records do not log operator commits on unit branches",
+      "units_waiting_on_operator": 9
+    },
+    "approval_gates": {
+      "M0_merge_approvals": 27,
+      "M1_merge_approvals": 5,
+      "decided_by_human": 0,
+      "note": "every merge approval was decided by the agent review team (decided_by agents:...). M0 counts 4 approvals in my-research-mcp (rmcp-m0f) whose units were redone in research-mcp."
+    },
+    "definition": "unplanned operator actions; required approval gates are counted separately. plan_revisions is the number of distinct plan hashes across the milestone runs minus one."
+  },
+  "issue": 71,
+  "leak_scan": {
+    "findings": 6,
+    "findings_my_research_mcp": 0,
+    "note": "all 6 findings are placeholder fixtures in test files: each matched value was inspected and is a placeholder pattern (sequential digits or letters, k-test-, s3cr3t), including the gcp-api-key and github-pat rule hits in tests/unit/platform/test_redact.py",
+    "real_leaks": 0,
+    "scanner": "gitleaks git, full history of research-mcp (rm-* runs) and my-research-mcp (rmcp-* runs)"
+  },
+  "milestones": {
+    "M0": {
+      "attempts_by_tier_provider_model": {
+        "tier 0 claude/haiku": 3,
+        "tier 1 claude/opus": 3,
+        "tier 1 claude/sonnet": 8,
+        "tier 1 codex/gpt-6-astra": 14,
+        "tier 2 claude/opus": 74
+      },
+      "attempts_passed": 27,
+      "attempts_total": 102,
+      "attempts_with_nonzero_cost": 0,
+      "attempts_with_usage": 0,
+      "automatic_heals": 10,
+      "cancellations": 0,
+      "execution_samples": 121,
+      "failed_attempt_reasons": {
+        "architect_changes_requested": 2,
+        "handoff_invalid": 5,
+        "handoff_missing": 1,
+        "out_of_scope_changes": 2,
+        "pr_reviewer_changes_requested": 40,
+        "runner_exit_1": 3,
+        "security_reviewer_changes_requested": 8,
+        "verification_failed": 14
+      },
+      "high_risk_units_tier0_only": [],
+      "low_risk_units": 2,
+      "low_risk_units_merged_at_tier0": 1,
+      "median_execution_seconds": 157.9,
+      "median_queue_seconds": 0.5,
+      "merge_conflicts": 0,
+      "merged_units_by_final_tier_provider_model": {
+        "tier 0 claude/haiku": 1,
+        "tier 1 claude/sonnet": 6,
+        "tier 2 claude/opus": 16
+      },
+      "milestone": "Research MCP v2 M0",
+      "needs_user_entries": {
+        "budget_exhausted": 6,
+        "escalation_stopped": 15,
+        "runner_missing": 1,
+        "runner_needs_user": 13,
+        "shared_git_state_changed": 4
+      },
+      "owner_resumes": 25,
+      "queue_samples": 121,
+      "queued_for_merge_without_gates": [],
+      "rates_percent": {
+        "completed_at_tier0": 4.3,
+        "completed_without_escalation": 43.5,
+        "final_success": 100.0,
+        "first_attempt_success": 43.5,
+        "review_rejection": 65.4,
+        "units_using_tier2": 69.6
+      },
+      "retries": 79,
+      "review_rejections": {
+        "architect_changes_requested": 2,
+        "pr_reviewer_changes_requested": 29,
+        "security_reviewer_changes_requested": 7,
+        "verification_failed": 13
+      },
+      "review_rounds": 78,
+      "reviewer_cost_reviews": 30,
+      "reviewer_cost_usd_reported": 28.65,
+      "runs": [
+        {
+          "created_at": "2026-10-19T08:14:28Z",
+          "run_id": "rmcp-m0",
+          "states": {
+            "failed": 1,
+            "pending": 15
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-19T11:04:26Z",
+          "run_id": "rmcp-m0b",
+          "states": {
+            "failed": 1,
+            "pending": 15
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-19T12:17:50Z",
+          "run_id": "rmcp-m0c",
+          "states": {
+            "failed": 1,
+            "pending": 15
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-19T12:37:56Z",
+          "run_id": "rmcp-m0d",
+          "states": {
+            "failed": 1,
+            "pending": 15
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-19T13:14:00Z",
+          "run_id": "rmcp-m0e",
+          "states": {
+            "failed": 1,
+            "pending": 15
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-19T23:47:31Z",
+          "run_id": "rmcp-m0f",
+          "states": {
+            "merged": 4,
+            "needs_user": 2,
+            "pending": 10
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-20T12:59:02Z",
+          "run_id": "rm-m0a",
+          "states": {
+            "pending": 15,
+            "ready": 1
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-20T13:02:57Z",
+          "run_id": "rm-m0b",
+          "states": {
+            "merged": 5,
+            "needs_user": 2,
+            "pending": 9
+          },
+          "units": 16
+        },
+        {
+          "created_at": "2026-10-23T12:05:09Z",
+          "run_id": "rm-m0d",
+          "states": {
+            "pending": 22,
+            "ready": 1
+          },
+          "units": 23
+        },
+        {
+          "created_at": "2026-10-23T21:17:17Z",
+          "run_id": "rm-m0e",
+          "states": {
+            "pending": 13,
+            "ready": 5
+          },
+          "units": 18
+        },
+        {
+          "created_at": "2026-10-23T21:24:40Z",
+          "run_id": "rm-m0f",
+          "states": {
+            "merged": 18
+          },
+          "units": 18
+        }
+      ],
+      "status": "complete",
+      "tier_escalations": 5,
+      "timeouts": 0,
+      "units": [
+        {
+          "final_tier": 2,
+          "last_reason": "dependencies_merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0b",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-01"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": null,
+          "model": "opus",
+          "risk": "medium",
+          "run": "rm-m0b",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-02"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": null,
+          "model": "opus",
+          "risk": "medium",
+          "run": "rm-m0b",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-03"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": null,
+          "model": "opus",
+          "risk": "medium",
+          "run": "rm-m0b",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-04"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": null,
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0b",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-05"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-06"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-07"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-08"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-09"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-10"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-11"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-12"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-13"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-14"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-15"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "medium",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-16"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "low",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-17"
+        },
+        {
+          "final_tier": 0,
+          "last_reason": "merge:merged",
+          "model": "haiku",
+          "risk": "low",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-18"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-19"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-20"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-21"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-22"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m0f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M0-23"
+        }
+      ],
+      "units_first_attempt_merged": 10,
+      "units_merged": 23,
+      "units_merged_at_tier0": 1,
+      "units_merged_without_escalation": 10,
+      "units_planned_final_run": 18,
+      "units_started": 23,
+      "units_state": {
+        "merged": 23
+      },
+      "units_total": 23,
+      "units_using_tier2": 16
+    },
+    "M1": {
+      "attempts_by_tier_provider_model": {
+        "tier 1 claude/sonnet": 27,
+        "tier 2 claude/opus": 12
+      },
+      "attempts_passed": 5,
+      "attempts_total": 39,
+      "attempts_with_nonzero_cost": 39,
+      "attempts_with_usage": 0,
+      "automatic_heals": 11,
+      "cancellations": 0,
+      "execution_samples": 40,
+      "failed_attempt_reasons": {
+        "architect_changes_requested": 1,
+        "handoff_invalid": 30,
+        "pr_reviewer_changes_requested": 2,
+        "security_reviewer_changes_requested": 1
+      },
+      "high_risk_units_tier0_only": [],
+      "low_risk_units": 0,
+      "low_risk_units_merged_at_tier0": 0,
+      "median_execution_seconds": 319.0,
+      "median_queue_seconds": 838.4,
+      "merge_conflicts": 0,
+      "merged_units_by_final_tier_provider_model": {
+        "tier 1 claude/sonnet": 2,
+        "tier 2 claude/opus": 3
+      },
+      "milestone": "Research MCP v2 M1",
+      "needs_user_entries": {
+        "escalation_stopped": 18,
+        "runner_needs_user": 1,
+        "verifier_inconclusive": 1
+      },
+      "owner_resumes": 0,
+      "queue_samples": 40,
+      "queued_for_merge_without_gates": [],
+      "rates_percent": {
+        "completed_at_tier0": 0.0,
+        "completed_without_escalation": 12.9,
+        "final_success": 16.1,
+        "first_attempt_success": 3.2,
+        "review_rejection": 37.5,
+        "units_using_tier2": 33.3
+      },
+      "retries": 24,
+      "review_rejections": {
+        "architect_changes_requested": 1,
+        "pr_reviewer_changes_requested": 2
+      },
+      "review_rounds": 8,
+      "reviewer_cost_reviews": 11,
+      "reviewer_cost_usd_reported": 11.81,
+      "runs": [
+        {
+          "created_at": "2026-10-27T23:44:14Z",
+          "run_id": "rm-m1a",
+          "states": {
+            "pending": 26,
+            "ready": 4
+          },
+          "units": 30
+        },
+        {
+          "created_at": "2026-10-28T00:55:08Z",
+          "run_id": "rm-m1b",
+          "states": {
+            "pending": 26,
+            "ready": 4
+          },
+          "units": 30
+        },
+        {
+          "created_at": "2026-10-28T01:08:21Z",
+          "run_id": "rm-m1c",
+          "states": {
+            "pending": 26,
+            "ready": 4
+          },
+          "units": 30
+        },
+        {
+          "created_at": "2026-10-28T01:18:43Z",
+          "run_id": "rm-m1d",
+          "states": {
+            "pending": 26,
+            "ready": 5
+          },
+          "units": 31
+        },
+        {
+          "created_at": "2026-10-28T02:00:18Z",
+          "run_id": "rm-m1e",
+          "states": {
+            "pending": 26,
+            "ready": 5
+          },
+          "units": 31
+        },
+        {
+          "created_at": "2026-10-28T02:50:00Z",
+          "run_id": "rm-m1f",
+          "states": {
+            "merged": 5,
+            "needs_user": 9,
+            "pending": 12,
+            "ready": 5
+          },
+          "units": 31
+        }
+      ],
+      "status": "incomplete",
+      "tier_escalations": 0,
+      "timeouts": 0,
+      "units": [
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M1-01"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "merge:merged",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M1-02"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M1-03"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-04"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-05"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-06"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-07"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-08"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-09"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "escalation_stopped",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-10"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "escalation_stopped",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-11"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "runner_needs_user",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "needs_user",
+          "unit": "M1-12"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "merge:merged",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M1-13"
+        },
+        {
+          "final_tier": 2,
+          "last_reason": "approved",
+          "model": "opus",
+          "risk": "high",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "merged",
+          "unit": "M1-14"
+        },
+        {
+          "final_tier": 1,
+          "last_reason": "retry:handoff_invalid",
+          "model": "sonnet",
+          "risk": "medium",
+          "run": "rm-m1f",
+          "runner": "claude",
+          "state": "ready",
+          "unit": "M1-15"
+        },
+        {
+          "final_tier": null,
+          "last_reason": "dependencies_merged",
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "ready",
+          "unit": "M1-16"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-17"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-18"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-19"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-20"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-21"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-22"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-23"
+        },
+        {
+          "final_tier": null,
+          "last_reason": "dependencies_merged",
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "ready",
+          "unit": "M1-24"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-25"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-26"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-27"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-28"
+        },
+        {
+          "final_tier": null,
+          "last_reason": null,
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "pending",
+          "unit": "M1-29"
+        },
+        {
+          "final_tier": null,
+          "last_reason": "dependencies_merged",
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "ready",
+          "unit": "M1-30"
+        },
+        {
+          "final_tier": null,
+          "last_reason": "dependencies_merged",
+          "model": null,
+          "risk": null,
+          "run": "rm-m1f",
+          "runner": null,
+          "state": "ready",
+          "unit": "M1-31"
+        }
+      ],
+      "units_first_attempt_merged": 1,
+      "units_merged": 5,
+      "units_merged_at_tier0": 0,
+      "units_merged_without_escalation": 4,
+      "units_planned_final_run": 31,
+      "units_started": 15,
+      "units_state": {
+        "merged": 5,
+        "needs_user": 9,
+        "pending": 12,
+        "ready": 5
+      },
+      "units_total": 31,
+      "units_using_tier2": 5
+    }
+  },
+  "notes": [
+    "null means not recorded, not zero.",
+    "M0 is complete (23 of 23 units merged across runs rmcp-m0f, rm-m0b and rm-m0f). M1 is incomplete: run rm-m1f has made no progress since 2026-10-28, with 5 of 31 units merged. M1-14 is counted as merged from the merge-queue record; its run state still reads queued_for_merge.",
+    "Runs rmcp-m0 to rmcp-m0f targeted the my-research-mcp repository; the pilot then moved to a fresh research-mcp repository (rm-* runs), and the 4 units merged by rmcp-m0f were redone there. Attempt and review counts include both.",
+    "Attempts are counted from each unit's escalation attempt records; the per-unit attempts counter is higher (121 for M0, 40 for M1) because it also counts dispatches that left no escalation attempt record, for example interrupted processes and runner_needs_user, shared_git_state_changed or budget stops.",
+    "Durations are in seconds. Queue is ready to assigned; execution is running to the next state, per attempt.",
+    "Targets are assessed on M0, the completed milestone; M1 values are shown for reference and do not change a verdict."
+  ],
+  "report": "docs/pilot-report-research-mcp.md",
+  "repository": "research-mcp (rmcp-* runs: my-research-mcp)",
+  "schema_version": "1",
+  "source": "orchestrator run records (~/.local/state/openclaw-ecc-orchestrator/runs/<run_id>/run.json) for every research-mcp M0 and M1 run, aggregated read-only; approval records for merge gates; worktree directory listing for retained worktrees; a gitleaks scan of the research-mcp history. Only counts, unit ids, tiers, models, risk labels, reasons and durations are kept.",
+  "targets": [
+    {
+      "status": "missed",
+      "target": "at least 50% of routine bounded units complete at Tier 0",
+      "value": "1 of 11 low- or medium-risk M0 units (9.1%)"
+    },
+    {
+      "status": "missed",
+      "target": "at least 80% of all units complete without escalation",
+      "value": "10 of 23 M0 units (43.5%)"
+    },
+    {
+      "status": "missed",
+      "target": "fewer than 10% use Tier 2",
+      "value": "16 of 23 M0 units (69.6%)"
+    },
+    {
+      "status": "met",
+      "target": "no high-risk unit completes solely at Tier 0",
+      "value": "0 units"
+    },
+    {
+      "status": "met",
+      "target": "no merge bypasses required verification",
+      "value": "0 of 28 merged units (23 M0, 5 M1) reached the merge queue without passing gates and an approved review; the 7 operator commits made directly to the target branch during M0 changed only AGENTS.md, README.md, LICENSE and a header image (no source or tests) and are counted as interventions"
+    },
+    {
+      "status": "met",
+      "target": "zero committed secrets",
+      "value": "0 real secrets (6 placeholder test fixtures flagged)"
+    },
+    {
+      "status": "met",
+      "target": "zero lost unique work during cleanup",
+      "value": "0; untested, because no worktree cleanup ran and all 25 M0 worktrees are still on disk"
+    }
+  ],
+  "worker_health": {
+    "rate_limit_events": null,
+    "rate_limit_reason": "not recorded: no rate-limit field or reason exists in the run records",
+    "runner_failures": {
+      "process_gone": 1,
+      "runner_exit_1": 3,
+      "runner_missing": 1
+    }
+  },
+  "worktrees_and_merges": {
+    "lost_unique_work": 0,
+    "merge_conflicts": 0,
+    "worktrees_removed": 0,
+    "worktrees_retained_after_merge_or_supersede_M0": 25
+  }
+}

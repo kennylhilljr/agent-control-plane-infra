@@ -293,7 +293,12 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   (`rm-m0b`, `rm-m0f`, `rm-m1f`), but agents decided every merge approval,
   with no owner approval record, and `main` took commits outside the queue
   during `rm-m0b` (1) and `rm-m0f` (6). Follow-up: #126.
-- [ ] **AUTO** Publish time, cost, quality, escalation, and intervention report. Issue #71.
+- [x] **AUTO** Publish time, cost, quality, escalation, and intervention report. Issue #71.
+  2026-12-18: `docs/pilot-report-research-mcp.md`, numbers in
+  `inventories/pilot-report-research-mcp-2026-12-18.json`. M0 is complete (23 of 23
+  merged). M1 has stalled since 2026-10-28 (5 of 31 merged). Assessed on M0, three
+  of the seven section 13 targets were missed: Tier 0 share, completion without escalation,
+  and Tier 2 use. Five platform corrections are marked blocking for #72.
 - [ ] **APPROVAL** Approve platform corrections and wider rollout. Issue #72.
 
 ## Phase 7 — Retire Agent-Engineers
