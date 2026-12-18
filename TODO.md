@@ -298,6 +298,8 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 - [ ] **APPROVAL** Enable remote/cloud workers after security review. Issues #93, #94.
   2026-12-17: decided to keep remote/cloud workers off (#94); revisit together
   with Swarm, under the same conditions as the next item.
+  2026-12-18: the security review is in `docs/security/remote-workers.md`
+  (#93); enabling any placement still needs operator approval.
 - [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met. Issues #95, #96.
   2026-12-17: decided to keep Swarm off (#96); revisit only after the
   reliability target holds for two consecutive milestones, starting with one
