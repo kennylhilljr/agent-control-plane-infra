@@ -85,8 +85,7 @@ class DryRunNoMutationTests(unittest.TestCase):
         patcher = mock.patch.object(tempfile, "tempdir", str(self.tmpdir))
         patcher.start()
         self.addCleanup(patcher.stop)
-        env = mock.patch.dict(os.environ, {"TMPDIR": str(self.tmpdir),
-                                           "HOME": str(self.root / "home")})
+        env = mock.patch.dict(os.environ, {"TMPDIR": str(self.tmpdir), "HOME": str(self.root / "home")})
         env.start()
         self.addCleanup(env.stop)
         self.fake = _FailingRun()
@@ -96,9 +95,7 @@ class DryRunNoMutationTests(unittest.TestCase):
         before = tree_snapshot(self.root)
         yield
         after = tree_snapshot(self.root)
-        changed = sorted(
-            name for name in before.keys() | after.keys() if before.get(name) != after.get(name)
-        )
+        changed = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
         self.assertEqual(changed, [], "dry run changed these entries")
 
     def destinations(self) -> dict[str, Callable[[], Path]]:
@@ -124,11 +121,11 @@ class DryRunNoMutationTests(unittest.TestCase):
             "allow-unencrypted": lambda d: BackupManager(self.source, d, allow_unencrypted=True),
             "confirmed-local": lambda d: BackupManager(self.source, d),
             "encrypted": lambda d: BackupManager(
-                self.source, d, encrypt_to=(RECIPIENT,), locate=lambda name: "/fake/age",
-                run=self.fake, staging_root=self.staging),
+                self.source, d, encrypt_to=(RECIPIENT,), locate=lambda name: "/fake/age", run=self.fake, staging_root=self.staging
+            ),
             "encrypted-default-staging": lambda d: BackupManager(
-                self.source, d, encrypt_to=(RECIPIENT,), locate=lambda name: "/fake/age",
-                run=self.fake),
+                self.source, d, encrypt_to=(RECIPIENT,), locate=lambda name: "/fake/age", run=self.fake
+            ),
         }
         for dest_name, make_destination in self.destinations().items():
             destination = make_destination()
@@ -136,8 +133,7 @@ class DryRunNoMutationTests(unittest.TestCase):
                 with self.subTest(destination=dest_name, option=option_name):
                     self.fake = _FailingRun()
                     manager = make_manager(destination)
-                    with mock.patch("agent_platform.backup.is_on_local_filesystem",
-                                    return_value=True), self.assert_untouched():
+                    with mock.patch("agent_platform.backup.is_on_local_filesystem", return_value=True), self.assert_untouched():
                         result = manager.create(dry_run=True)
                     self.assertFalse(result.changed)
                     self.assertFalse(result.verified)
@@ -153,20 +149,29 @@ class DryRunNoMutationTests(unittest.TestCase):
         def manager(*args: Any, **kwargs: Any) -> BackupManager:
             # The CLI builds BackupManager with the real locate and run; the
             # fakes keep the encrypted case from looking up or running age.
-            return BackupManager(*args, locate=lambda name: "/fake/age", run=fake,
-                                 staging_root=self.staging, **kwargs)
+            return BackupManager(*args, locate=lambda name: "/fake/age", run=fake, staging_root=self.staging, **kwargs)
 
         for dest_name, make_destination in self.destinations().items():
             destination = make_destination()
             for extra in (["--allow-unencrypted"], [], ["--encrypt-to", RECIPIENT]):
                 with self.subTest(destination=dest_name, extra=extra):
                     stdout = io.StringIO()
-                    argv = ["backup", "--dry-run", "--json", "--source", str(self.source),
-                            "--backup-dir", str(destination), *extra]
-                    with mock.patch("agent_platform.backup.is_on_local_filesystem",
-                                    return_value=True), \
-                            mock.patch("agent_platform.cli.BackupManager", side_effect=manager), \
-                            contextlib.redirect_stdout(stdout), self.assert_untouched():
+                    argv = [
+                        "backup",
+                        "--dry-run",
+                        "--json",
+                        "--source",
+                        str(self.source),
+                        "--backup-dir",
+                        str(destination),
+                        *extra,
+                    ]
+                    with (
+                        mock.patch("agent_platform.backup.is_on_local_filesystem", return_value=True),
+                        mock.patch("agent_platform.cli.BackupManager", side_effect=manager),
+                        contextlib.redirect_stdout(stdout),
+                        self.assert_untouched(),
+                    ):
                         status = cli.main(argv)
                     self.assertEqual(status, 0)
                     envelope = json.loads(stdout.getvalue())
@@ -181,21 +186,21 @@ class DryRunNoMutationTests(unittest.TestCase):
     def test_refused_dry_run_changes_nothing(self) -> None:
         """A dry run that fails preflight also leaves everything as it was."""
         cases: dict[str, Callable[[], BackupManager]] = {
-            "overlapping-destination": lambda: BackupManager(
-                self.source, self.source / "backups", allow_unencrypted=True),
-            "not-confirmed-local": lambda: BackupManager(
-                self.source, self.root / "backups", run=_FailingRun()),
-            "synchronized": lambda: BackupManager(
-                self.source, self.root / "Dropbox" / "backups"),
-            "bad-recipient": lambda: BackupManager(
-                self.source, self.root / "backups", encrypt_to=("age1; rm -rf /",)),
+            "overlapping-destination": lambda: BackupManager(self.source, self.source / "backups", allow_unencrypted=True),
+            "not-confirmed-local": lambda: BackupManager(self.source, self.root / "backups", run=_FailingRun()),
+            "synchronized": lambda: BackupManager(self.source, self.root / "Dropbox" / "backups"),
+            "bad-recipient": lambda: BackupManager(self.source, self.root / "backups", encrypt_to=("age1; rm -rf /",)),
             "missing-age": lambda: BackupManager(
-                self.source, self.root / "backups", encrypt_to=(RECIPIENT,),
-                locate=lambda name: None),
+                self.source, self.root / "backups", encrypt_to=(RECIPIENT,), locate=lambda name: None
+            ),
             "staging-in-destination": lambda: BackupManager(
-                self.source, self.root / "backups", encrypt_to=(RECIPIENT,),
-                locate=lambda name: "/fake/age", run=_FailingRun(),
-                staging_root=self.root / "backups"),
+                self.source,
+                self.root / "backups",
+                encrypt_to=(RECIPIENT,),
+                locate=lambda name: "/fake/age",
+                run=_FailingRun(),
+                staging_root=self.root / "backups",
+            ),
         }
         (self.root / "backups").mkdir()
         (self.root / "Dropbox" / "backups").mkdir(parents=True)
@@ -214,8 +219,7 @@ class DryRunNoMutationTests(unittest.TestCase):
             "touch": lambda: os.utime(target, ns=(1, 1)),
             "create": lambda: (self.root / "backups-new").mkdir(),
             "delete": lambda: (self.source / "tmp" / "scratch").unlink(),
-            "relink": lambda: (os.unlink(self.source / "dangling"),
-                               os.symlink("other", self.source / "dangling")),
+            "relink": lambda: (os.unlink(self.source / "dangling"), os.symlink("other", self.source / "dangling")),
             "tmpfile": lambda: os.close(tempfile.mkstemp()[0]),
         }
         for name, mutate in mutations.items():

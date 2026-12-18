@@ -47,13 +47,14 @@ def findings(instance: Any, schema: Any) -> set[tuple[str, str]]:
 def collect_inventory(home: Path, *, openclaw: bool, repositories: list[Path]) -> dict[str, Any]:
     payloads = {
         ("openclaw", "agents", "list", "--bindings", "--json"): [{"id": "main", "isDefault": True, "bindings": 2}],
-        ("openclaw", "plugins", "list", "--json"): {"plugins": [{"id": "p", "enabled": True, "status": "loaded",
-                                                                 "version": "1.0"}]},
+        ("openclaw", "plugins", "list", "--json"): {
+            "plugins": [{"id": "p", "enabled": True, "status": "loaded", "version": "1.0"}]
+        },
         ("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000"): {"jobs": [{"enabled": True}, {}]},
-        ("openclaw", "devices", "list", "--json", "--timeout", "3000"): {"paired": [{"role": "operator"}],
-                                                                         "pending": []},
-        ("openclaw", "models", "list", "--json"): {"models": [{"key": "m", "available": True,
-                                                               "contextWindow": 1000, "local": False}]},
+        ("openclaw", "devices", "list", "--json", "--timeout", "3000"): {"paired": [{"role": "operator"}], "pending": []},
+        ("openclaw", "models", "list", "--json"): {
+            "models": [{"key": "m", "available": True, "contextWindow": 1000, "local": False}]
+        },
     }
 
     def locate(command: str) -> str | None:
@@ -82,10 +83,20 @@ def collect_inventory(home: Path, *, openclaw: bool, repositories: list[Path]) -
 class ValidatorTests(unittest.TestCase):
     def test_types(self) -> None:
         cases: list[tuple[str, Any, bool]] = [
-            ("integer", 3, True), ("integer", 3.0, True), ("integer", 3.5, False), ("integer", True, False),
-            ("number", 1.5, True), ("number", False, False), ("boolean", False, True), ("boolean", 0, False),
-            ("null", None, True), ("null", 0, False), ("string", "x", True), ("array", [], True),
-            ("object", {}, True), ("object", [], False),
+            ("integer", 3, True),
+            ("integer", 3.0, True),
+            ("integer", 3.5, False),
+            ("integer", True, False),
+            ("number", 1.5, True),
+            ("number", False, False),
+            ("boolean", False, True),
+            ("boolean", 0, False),
+            ("null", None, True),
+            ("null", 0, False),
+            ("string", "x", True),
+            ("array", [], True),
+            ("object", {}, True),
+            ("object", [], False),
         ]
         for name, value, valid in cases:
             with self.subTest(type=name, value=value):
@@ -107,8 +118,9 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(findings({"x": 1}, {"additionalProperties": {"type": "string"}}), {("/x", REASON_TYPE)})
 
     def test_array_string_and_number_keywords(self) -> None:
-        self.assertEqual(findings([1, "a"], {"items": {"type": "integer"}, "minItems": 3}),
-                         {("", REASON_RANGE), ("/1", REASON_TYPE)})
+        self.assertEqual(
+            findings([1, "a"], {"items": {"type": "integer"}, "minItems": 3}), {("", REASON_RANGE), ("/1", REASON_TYPE)}
+        )
         self.assertEqual(findings("ab", {"minLength": 3, "pattern": "^x"}), {("", REASON_RANGE), ("", REASON_PATTERN)})
         self.assertEqual(findings(-1, {"minimum": 0}), {("", REASON_RANGE)})
         self.assertEqual(findings(0, {"minimum": 0}), set())
@@ -179,8 +191,7 @@ class InventorySchemaTests(unittest.TestCase):
                 with self.subTest(openclaw=openclaw):
                     inventory = collect_inventory(home, openclaw=openclaw, repositories=repositories)
                     self.assertEqual(inventory["openclaw"]["status"], "ready" if openclaw else "missing")
-                    self.assertEqual([item["status"] for item in inventory["repositories"]],
-                                     ["not-a-repository", "ready"])
+                    self.assertEqual([item["status"] for item in inventory["repositories"]], ["not-a-repository", "ready"])
                     self.assertEqual(findings(inventory, INVENTORY_SCHEMA), set())
 
     def test_malformed_inventory_fails(self) -> None:
@@ -223,8 +234,15 @@ class ManifestSchemaTests(unittest.TestCase):
             manifest = self.make_manifest(Path(directory))
         self.assertEqual(manifest["symlinks"], {"link": "openclaw.json"})
         self.assertEqual(findings(manifest, MANIFEST_SCHEMA), set())
-        encrypted = {**manifest, "encryption": {"tool": "age", "recipients": ["age1example"],
-                                                "plaintext_archive": "a.tar.gz", "plaintext_archive_sha256": "0" * 64}}
+        encrypted = {
+            **manifest,
+            "encryption": {
+                "tool": "age",
+                "recipients": ["age1example"],
+                "plaintext_archive": "a.tar.gz",
+                "plaintext_archive_sha256": "0" * 64,
+            },
+        }
         self.assertEqual(findings(encrypted, MANIFEST_SCHEMA), set())
 
     def test_malformed_manifest_fails(self) -> None:
@@ -251,10 +269,12 @@ class ManifestSchemaTests(unittest.TestCase):
 class EvidenceSchemaTests(unittest.TestCase):
     def test_evidence_needs_a_version_and_a_date(self) -> None:
         self.assertEqual(findings({"schema_version": "1.0", "captured": "2026-10-18", "any": [1]}, EVIDENCE_SCHEMA), set())
-        self.assertEqual(findings({"schema_version": "", "validated_on": "2026-09-24"}, EVIDENCE_SCHEMA),
-                         {("/schema_version", REASON_RANGE)})
-        self.assertEqual(findings({"validated_on": "yesterday"}, EVIDENCE_SCHEMA),
-                         {("/schema_version", REASON_REQUIRED), ("", REASON_ANY_OF)})
+        self.assertEqual(
+            findings({"schema_version": "", "validated_on": "2026-09-24"}, EVIDENCE_SCHEMA), {("/schema_version", REASON_RANGE)}
+        )
+        self.assertEqual(
+            findings({"validated_on": "yesterday"}, EVIDENCE_SCHEMA), {("/schema_version", REASON_REQUIRED), ("", REASON_ANY_OF)}
+        )
         self.assertEqual(findings([], EVIDENCE_SCHEMA), {("", REASON_TYPE)})
 
 
@@ -267,7 +287,11 @@ class CheckerSchemaTests(unittest.TestCase):
     def run_checker(self, *paths: Path) -> tuple[int, list[dict[str, str]], str]:
         completed = subprocess.run(
             [sys.executable, str(CHECKER), *map(str, paths)],
-            capture_output=True, text=True, timeout=60, check=False, cwd=str(self.dir),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            cwd=str(self.dir),
         )
         self.assertEqual(completed.stderr, "")
         return completed.returncode, json.loads(completed.stdout), completed.stdout
@@ -340,15 +364,19 @@ class CheckerSchemaTests(unittest.TestCase):
                 schemas.mkdir()
                 if content is not None:
                     (schemas / "evidence.schema.json").write_text(content, encoding="utf-8")
-                with mock.patch.object(check_inventories, "SCHEMA_DIR", schemas), \
-                        mock.patch.dict(check_inventories._SCHEMA_CACHE, clear=True):
-                    self.assertEqual(check_inventories.schema_findings(path, document),
-                                     [((), check_inventories.REASON_SCHEMA_UNAVAILABLE)])
+                with (
+                    mock.patch.object(check_inventories, "SCHEMA_DIR", schemas),
+                    mock.patch.dict(check_inventories._SCHEMA_CACHE, clear=True),
+                ):
+                    self.assertEqual(
+                        check_inventories.schema_findings(path, document), [((), check_inventories.REASON_SCHEMA_UNAVAILABLE)]
+                    )
 
     def test_validation_error_is_reported_not_raised(self) -> None:
         with mock.patch.object(check_inventories, "validate", side_effect=RecursionError):
-            self.assertEqual(check_inventories.schema_findings(Path("a.json"), {}),
-                             [((), check_inventories.REASON_SCHEMA_FAILED)])
+            self.assertEqual(
+                check_inventories.schema_findings(Path("a.json"), {}), [((), check_inventories.REASON_SCHEMA_FAILED)]
+            )
 
 
 if __name__ == "__main__":

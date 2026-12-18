@@ -9,10 +9,7 @@ DOC = ROOT / "docs" / "ci.md"
 WORKFLOW = ROOT / ".github" / "workflows" / "check.yml"
 RT = chr(34) + "$RUNNER_TEMP/gitleaks" + chr(34)
 SHA = "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba"
-URL = (
-    "https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/"
-    "gitleaks_8.21.2_linux_x64.tar.gz"
-)
+URL = "https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz"
 
 
 class DocsCiTests(unittest.TestCase):
@@ -48,9 +45,7 @@ class DocsCiTests(unittest.TestCase):
 
     def test_checkout_does_not_persist_token(self) -> None:
         """DOCS-CI-13: checkout leaves the token out of the clone that gitleaks scans."""
-        self.assertIsNotNone(
-            re.search(r"uses: actions/checkout@\S+.*\n\s+with:\n\s+persist-credentials: false\n", self.yaml())
-        )
+        self.assertIsNotNone(re.search(r"uses: actions/checkout@\S+.*\n\s+with:\n\s+persist-credentials: false\n", self.yaml()))
 
     def test_workflow_contains_required_pieces(self) -> None:
         """DOCS-CI-02: the workflow names triggers, matrix, actions and the pinned gitleaks download."""
@@ -86,9 +81,7 @@ class DocsCiTests(unittest.TestCase):
         """DOCS-CI-04: setup-python reads the matrix Python version."""
         y = self.yaml()
 
-        self.assertIsNotNone(
-            re.search(r"^\s*python-version: \$\{\{ matrix\.python-version \}\}\s*$", y, re.M)
-        )
+        self.assertIsNotNone(re.search(r"^\s*python-version: \$\{\{ matrix\.python-version \}\}\s*$", y, re.M))
 
     def test_gitleaks_url_versions_agree(self) -> None:
         """DOCS-CI-05: every gitleaks URL uses v8.21.2 in both the tag and the file name."""

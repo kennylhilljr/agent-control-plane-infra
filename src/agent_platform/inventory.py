@@ -210,8 +210,7 @@ def _redact_url(value: str) -> str:
     except ValueError:
         return "<redacted-url>"
     query = [
-        (name, REDACTED if is_sensitive_key(name) else item)
-        for name, item in parse_qsl(parts.query, keep_blank_values=True)
+        (name, REDACTED if is_sensitive_key(name) else item) for name, item in parse_qsl(parts.query, keep_blank_values=True)
     ]
     hostname = parts.hostname or ""
     netloc = hostname
@@ -243,9 +242,7 @@ class InventoryCollector:
         self.home = given_home.resolve()
         # Both spellings of the home folder (as given and resolved, e.g.
         # /var/... and /private/var/... on macOS) are rewritten to "~".
-        self._home_spellings = tuple(
-            sorted({str(given_home), str(self.home)}, key=len, reverse=True)
-        )
+        self._home_spellings = tuple(sorted({str(given_home), str(self.home)}, key=len, reverse=True))
         self.repositories = repositories or []
 
     def collect(self) -> dict[str, Any]:
@@ -311,22 +308,15 @@ class InventoryCollector:
             "codex_config": self.home / ".codex",
             "gemini_config": self.home / ".gemini",
         }
-        return {
-            name: {"present": path.exists(), "path": str(path)}
-            for name, path in candidates.items()
-        }
+        return {name: {"present": path.exists(), "path": str(path)} for name, path in candidates.items()}
 
     def _openclaw(self) -> dict[str, Any]:
         if self.locate("openclaw") is None:
             return {"status": "missing"}
         agents = self._json_command(("openclaw", "agents", "list", "--bindings", "--json"))
         plugins = self._json_command(("openclaw", "plugins", "list", "--json"))
-        cron = self._json_command(
-            ("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000")
-        )
-        devices = self._json_command(
-            ("openclaw", "devices", "list", "--json", "--timeout", "3000")
-        )
+        cron = self._json_command(("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000"))
+        devices = self._json_command(("openclaw", "devices", "list", "--json", "--timeout", "3000"))
         models = self._json_command(("openclaw", "models", "list", "--json"))
         return {
             "status": "ready",
@@ -336,8 +326,11 @@ class InventoryCollector:
                     "default": bool(item.get("isDefault")),
                     "binding_count": int(item.get("bindings", 0)),
                 }
-                for item in agents if isinstance(item, dict)
-            ] if isinstance(agents, list) else [],
+                for item in agents
+                if isinstance(item, dict)
+            ]
+            if isinstance(agents, list)
+            else [],
             "plugins": [
                 {
                     "id": item.get("id"),
@@ -345,8 +338,11 @@ class InventoryCollector:
                     "status": item.get("status"),
                     "version": item.get("version"),
                 }
-                for item in plugins.get("plugins", []) if isinstance(item, dict)
-            ] if isinstance(plugins, dict) else [],
+                for item in plugins.get("plugins", [])
+                if isinstance(item, dict)
+            ]
+            if isinstance(plugins, dict)
+            else [],
             "cron": _cron_summary(cron),
             "devices": _device_summary(devices),
             "models": [
@@ -356,8 +352,11 @@ class InventoryCollector:
                     "context_window": item.get("contextWindow"),
                     "local": bool(item.get("local")),
                 }
-                for item in models.get("models", []) if isinstance(item, dict)
-            ] if isinstance(models, dict) else [],
+                for item in models.get("models", [])
+                if isinstance(item, dict)
+            ]
+            if isinstance(models, dict)
+            else [],
         }
 
     def _ecc_installations(self) -> dict[str, dict[str, Any]]:

@@ -58,12 +58,18 @@ def parser() -> argparse.ArgumentParser:
     backup.add_argument("--backup-dir", required=True, type=Path)
     backup.add_argument("--source", type=Path, default=Path("~/.openclaw"))
     backup.add_argument("--dry-run", action="store_true")
-    backup.add_argument("--encrypt-to", action="append", default=[], metavar="RECIPIENT",
-                        help="Encrypt the archive with age to this public recipient "
-                             "(repeatable)")
-    backup.add_argument("--allow-unencrypted", action="store_true",
-                        help="Allow an unencrypted archive in a folder that looks "
-                             "synchronized or is not on a local file system")
+    backup.add_argument(
+        "--encrypt-to",
+        action="append",
+        default=[],
+        metavar="RECIPIENT",
+        help="Encrypt the archive with age to this public recipient (repeatable)",
+    )
+    backup.add_argument(
+        "--allow-unencrypted",
+        action="store_true",
+        help="Allow an unencrypted archive in a folder that looks synchronized or is not on a local file system",
+    )
     backup.add_argument("--json", action="store_true")
     return root
 
@@ -113,14 +119,12 @@ def safe_error_message(error: BaseException) -> str:
             return _one_line(text)
         return GENERIC_VALUE_ERROR
     if isinstance(error, OSError):
-        filenames = [os.fspath(name) for name in (error.filename, error.filename2)
-                     if isinstance(name, (str, os.PathLike))]
+        filenames = [os.fspath(name) for name in (error.filename, error.filename2) if isinstance(name, (str, os.PathLike))]
         if len(error.args) == 1 and isinstance(error.args[0], os.PathLike):
             filenames = [os.fspath(error.args[0])]
         if isinstance(error.errno, int):
             text = os.strerror(error.errno)
-        elif len(error.args) == 1 and isinstance(error.args[0], str) \
-                and error.args[0].startswith(KNOWN_OS_ERROR_PREFIXES):
+        elif len(error.args) == 1 and isinstance(error.args[0], str) and error.args[0].startswith(KNOWN_OS_ERROR_PREFIXES):
             return _one_line(error.args[0])
         elif isinstance(error, NotADirectoryError) and filenames:
             text = "Not a directory"
@@ -203,26 +207,20 @@ class _Tracker:
         warnings: list[str] = []
         try:
             changed = any(path.exists() or path.is_symlink() for path in self.missing)
-            if (self.output is not None and not self.inspect_failed
-                    and _stat_key(self.output) != self.output_stat):
+            if self.output is not None and not self.inspect_failed and _stat_key(self.output) != self.output_stat:
                 changed = True
-            if (self.root is not None and not self.inspect_failed
-                    and self.root.is_dir()):
+            if self.root is not None and not self.inspect_failed and self.root.is_dir():
                 before = self.children or set()
                 for name in sorted({entry.name for entry in self.root.iterdir()} - before):
                     changed = True
                     leftover = self.root / name
                     if leftover.is_dir() and not leftover.is_symlink():
-                        warnings.append(
-                            f"Unverified checkpoint left at {leftover}; it is not a "
-                            "verified rollback checkpoint."
-                        )
+                        warnings.append(f"Unverified checkpoint left at {leftover}; it is not a verified rollback checkpoint.")
         except (OSError, ValueError):
             self.inspect_failed = True
         if self.inspect_failed:
             target = self.root or self.output
-            warnings.append(f"Could not inspect {target} for changes; check it for "
-                            "partial writes.")
+            warnings.append(f"Could not inspect {target} for changes; check it for partial writes.")
         return changed, warnings
 
 
@@ -231,15 +229,12 @@ def _stat_key(path: Path) -> tuple[int, ...] | None:
         info = path.stat(follow_symlinks=False)
     except FileNotFoundError:
         return None
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns,
-            info.st_mode)
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_mode)
 
 
 def _run_inventory(args: argparse.Namespace) -> int:
     repositories = args.repository or list(DEFAULT_REPOSITORIES)
-    data = InventoryCollector(
-        repositories=[Path(item).expanduser() for item in repositories]
-    ).collect()
+    data = InventoryCollector(repositories=[Path(item).expanduser() for item in repositories]).collect()
     output = args.output or DEFAULT_INVENTORY_OUTPUT
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
@@ -256,13 +251,17 @@ def _run_inventory(args: argparse.Namespace) -> int:
 
 def _run_backup(args: argparse.Namespace) -> int:
     result = BackupManager(
-        args.source, args.backup_dir,
-        encrypt_to=args.encrypt_to, allow_unencrypted=args.allow_unencrypted,
+        args.source,
+        args.backup_dir,
+        encrypt_to=args.encrypt_to,
+        allow_unencrypted=args.allow_unencrypted,
     ).create(dry_run=args.dry_run)
     warnings = ["Live logs and the tmp/ scratch directory are intentionally excluded from rollback state."]
     if not result.encrypted:
-        warnings.append("The archive is not encrypted; keep it on an encrypted, access-controlled "
-                        "volume that is not synchronized, or pass --encrypt-to.")
+        warnings.append(
+            "The archive is not encrypted; keep it on an encrypted, access-controlled "
+            "volume that is not synchronized, or pass --encrypt-to."
+        )
     if args.encrypt_to:
         encryption_status = "passed" if result.changed else "not-run"
     else:
@@ -273,8 +272,7 @@ def _run_backup(args: argparse.Namespace) -> int:
         changed=result.changed,
         checks=[
             {"name": "file-enumeration", "status": "passed", "count": result.file_count},
-            {"name": "symlinks-recorded-not-followed", "status": "passed",
-             "count": result.link_count},
+            {"name": "symlinks-recorded-not-followed", "status": "passed", "count": result.link_count},
             {
                 "name": "disposable-restore",
                 "status": "passed" if result.verified else "not-run",
@@ -306,14 +304,16 @@ def main(argv: list[str] | None = None) -> int:
         message = safe_error_message(error)
         changed, warnings = tracker.changes()
     if args.json:
-        _print_json(build_envelope(
-            args.command,
-            ok=False,
-            changed=changed,
-            checks=[{"name": "command-execution", "status": "failed"}],
-            warnings=warnings,
-            error=message,
-        ))
+        _print_json(
+            build_envelope(
+                args.command,
+                ok=False,
+                changed=changed,
+                checks=[{"name": "command-execution", "status": "failed"}],
+                warnings=warnings,
+                error=message,
+            )
+        )
     else:
         line = f"agent-platform {args.command}: error: {message}"
         if warnings:

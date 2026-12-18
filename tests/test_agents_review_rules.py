@@ -63,8 +63,7 @@ class AgentsReviewRulesTests(unittest.TestCase):
     def test_envelope_rule_lists_all_seven_keys(self) -> None:
         rule = self.bullet("build_envelope")
         self.assertIn("MIGRATION_SPEC.md` section 7", rule)
-        for key in ("ok", "operation", "changed", "checks", "warnings",
-                    "required_user_actions", "rollback_checkpoint"):
+        for key in ("ok", "operation", "changed", "checks", "warnings", "required_user_actions", "rollback_checkpoint"):
             self.assertIn(f"`{key}`", rule)
         self.assertIn("safe_error_message", rule)
         self.assertIn("--json", rule)
@@ -78,8 +77,7 @@ class AgentsReviewRulesTests(unittest.TestCase):
         """test_verify_archive_rule: the verify_archive bullet names the gzip
         CRC check and the rejected member kinds."""
         rule = self.bullet("verify_archive")
-        for needle in ("absolute", "`..`", "symlink", "hard link", "device", "CRC",
-                       "reserved FLG bits"):
+        for needle in ("absolute", "`..`", "symlink", "hard link", "device", "CRC", "reserved FLG bits"):
             self.assertIn(needle, rule)
 
     def test_json_rule(self) -> None:
@@ -107,7 +105,7 @@ class TodoPhase8NoteTests(unittest.TestCase):
         text = TODO.read_text(encoding="utf-8")
         match = re.search(r"^- \[[ x]\] \*\*AUTO\*\* Add CI\b.*\n", text, re.M)
         self.assertIsNotNone(match, "TODO.md has no Phase 8 CI line")
-        note = text[match.end():].split("\n- [", 1)[0]
+        note = text[match.end() :].split("\n- [", 1)[0]
         self.assertRegex(note, r"^  \d{4}-\d{2}-\d{2}: ")
         self.assertIn("scripts/check.sh", note)
         self.assertIn("pre-push hook", note)

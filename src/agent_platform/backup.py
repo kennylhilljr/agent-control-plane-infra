@@ -34,17 +34,53 @@ _AGE_RECIPIENT = re.compile(
 )
 # Folder names that sync clients create. Matching is a heuristic: it catches
 # the common clients' default locations, not every synchronized folder.
-_SYNCED_PART_PREFIXES = ("dropbox", "onedrive", "google drive", "googledrive", "icloud",
-                         "box sync", "pcloud", "nextcloud", "owncloud", "syncthing")
+_SYNCED_PART_PREFIXES = (
+    "dropbox",
+    "onedrive",
+    "google drive",
+    "googledrive",
+    "icloud",
+    "box sync",
+    "pcloud",
+    "nextcloud",
+    "owncloud",
+    "syncthing",
+)
 _SYNCED_PARTS = {"mobile documents", "cloudstorage", "my drive", "box"}
 # Linux file system types that live on this host. Anything else (nfs, cifs,
 # smb3, fuse.sshfs, davfs, 9p and unknown types) counts as not local, so an
 # unlisted type fails closed.
-_LINUX_LOCAL_FSTYPES = frozenset({
-    "apfs", "bcachefs", "btrfs", "erofs", "exfat", "ext2", "ext3", "ext4", "f2fs",
-    "fuseblk", "hfs", "hfsplus", "iso9660", "jfs", "msdos", "nilfs2", "ntfs", "ntfs3",
-    "overlay", "ramfs", "reiserfs", "squashfs", "tmpfs", "udf", "vfat", "xfs", "zfs",
-})
+_LINUX_LOCAL_FSTYPES = frozenset(
+    {
+        "apfs",
+        "bcachefs",
+        "btrfs",
+        "erofs",
+        "exfat",
+        "ext2",
+        "ext3",
+        "ext4",
+        "f2fs",
+        "fuseblk",
+        "hfs",
+        "hfsplus",
+        "iso9660",
+        "jfs",
+        "msdos",
+        "nilfs2",
+        "ntfs",
+        "ntfs3",
+        "overlay",
+        "ramfs",
+        "reiserfs",
+        "squashfs",
+        "tmpfs",
+        "udf",
+        "vfat",
+        "xfs",
+        "zfs",
+    }
+)
 # `mount` output lines: macOS "DEVICE on POINT (FSTYPE, OPTION, ...)" with a
 # "local" option for local volumes; Linux "DEVICE on POINT type FSTYPE (OPTIONS)".
 _DARWIN_MOUNT_LINE = re.compile(r"^.*? on (?P<point>/.*) \((?P<options>[^()]*)\)$")
@@ -59,9 +95,8 @@ def _mount_table_supported(platform: str) -> bool:
     """True for the platforms whose `mount` output local_mount_points reads."""
     return platform == "darwin" or platform.startswith("linux")
 
-CORRUPT_ARCHIVE_MESSAGE = (
-    "Archive compressed stream is corrupt: gzip header, CRC, length or deflate data check failed"
-)
+
+CORRUPT_ARCHIVE_MESSAGE = "Archive compressed stream is corrupt: gzip header, CRC, length or deflate data check failed"
 
 
 @dataclass(frozen=True)
@@ -106,8 +141,7 @@ def _contains_by_identity(outer: Path, inner: Path) -> bool:
 
 def _paths_overlap(source: Path, destination: Path) -> bool:
     """True when the two folders are the same or one lies inside the other."""
-    return (_contains_by_identity(source, destination)
-            or _contains_by_identity(destination, source))
+    return _contains_by_identity(source, destination) or _contains_by_identity(destination, source)
 
 
 def looks_synchronized(path: Path) -> bool:
@@ -222,8 +256,7 @@ class BackupManager:
             raise FileNotFoundError(f"OpenClaw state directory not found: {self.source}")
         if _paths_overlap(self.source, self.destination):
             raise ValueError(
-                f"Backup destination must not overlap the source: "
-                f"source={self.source} destination={self.destination}"
+                f"Backup destination must not overlap the source: source={self.source} destination={self.destination}"
             )
         age = self._encryption_preflight()
         staging_root = self._staging_root() if age is not None else None
@@ -235,25 +268,23 @@ class BackupManager:
         archive_path = checkpoint / archive_name
         manifest_path = checkpoint / "manifest.json"
         if dry_run:
-            return BackupResult(False, False, len(files), checkpoint, archive_path, manifest_path,
-                                len(links), encrypted=age is not None)
+            return BackupResult(
+                False, False, len(files), checkpoint, archive_path, manifest_path, len(links), encrypted=age is not None
+            )
 
         staging: Path | None = None
         if staging_root is not None:
             # mkdtemp creates the folder with mode 0700.
             staging = Path(tempfile.mkdtemp(prefix="agent-platform-backup-", dir=staging_root))
         try:
-            result = self._create(files, enum_stats, links, checkpoint, archive_path,
-                                  manifest_path, age, staging)
+            result = self._create(files, enum_stats, links, checkpoint, archive_path, manifest_path, age, staging)
         except BaseException as error:
             if staging is not None:
                 shutil.rmtree(staging, ignore_errors=True)
                 if staging.exists() or staging.is_symlink():
                     # Plaintext left behind matters more than the first
                     # error, which stays attached as the cause.
-                    raise OSError(
-                        f"Could not remove encryption staging folder: {staging}"
-                    ) from error
+                    raise OSError(f"Could not remove encryption staging folder: {staging}") from error
             raise
         if staging is not None:
             # The plaintext archive lives only here, so a success that cannot
@@ -285,10 +316,7 @@ class BackupManager:
             return None
         for recipient in self.encrypt_to:
             if not _AGE_RECIPIENT.fullmatch(recipient):
-                raise ValueError(
-                    "Invalid age recipient: use an age1... recipient or an "
-                    "ssh-ed25519/ssh-rsa public key line"
-                )
+                raise ValueError("Invalid age recipient: use an age1... recipient or an ssh-ed25519/ssh-rsa public key line")
         age = self.locate("age")
         if not age:
             raise ValueError("age is required for --encrypt-to but was not found on PATH")
@@ -303,19 +331,13 @@ class BackupManager:
         excluded top-level folder. Dry runs check it too."""
         root = Path(self.staging_root or tempfile.gettempdir()).expanduser().resolve()
         if _paths_overlap(root, self.destination):
-            raise ValueError(
-                f"Encryption staging folder must not overlap the backup destination: {root}"
-            )
+            raise ValueError(f"Encryption staging folder must not overlap the backup destination: {root}")
         if looks_synchronized(root):
-            raise ValueError(
-                f"Encryption staging folder must not look synchronized: {root}"
-            )
+            raise ValueError(f"Encryption staging folder must not look synchronized: {root}")
         if _paths_overlap(root, self.source) and not any(
             _contains_by_identity(self.source / name, root) for name in self.EXCLUDED_TOP_LEVEL
         ):
-            raise ValueError(
-                f"Encryption staging folder must not overlap the source: {root}"
-            )
+            raise ValueError(f"Encryption staging folder must not overlap the source: {root}")
         if not root.is_dir():
             raise NotADirectoryError(root)
         return root
@@ -364,8 +386,7 @@ class BackupManager:
                 if pre_add_snap != post_hash_stats[path]:
                     raise _source_changed(relative_posix)
                 try:
-                    archive.add(path, arcname=str(PurePosixPath("openclaw", *relative.parts)),
-                                recursive=False)
+                    archive.add(path, arcname=str(PurePosixPath("openclaw", *relative.parts)), recursive=False)
                 except OSError as error:
                     # The error may come from writing the archive (a full
                     # disk, say), so only blame the source if it changed.
@@ -388,8 +409,7 @@ class BackupManager:
             added_or_removed = sorted(
                 {_relative_posix(self.source, path) for path in set(now_files) ^ set(files)}
                 | {name for name in set(now_links) ^ set(links)}
-                | {name for name in set(now_links) & set(links)
-                   if now_links[name] != links[name]}
+                | {name for name in set(now_links) & set(links) if now_links[name] != links[name]}
             )
             if added_or_removed:
                 raise _source_changed(added_or_removed[0])
@@ -437,8 +457,9 @@ class BackupManager:
             "encryption": encryption,
         }
         _write_private(manifest_path, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-        return BackupResult(True, True, len(files), checkpoint, archive_path, manifest_path,
-                            len(links), encrypted=encryption is not None)
+        return BackupResult(
+            True, True, len(files), checkpoint, archive_path, manifest_path, len(links), encrypted=encryption is not None
+        )
 
     def _encrypt(self, age: str, plain_path: Path, staging: Path, archive_path: Path) -> None:
         """Encrypt plain_path to the recipients inside staging, check the age
@@ -473,9 +494,7 @@ class BackupManager:
         Links are never followed: rglob does not descend into symlinked
         directories, and a link's target is read, not opened."""
         files, links = self._scan()
-        enum_stats = {
-            path: _checked_snapshot(path, _relative_posix(self.source, path)) for path in files
-        }
+        enum_stats = {path: _checked_snapshot(path, _relative_posix(self.source, path)) for path in files}
         self._after_enumeration()
         return files, enum_stats, links
 
@@ -514,16 +533,13 @@ class BackupManager:
             if not self.destination.is_dir():
                 raise NotADirectoryError(self.destination)
             if self.destination.stat().st_mode & 0o077:
-                raise PermissionError(
-                    f"Backup root must not grant group/other access: {self.destination}"
-                )
+                raise PermissionError(f"Backup root must not grant group/other access: {self.destination}")
         else:
             self.destination.mkdir(parents=True, mode=0o700)
         checkpoint.mkdir(mode=0o700)
 
     @staticmethod
-    def verify_archive(archive_path: Path, expected: dict[str, str], *,
-                       restore_root: Path | None = None) -> None:
+    def verify_archive(archive_path: Path, expected: dict[str, str], *, restore_root: Path | None = None) -> None:
         """First validate the gzip header strictly and decompress the whole
         gzip stream so the gzip CRC and length are checked, raising
         ValueError when that fails. Then restore the
@@ -587,9 +603,7 @@ def _relative_posix(source: Path, path: Path) -> str:
 
 
 def _source_changed(relative_posix: str) -> SourceChangedDuringBackup:
-    return SourceChangedDuringBackup(
-        f"Source file changed during backup: {relative_posix}. Stop the Gateway and retry."
-    )
+    return SourceChangedDuringBackup(f"Source file changed during backup: {relative_posix}. Stop the Gateway and retry.")
 
 
 def _checked_snapshot(path: Path, relative_posix: str) -> tuple[int, int, int, int]:
@@ -639,7 +653,7 @@ def _skip_zero_terminated(stream: BinaryIO, crc: int) -> int:
         if end < 0:
             crc = zlib.crc32(data, crc)
             continue
-        crc = zlib.crc32(data[:end + 1], crc)
+        crc = zlib.crc32(data[: end + 1], crc)
         stream.seek(end + 1 - len(data), os.SEEK_CUR)
         return crc
 
@@ -708,4 +722,3 @@ def _check_gzip_member(stream: BinaryIO) -> None:
         raise _CorruptGzip("ISIZE mismatch")
     if tail[8:] or stream.read(1):
         raise _CorruptGzip("trailing data after gzip member")
-

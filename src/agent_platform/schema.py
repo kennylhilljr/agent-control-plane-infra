@@ -31,9 +31,25 @@ REASON_ANY_OF = "schema: no alternative matches"
 
 SUPPORTED_KEYWORDS = frozenset(
     {
-        "$schema", "$id", "$comment", "title", "description", "$defs", "$ref",
-        "type", "properties", "required", "additionalProperties", "items",
-        "enum", "const", "pattern", "minimum", "minLength", "minItems", "anyOf",
+        "$schema",
+        "$id",
+        "$comment",
+        "title",
+        "description",
+        "$defs",
+        "$ref",
+        "type",
+        "properties",
+        "required",
+        "additionalProperties",
+        "items",
+        "enum",
+        "const",
+        "pattern",
+        "minimum",
+        "minLength",
+        "minItems",
+        "anyOf",
     }
 )
 _TYPES = frozenset({"object", "array", "string", "integer", "number", "boolean", "null"})
@@ -141,7 +157,7 @@ def check_schema(schema: Any, root: Any | None = None) -> None:
 def _resolve(reference: Any, root: Any) -> Any:
     if not isinstance(reference, str) or not reference.startswith(_REF_PREFIX):
         raise SchemaError("only local #/$defs/<name> references are supported")
-    name = reference[len(_REF_PREFIX):]
+    name = reference[len(_REF_PREFIX) :]
     definitions = root.get("$defs") if isinstance(root, dict) else None
     if not isinstance(definitions, dict) or name not in definitions:
         raise SchemaError("unresolved reference")
@@ -206,7 +222,5 @@ def validate(
                     yield (*path, name), REASON_ADDITIONAL
                 else:
                     yield from validate(item, additional, root, (*path, name))
-    if "anyOf" in schema and not any(
-        next(validate(instance, option, root, path), None) is None for option in schema["anyOf"]
-    ):
+    if "anyOf" in schema and not any(next(validate(instance, option, root, path), None) is None for option in schema["anyOf"]):
         yield path, REASON_ANY_OF

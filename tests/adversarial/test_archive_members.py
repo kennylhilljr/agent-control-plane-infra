@@ -109,8 +109,7 @@ class ArchiveMemberTests(unittest.TestCase):
                     archive = self.build(name, members)
                     before = tree_snapshot(self.tmp)
                     with self.assertRaisesRegex(ValueError, message):
-                        BackupManager.verify_archive(archive, {"ok": "0" * 64},
-                                                     restore_root=restore_root)
+                        BackupManager.verify_archive(archive, {"ok": "0" * 64}, restore_root=restore_root)
                     self.assertEqual(tree_snapshot(self.tmp), before)
                     self.assertFalse((self.tmp / "escape").exists())
                     archive.unlink()
@@ -123,8 +122,7 @@ class ArchiveMemberTests(unittest.TestCase):
 
     def test_safe_archive_still_verifies(self) -> None:
         """Control case: the table above fails for the member, not the harness."""
-        archive = self.build("safe", [lambda tmp: folder("openclaw"),
-                                      lambda tmp: regular("openclaw/ok")])
+        archive = self.build("safe", [lambda tmp: folder("openclaw"), lambda tmp: regular("openclaw/ok")])
         expected = {"ok": hashlib.sha256(PAYLOAD).hexdigest()}
         BackupManager.verify_archive(archive, expected, restore_root=self.restore_root)
         # The disposable restore folder is gone again.

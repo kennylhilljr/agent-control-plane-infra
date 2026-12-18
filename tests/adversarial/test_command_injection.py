@@ -97,7 +97,7 @@ class CommandInjectionTests(unittest.TestCase):
 
         with mock.patch.object(inventory.subprocess, "run", side_effect=spy):
             run_command((sys.executable, "-c", ECHO_ARGV, f"; touch {self.marker}"))
-        (command, kwargs), = seen
+        ((command, kwargs),) = seen
         self.assertIsInstance(command, tuple)
         self.assertNotIn("shell", kwargs)
         self.assertEqual(kwargs["timeout"], 5.0)
@@ -112,13 +112,15 @@ class CommandInjectionTests(unittest.TestCase):
                 if not isinstance(node, ast.Call):
                     continue
                 func = node.func
-                if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name) \
-                        and func.value.id == "os" and func.attr in {"system", "popen"}:
+                if (
+                    isinstance(func, ast.Attribute)
+                    and isinstance(func.value, ast.Name)
+                    and func.value.id == "os"
+                    and func.attr in {"system", "popen"}
+                ):
                     offenders.append(f"{path.name}:{node.lineno} os.{func.attr}")
                 for keyword in node.keywords:
-                    if keyword.arg == "shell" and not (
-                        isinstance(keyword.value, ast.Constant) and keyword.value.value is False
-                    ):
+                    if keyword.arg == "shell" and not (isinstance(keyword.value, ast.Constant) and keyword.value.value is False):
                         offenders.append(f"{path.name}:{node.lineno} shell=")
         self.assertEqual(offenders, [])
 
