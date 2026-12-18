@@ -102,7 +102,8 @@ Required decisions/actions:
 
 1. Retain Claude and Codex as primary coding harnesses.
 2. Retain Gemini and Groq as economical workers.
-3. Review the Kimi-versus-Gemini benchmark and choose retain or retire.
+3. Done 2026-12-17: retire Kimi, without the benchmark (#59). Applying it is
+   #60.
 4. Approve OpenRouter only as a pinned-model fallback/reviewer with an explicit
    data policy.
 5. Confirm retirement of Windsurf and Pi.
