@@ -126,8 +126,9 @@ class WebhookAndKeyTests(GitHubTestCase):
         self.assertEqual(self.status(report, "github-webhooks"), "not scanned (needs admin)")
         self.assertEqual(self.status(report, "github-deploy-keys"), "not scanned (needs admin)")
         self.assertEqual(len(self.consumers(report, "github-workflow")), 1)
-        self.answers[list_page("hooks", 1)] = fail("connection reset")
-        self.assertEqual(self.status(self.scan(), "github-webhooks"), "not scanned (unavailable)")
+        for text in ("connection reset", "gh: API rate limit exceeded (HTTP 403)", "gh: Bad credentials (HTTP 401)", "HTTP 403"):
+            self.answers[list_page("hooks", 1)] = fail(text)
+            self.assertEqual(self.status(self.scan(), "github-webhooks"), "not scanned (unavailable)", text)
 
     def test_deploy_keys_and_later_page_failure(self) -> None:
         keys = [{"id": i, "title": f"k{i}", "read_only": True, "key": "ssh-ed25519 AAAA"} for i in range(100)]
@@ -185,7 +186,7 @@ class GitHubGeneralTests(GitHubTestCase):
 
     def test_only_permitted_gaps_with_disabled_workflows(self) -> None:
         self.answers[workflows_page(1)] = ok(json.dumps({"total_count": 1, "workflows": [workflow(1, "disabled_manually")]}))
-        self.answers[list_page("hooks", 1)] = fail("HTTP 403")
+        self.answers[list_page("hooks", 1)] = fail("gh: Must have admin rights to Repository. (HTTP 403)")
         report = self.scan()
         self.assertTrue(report["coverage_complete"])
         self.assertEqual(report["permitted_gaps"], ["background-task-management", "github-apps", "github-webhooks"])

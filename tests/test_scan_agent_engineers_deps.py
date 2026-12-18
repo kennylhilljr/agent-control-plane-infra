@@ -94,7 +94,9 @@ def default_answers() -> dict[Any, Answer]:
         ("crontab", "-l"): fail("crontab: no crontab for tester"),
         LOGIN_KEY: ok("[]"),
         ("sfltool", "dumpbtm"): fail("Error obtaining right system.privilege.admin\nauthorization failed"),
-        ("ps", "-axo", "pid=,ppid=,command="): ok("    1     0 /sbin/launchd\n  100     1 /bin/zsh -l\n  200   100 python3 scan"),
+        ("ps", "-axww", "-o", "pid=,ppid=,command="): ok(
+            "    1     0 /sbin/launchd\n  100     1 /bin/zsh -l\n  200   100 python3 scan"
+        ),
         ("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000"): ok(json.dumps({"jobs": []})),
         gh(GITHUB): ok(json.dumps({"archived": False, "visibility": "private", "name": "x"})),
         workflows_page(1): ok(json.dumps({"total_count": 0, "workflows": []})),
@@ -309,9 +311,19 @@ class LaunchdTests(ScannerTestCase):
     def test_system_domain_permission_failure_is_root_gap_and_generic_failure_is_unavailable(self) -> None:
         self.answers[("launchctl", "print", "system")] = fail("Operation not permitted")
         self.assertEqual(self.status(self.scan(), "launchctl-system-domain"), "not scanned (needs root)")
+        self.answers[("launchctl", "print", "system")] = fail("Could not find /var/root/x: not permitted to guess")
+        self.assertEqual(self.status(self.scan(), "launchctl-system-domain"), "not scanned (unavailable)")
+        self.answers[("launchctl", "print", "system")] = ok("system = {\n}")
+        self.assertEqual(self.status(self.scan(), "launchctl-system-domain"), "partial")
         self.answers[("launchctl", "print", "system")] = fail("Bad request.")
         report = self.scan()
         self.assertEqual(self.status(report, "launchctl-system-domain"), "not scanned (unavailable)")
+        self.assertFalse(report["coverage_complete"])
+
+    def test_unparsable_launchctl_list_is_partial(self) -> None:
+        self.answers[("launchctl", "list")] = ok("garbage")
+        report = self.scan()
+        self.assertEqual(self.status(report, "launchctl-list"), "partial")
         self.assertFalse(report["coverage_complete"])
 
     def test_daemon_load_state_comes_from_system_domain(self) -> None:
@@ -412,16 +424,18 @@ class LoginAndBackgroundTests(ScannerTestCase):
 
 class ProcessTests(ScannerTestCase):
     def test_processes_exclude_self_and_ancestors_and_omit_arguments(self) -> None:
-        self.answers[("ps", "-axo", "pid=,ppid=,command=")] = ok(
+        self.answers[("ps", "-axww", "-o", "pid=,ppid=,command=")] = ok(
             "    1     0 /sbin/launchd\n"
-            "  100     1 /bin/zsh -c agent-engineers-parent\n"
+            "   50     1 /bin/zsh -c agent-engineers-parent\n"
+            "  100    50 /bin/zsh -c 'python3 scripts/scan_agent_engineers_deps.py --output x'\n"
             "  200   100 python3 scripts/scan_agent_engineers_deps.py\n"
             "  300     1 /usr/bin/python3 /opt/agent-engineers/daemon.py --secret-arg-1\n"
             "  400     1 /opt/agent-engineers/bin/worker\n"
         )
         report = self.scan()
         by_id = {item["identifier"]: item for item in self.consumers(report, "process")}
-        self.assertEqual(set(by_id), {"pid 300", "pid 400"})
+        self.assertEqual(set(by_id), {"pid 50", "pid 300", "pid 400"})
+        self.assertIn("ancestor of the scanner", by_id["pid 50"]["evidence"])
         self.assertIn("match in arguments (not recorded)", by_id["pid 300"]["evidence"])
         self.assertNotIn("match in arguments (not recorded)", by_id["pid 400"]["evidence"])
         self.assertEqual(by_id["pid 300"]["description"], "running process python3")
@@ -438,6 +452,7 @@ class TermTests(ScannerTestCase):
         report = self.scan()
         self.assertIn({"match": "token", "term": "aeng"}, report["search_terms"])
         self.assertEqual(report["dropped_term_count"], 1)
+        self.assertIn("identifiers under 3 characters cannot be searched", self.record(report, "legacy-identifiers")["notes"])
         self.assertEqual([item["identifier"] for item in self.consumers(report, "cron")], ["crontab line 1"])
 
     def test_derived_terms_from_package_plist_and_bin(self) -> None:
@@ -473,7 +488,7 @@ class SanitizingTests(ScannerTestCase):
     def test_credential_shaped_names_are_redacted(self) -> None:
         self.write_plist(self.agents, "cred", {"Label": f"agent-engineers.{FAKE_PAT}", "Program": "/bin/x"})
         self.answers[LOGIN_KEY] = ok(json.dumps([{"name": f"agent-engineers {FAKE_SK}", "path": "/x"}]))
-        self.answers[("ps", "-axo", "pid=,ppid=,command=")] = ok(f"  300     1 /opt/agent-engineers/{FAKE_PAT}")
+        self.answers[("ps", "-axww", "-o", "pid=,ppid=,command=")] = ok(f"  300     1 /opt/agent-engineers/{FAKE_PAT}")
         report = self.scan()
         text = json.dumps(report)
         self.assertNotIn(FAKE_PAT, text)

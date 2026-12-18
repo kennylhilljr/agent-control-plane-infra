@@ -109,7 +109,39 @@ class RepositoryTests(FileScanTestCase):
         self.put(repo / ".venv" / "lib.py", "agent-engineers")
         report = self.scan()
         self.assertEqual(self.consumers(report, "repository-reference"), [])
-        self.assertIn({"path": "node_modules", "reason": "dependency or cache folder"}, report["excluded"])
+        self.assertIn(
+            {"path": "node_modules", "reason": "dependency folder; links and install metadata scanned"}, report["excluded"]
+        )
+
+    def test_dependency_links_and_install_metadata_are_checked(self) -> None:
+        repo = self.repo("linked")
+        (repo / "node_modules" / "@scope").mkdir(parents=True)
+        os.symlink(self.legacy, repo / "node_modules" / "legacy-pkg")
+        os.symlink(self.legacy, repo / "node_modules" / "@scope" / "legacy")
+        os.symlink(self.system, repo / "node_modules" / "unrelated")
+        site = repo / ".venv" / "lib" / "python3.11" / "site-packages"
+        self.put(site / "__editable__.legacy.pth", str(self.legacy) + "\n")
+        self.put(site / "legacy-0.1.dist-info" / "direct_url.json", '{"url": "file:///x/agent-engineers"}')
+        self.put(site / "big" / "module.py", "agent-engineers")
+        report = self.scan()
+        found = self.by_id(report, "repository-reference")
+        self.assertIn("dependency link", found["linked/node_modules/legacy-pkg"]["evidence"])
+        self.assertIn("linked/node_modules/@scope/legacy", found)
+        self.assertNotIn("linked/node_modules/unrelated", found)
+        self.assertEqual(
+            found["linked/.venv/lib/python3.11/site-packages/__editable__.legacy.pth"]["activity"], "possibly-active"
+        )
+        self.assertIn("linked/.venv/lib/python3.11/site-packages/legacy-0.1.dist-info/direct_url.json", found)
+        self.assertNotIn("linked/.venv/lib/python3.11/site-packages/big/module.py", found)
+
+    def test_symlink_to_folder_above_a_scanned_root_is_partial(self) -> None:
+        os.symlink(self.home, self.repo("loop") / "home-link")
+        report = self.scan()
+        self.assertEqual(self.status(report, "repositories"), "partial")
+        self.assertIn(
+            {"path": "~/Documents/GitHub/loop/home-link", "reason": "symlink to a folder above a scanned root"},
+            self.record(report, "repositories")["skipped"],
+        )
 
     def test_oversized_file_makes_source_partial(self) -> None:
         self.put(self.repo("big") / "blob.txt", "x" * 64)

@@ -130,7 +130,7 @@ RUNTIME_KINDS = frozenset(
     }
 )
 
-BASE_TERMS = ("agent-engineers", "agent_engineers")
+BASE_TERMS = ("agent-engineers", "agent_engineers", "agentengineers")
 MIN_TERM = 3
 MIN_SUBSTRING_TERM = 6
 CHUNK_BYTES = 1024 * 1024
@@ -141,9 +141,9 @@ PER_PAGE = 100
 
 WALK_EXCLUDED = {
     ".git": "history; .git/config and .gitmodules scanned",
-    "node_modules": "dependency or cache folder",
-    ".venv": "dependency or cache folder",
-    "venv": "dependency or cache folder",
+    "node_modules": "dependency folder; links and install metadata scanned",
+    ".venv": "dependency folder; links and install metadata scanned",
+    "venv": "dependency folder; links and install metadata scanned",
     "__pycache__": "dependency or cache folder",
     ".mypy_cache": "dependency or cache folder",
     ".ruff_cache": "dependency or cache folder",
@@ -187,7 +187,19 @@ INSTRUCTION_FILES = frozenset(
     }
 )
 INACTIVE_WORKFLOW_STATES = frozenset({"disabled_manually", "disabled_inactivity", "disabled_fork", "deleted"})
-PRIVILEGE_MARKERS = ("permission", "operation not permitted", "not permitted", "root", "privilege", "sudo")
+# Only these failure texts show that a probe lacked privileges. Any other
+# failure stays "not scanned (unavailable)", which is not a permitted gap.
+PRIVILEGE_MARKERS = (
+    "operation not permitted",
+    "permission denied",
+    "must be run as root",
+    "requires root",
+    "authorization failed",
+    "errauthorizationdenied",
+    "system.privilege.admin",
+)
+SCANNER_NAME = "scan_agent_engineers_deps"
+DEPENDENCY_METADATA_SUFFIXES = (".pth", ".egg-link")
 
 _CREDENTIAL_EXTRA = (
     re.compile(r"(?:github_pat_|gho_|ghu_|ghs_|ghr_)[A-Za-z0-9_]{20,}"),
@@ -285,6 +297,16 @@ def _is_executable(mode: int) -> bool:
 
 def _looks_binary(head: bytes) -> bool:
     return b"\0" in head[:8192]
+
+
+def _admin_denied(output: str) -> bool:
+    """A GitHub failure that shows missing admin rights, not a rate limit or a bad login."""
+    lowered = output.lower()
+    if "rate limit" in lowered or "http 401" in lowered:
+        return False
+    if "http 404" in lowered:
+        return True
+    return "http 403" in lowered and "admin" in lowered
 
 
 def _privileged_failure(result: CommandResult) -> bool:
@@ -483,6 +505,8 @@ class DependencyScanner:
             lowered = name.strip().lower()
             if len(lowered) < MIN_TERM:
                 self.dropped_term_count += 1
+                if "identifiers under 3 characters cannot be searched" not in src.notes:
+                    src.notes.append("identifiers under 3 characters cannot be searched")
                 continue
             if lowered not in known:
                 known.add(lowered)
@@ -501,6 +525,8 @@ class DependencyScanner:
             parts = line.split("\t") if "\t" in line else line.split()
             if len(parts) >= 3 and parts[-1].strip():
                 labels.add(parts[-1].strip())
+        if not labels:
+            src.skip("launchctl list", "no labels parsed")
         self.user_loaded = labels
 
     def load_launchctl_system(self) -> None:
@@ -530,6 +556,8 @@ class DependencyScanner:
             parts = stripped.split()
             if len(parts) >= 3:
                 labels.add(parts[-1])
+        if not labels:
+            src.skip("launchctl print system", "no service labels parsed")
         self.system_loaded = labels
 
     def scan_launchd_folder(self, name: str, folder: Path, kind: str, domain: str) -> None:
@@ -843,7 +871,7 @@ class DependencyScanner:
 
     def scan_processes(self) -> None:
         src = self.source("processes")
-        result = self.execute(("ps", "-axo", "pid=,ppid=,command="))
+        result = self.execute(("ps", "-axww", "-o", "pid=,ppid=,command="))
         if result.returncode != 0:
             src.status = UNAVAILABLE
             return
@@ -853,21 +881,29 @@ class DependencyScanner:
             if len(parts) < 3 or not parts[0].isdigit() or not parts[1].isdigit():
                 continue
             table[int(parts[0])] = (int(parts[1]), parts[2])
-        own: set[int] = set()
-        current: int | None = self.own_pid
-        while current is not None and current not in own and current > 0:
-            own.add(current)
+        # The scanner itself is skipped. Its ancestors (the shell or agent that
+        # started it) are still checked, with the scanner's own file name
+        # removed from their command lines first, so starting the scan does not
+        # report itself while a launcher that names Agent-Engineers is kept.
+        ancestors: set[int] = set()
+        current: int | None = table.get(self.own_pid, (0, ""))[0]
+        while current is not None and current not in ancestors and current > 0:
+            ancestors.add(current)
             parent = table.get(current)
             current = parent[0] if parent else None
         for pid in sorted(table):
-            if pid in own:
+            if pid == self.own_pid:
                 continue
             command = table[pid][1]
+            if pid in ancestors:
+                command = re.sub(re.escape(SCANNER_NAME), "", command, flags=re.IGNORECASE)
             executable = command.split()[0] if command.split() else ""
             terms = self.matched_terms(command)
             if not terms:
                 continue
             evidence = ["running process"]
+            if pid in ancestors:
+                evidence.append("ancestor of the scanner")
             if not self.matched_terms(executable):
                 evidence.append("match in arguments (not recorded)")
             self.add_consumer(
@@ -948,6 +984,8 @@ class DependencyScanner:
                         self.exclude(name, WALK_EXCLUDED[name])
                         if name == ".git":
                             files.append(".git/config")
+                        else:
+                            self._dependency_links(child, walk_shown / relative / name, src, visit)
                         continue
                     if at_top and name in top_excluded:
                         self.exclude(self.display(child), top_excluded[name])
@@ -971,6 +1009,51 @@ class DependencyScanner:
                     visit(path, self.display(shown_path), [], [])
         if skip_counter is not None:
             self.repo_skips[skip_counter] = self.repo_skips.get(skip_counter, 0) + len(src.skipped) - base_skips
+
+    def _dependency_links(
+        self,
+        folder: Path,
+        shown: Path,
+        src: Source,
+        visit: Callable[[Path, str, list[str], list[str]], None],
+    ) -> None:
+        """Check the links and install metadata inside a skipped dependency folder.
+
+        npm links (node_modules/<name> or node_modules/@scope/<name> symlinks)
+        and editable Python installs (.pth, .egg-link and direct_url.json in
+        site-packages) can point at the legacy checkout without any file in
+        the repository itself naming it.
+        """
+        candidates: list[Path] = []
+        try:
+            if folder.name == "node_modules":
+                for entry in folder.iterdir():
+                    candidates.append(entry)
+                    if entry.name.startswith("@") and entry.is_dir() and not entry.is_symlink():
+                        candidates.extend(entry.iterdir())
+            elif folder.name in (".venv", "venv"):
+                for site in folder.glob("lib/python*/site-packages"):
+                    for entry in site.iterdir():
+                        if entry.name.endswith(DEPENDENCY_METADATA_SUFFIXES) or entry.is_symlink():
+                            candidates.append(entry)
+                        elif entry.name.endswith(".dist-info") and (entry / "direct_url.json").is_file():
+                            candidates.append(entry / "direct_url.json")
+        except OSError:
+            src.skip(self.display(shown), "unreadable folder")
+            return
+        for entry in sorted(candidates):
+            shown_entry = shown / entry.relative_to(folder)
+            if entry.is_symlink():
+                try:
+                    target = os.readlink(entry)
+                except OSError:
+                    src.skip(self.display(shown_entry), "unreadable symlink")
+                    continue
+                terms = self.matched_terms(target)
+                if terms:
+                    visit(entry, self.display(shown_entry), terms, ["symlink target", "dependency link"])
+            elif entry.is_file() and (entry.name.endswith(DEPENDENCY_METADATA_SUFFIXES) or entry.name == "direct_url.json"):
+                visit(entry, self.display(shown_entry), [], [])
 
     def _visit_symlink(
         self,
@@ -999,6 +1082,9 @@ class DependencyScanner:
         if os.path.isdir(real):
             covered = any(real == done or real.startswith(done.rstrip("/") + "/") for done in self.walked_real)
             if covered:
+                return
+            if any(done.startswith(real.rstrip("/") + "/") for done in self.walked_real):
+                src.skip(self.display(shown_path), "symlink to a folder above a scanned root")
                 return
             self.walked_real.add(real)
             pending.append((Path(real), shown_path, real))
@@ -1361,7 +1447,7 @@ class DependencyScanner:
             if result.returncode != 0 or not isinstance(payload, list):
                 output = f"{result.stdout}\n{result.stderr}"
                 if page == 1:
-                    if result.returncode != 0 and any(code in output for code in ("HTTP 401", "HTTP 403", "HTTP 404")):
+                    if result.returncode != 0 and _admin_denied(output):
                         src.status = NEEDS_ADMIN
                     else:
                         src.status = UNAVAILABLE
