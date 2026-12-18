@@ -26,15 +26,15 @@ issue, log, transcript, inventory or model prompt.
   flagging a credential-shaped value; GitHub secret scanning; a provider's
   own leak notice; a person spotting it.
 - **First action:** the owner revokes or rotates the credential at the
-  provider, recommended before cleaning up the copy, because a published
-  value may already be cached. Then stores the replacement only in the macOS
+  provider before cleaning up the copy, because a published value may
+  already be cached. Then stores the replacement only in the macOS
   Keychain (loaded through `bin/with-keychain-secrets`) or the OpenClaw
   secret store, never in a file in Git. Anyone who finds a leak tells the
   owner by naming the credential and the location, not the value.
   `MIGRATION_SPEC.md` section 14 says credentials are not revoked until
   replacement runners pass live certification, for migration-phase
-  revocation; for a leak the owner decides the order, and revoking before
-  recertifying is the recommended choice.
+  revocation; for a leak the owner may revoke before recertifying, and
+  that is the recommended order.
 - **Who approves:** owner (secret access). Removing the value from Git
   history needs a force push, which is also owner only; a revoked credential
   makes the old copy useless, so history rewriting is optional.

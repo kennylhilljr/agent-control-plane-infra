@@ -18,7 +18,7 @@ subcommand that changes state accepts `--dry-run`; use it first.
 | Role | Who | May do |
 | --- | --- | --- |
 | owner | the platform owner (#63) | everything below, and every approval reserved to the owner |
-| operator | trusted humans listed in #63 | observe runs, assign and reassign work, run the read-only checks in this runbook, raise approval requests; decides nothing reserved to the owner |
+| operator | trusted humans listed in #63 | observe runs, assign and reassign work, stop a run (interrupt `ecc drive` or `dispatch`), run the read-only checks in this runbook, raise approval requests; decides nothing reserved to the owner |
 | viewer | humans listed in #63 | observe sessions and run status only |
 | bot | the GitHub App and the issue-worker bots | the two approvals in the next table, plus work that needs no approval |
 
@@ -43,8 +43,11 @@ Decided by the owner on 2026-12-17 (#64):
 | deployments, including OpenClaw upgrades and rollbacks | owner |
 | merging a low-risk pull request whose CI is green | bot (or owner) |
 | dependency installation | bot (or owner) |
-| restarting the Gateway, stopping an OpenClaw agent | owner |
 | any other merge, and anything not listed | owner |
+
+Restarting the Gateway and stopping an OpenClaw agent fall under the last
+row (owner). Stopping an orchestrator run is containment, not an approval:
+any operator may do it (see Roles).
 
 "Low risk" follows each repository's `AGENTS.md`. In this repository that is
 a documentation-only change or a low-risk change covered by passing tests;
