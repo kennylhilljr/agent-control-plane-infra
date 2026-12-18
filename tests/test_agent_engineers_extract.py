@@ -66,10 +66,14 @@ class AgentEngineersExtractTests(unittest.TestCase):
         self.assertRegex(self.text, r"Agent-Engineers was read read-only at commit `[0-9a-f]{7,40}`")
         self.assertRegex(self.text, r"`openclaw-ecc-orchestrator` at commit `[0-9a-f]{7,40}`")
 
-    def test_no_home_paths_or_contact_details(self) -> None:
-        """AE-EXTRACT-05: the public doc holds no home folder path or email address."""
+    def test_no_home_paths_contact_details_or_credentials(self) -> None:
+        """AE-EXTRACT-05: the public doc holds no home path, email, URL host or credential-shaped value."""
         self.assertIsNone(re.search(r"/(?:Users|home)/[^/\s`]+", self.text))
         self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", self.text))
+        self.assertIsNone(re.search(r"https?://", self.text))
+        self.assertIsNone(re.search(r"(?<![A-Za-z0-9])(?:sk-|ghp_)[A-Za-z0-9_-]{20,}", self.text))
+        self.assertIsNone(re.search(r"Bearer\s+\S", self.text))
+        self.assertNotIn("PRIVATE KEY", self.text)
 
 
 if __name__ == "__main__":
