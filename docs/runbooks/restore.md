@@ -100,19 +100,25 @@ for name, digest in manifest["files"].items():
     st = path.lstat()
     if st.st_size != meta["size"] or f"{stat.S_IMODE(st.st_mode):04o}" != meta["mode"]:
         bad.append(("size-or-mode", name))
+recorded_links = manifest.get("symlinks", {})
 extra = sorted(str(p.relative_to(root)) for p in root.rglob("*")
                if p.is_file() and not p.is_symlink()
                and str(p.relative_to(root)) not in manifest["files"])
+links = [p for p in root.rglob("*") if p.is_symlink()]
+unexpected_links = [p for p in links
+                    if str(p.relative_to(root)) not in recorded_links
+                    or os.readlink(p) != recorded_links[str(p.relative_to(root))]]
 print(json.dumps({"files": len(manifest["files"]), "problems": len(bad),
                   "problem_kinds": sorted({k for k, _ in bad}), "extra_files": len(extra),
-                  "symlinks_left_out": len(manifest.get("symlinks", {}))}, indent=2, sort_keys=True))
-sys.exit(1 if bad or extra else 0)
+                  "symlinks_left_out": len(recorded_links) - len(links) + len(unexpected_links),
+                  "unexpected_symlinks": len(unexpected_links)}, indent=2, sort_keys=True))
+sys.exit(1 if bad or extra or unexpected_links else 0)
 EOF
 ```
 
-Expect `"problems": 0`, `"extra_files": 0` and exit 0. On a failure, the script prints only counts and problem kinds on purpose; rerun it with a `print(bad)` added if you need the file names, in a terminal that is not logged.
+Expect `"problems": 0`, `"extra_files": 0`, `"unexpected_symlinks": 0` and exit 0. On a failure, the script prints only counts and problem kinds on purpose; rerun it with a `print(bad)` added if you need the file names, in a terminal that is not logged.
 
-`symlinks_left_out` counts the symbolic links recorded under `symlinks` in the manifest. The backup does not archive links; recreate any you need by hand (`ln -s <target> <name>`) after reading the targets in the manifest.
+`symlinks_left_out` counts the symbolic links recorded under `symlinks` in the manifest that are not in the restored tree yet. The backup does not archive links; recreate any you need by hand (`ln -s <target> <name>`) after reading the targets in the manifest. A recreated link counts as restored when its target matches the manifest, and any other link is reported under `unexpected_symlinks` and fails the check.
 
 ## 4. Check that the restored state is readable
 
@@ -180,9 +186,10 @@ The isolated Gateway changed the restored copy (database files, generated `plugi
 
 ## 6. Record the result and clean up
 
-Note the checkpoint name, the date, the file count and the outcome of steps 1 to 5 in the issue, PR or phase evidence file (no paths with a user name, no file contents). Then remove the work folder, which holds plain credentials:
+Note the checkpoint name, the date, the file count and the outcome of steps 1 to 5 in the issue, PR or phase evidence file (no paths with a user name, no file contents). Then clear the overrides in every terminal you used (again, in case step 5 was skipped) and remove the work folder, which holds plain credentials:
 
 ```bash
+unset OPENCLAW_STATE_DIR OPENCLAW_CONFIG_PATH OPENCLAW_GATEWAY_PORT
 case "$(basename -- "$WORK")" in restore-??????) rm -rf -- "$WORK" ;; *) echo "refusing: WORK=$WORK" ;; esac
 ```
 
@@ -192,7 +199,7 @@ The `case` guard only removes a `restore-XXXXXX` folder made by `mktemp` above. 
 
 Only with the operator's explicit approval for this checkpoint, and only after steps 1 to 5 passed for it. Promotion never deletes the current state; it moves it aside so it can be put back. It uses a fresh extraction, not the tree the isolated Gateway ran on:
 
-0. Repeat steps 1 to 3 into a new work folder (`WORK=$(mktemp -d ~/AgentPlatformBackups/restore-XXXXXX)`), and skip steps 4 and 5 so nothing writes to the new tree. Run step 3 just before the move below. The tree has no `logs/` or `tmp/` folders, because the backup leaves them out (the rehearsal Gateway started without them). If step 3 reported `symlinks_left_out` above 0, recreate those links in `$WORK/state/openclaw` now from the targets under `symlinks` in the manifest.
+0. Repeat steps 1 to 3 into a new work folder (`WORK=$(mktemp -d ~/AgentPlatformBackups/restore-XXXXXX)`), and skip steps 4 and 5 so nothing writes to the new tree. The tree has no `logs/` or `tmp/` folders, because the backup leaves them out (the rehearsal Gateway started without them). If step 3 reported `symlinks_left_out` above 0, recreate those links in `$WORK/state/openclaw` now from the targets under `symlinks` in the manifest (`mkdir -p` a parent folder first when the archive had no files in it), then run step 3 once more: it must report `"symlinks_left_out": 0` and `"unexpected_symlinks": 0`.
 
 1. Stop the Gateway and anything else using the state (node hosts, foreground `gateway run` processes), and leave them stopped until step 4, so nothing changes between the backup and the move:
 
@@ -201,7 +208,7 @@ Only with the operator's explicit approval for this checkpoint, and only after s
    openclaw gateway status
    ```
 
-2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4. Skip its step 1 (it needs a running Gateway) and its step 5 restart; the Gateway stays stopped on purpose.
+2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4. In its step 1, skip `openclaw gateway status --deep` and `openclaw status`, which need a running Gateway, but record the rest; skip its step 5 restart. The Gateway stays stopped on purpose. Run the `unset` line from step 6 first, so no override from part A is still set in this shell.
 
 3. Move the live state aside and the restored state into place. Both stay on disk:
 
