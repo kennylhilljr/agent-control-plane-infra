@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "validated_on": "2026-12-18",
+  "release_notes": "https://docs.openclaw.ai/releases/2026.11.3",
+  "version": "2026.11.3",
+  "build": "847611d",
+  "gateway_build_id": "2026.11.3-release-847611dcaa3b-2026-11-10T11-11-36.248Z",
+  "runtime": {
+    "node_version": "24.16.0",
+    "installation": "npx cache for the Gateway service and agent CLI; nvm global for the login shell",
+    "service_manager": "LaunchAgent",
+    "service_package_root": "~/.npm/_npx/<cache-id>/node_modules/openclaw",
+    "login_shell_resolves_target": false,
+    "login_shell_binary": "~/.nvm/versions/node/v24.16.0/bin/openclaw",
+    "login_shell_version": "2026.11.1",
+    "login_shell_build": "4ffdd20",
+    "update_channel": "stable",
+    "registry_latest": "2026.12.14"
+  },
+  "install_history": {
+    "last_updater_run_on": "2026-11-05",
+    "last_updater_trigger": "control-ui",
+    "last_updater_from": "2026.9.6",
+    "last_updater_to": "2026.11.1",
+    "last_updater_succeeded": true,
+    "last_updater_downtime_seconds": 170,
+    "updater_record_for_this_version": false,
+    "installed_outside_updater": true,
+    "approval_recorded": false
+  },
+  "configuration": {
+    "cli_valid": true,
+    "daemon_valid": true,
+    "cli_and_daemon_same_file": true,
+    "config_validate_warning_count": 0,
+    "doctor_lint_migration_finding_count": 0,
+    "preflight_available": false,
+    "migration_warnings": [
+      "Plugin codex data/settings upgrade is unfinished; openclaw doctor --fix was not run (read-only scope)."
+    ],
+    "recovery_sets": [
+      "Standalone Doctor capture under ~/.openclaw.update-captures/doctor-<id>/, status manual (pre-repair state retained for manual inspection)."
+    ],
+    "service_definition_drift_count": 0
+  },
+  "gateway": {
+    "running": true,
+    "rpc_reachable": true,
+    "bind": "loopback",
+    "port": 18789,
+    "control_ui_http_status": 200,
+    "version": "2026.11.3",
+    "extra_service_count": 0,
+    "health_ok": true,
+    "runtime_plugins_loaded": 21,
+    "runtime_plugin_error_count": 0,
+    "failed_delivery_queue_entry_count": 1,
+    "plugin_version_drift": true,
+    "drifted_plugins": [
+      "groq",
+      "moonshot",
+      "slack"
+    ],
+    "drifted_plugin_version": "2026.11.1"
+  },
+  "state": {
+    "agent_count": 5,
+    "session_count": 809,
+    "paired_device_count": 3,
+    "pending_device_count": 0,
+    "plugin_count": 75,
+    "enabled_plugin_count": 49,
+    "plugin_error_count": 0,
+    "scheduled_job_count": 11,
+    "enabled_scheduled_job_count": 4,
+    "comparable_to_preflight": false
+  },
+  "doctor": {
+    "interactive_doctor_run": false,
+    "json_exit_code": 0,
+    "json_ok": false,
+    "checks_run": 41,
+    "checks_skipped": 31,
+    "lint_exit_code": 1,
+    "critical": 0,
+    "errors": 0,
+    "warnings": 8,
+    "info": 0,
+    "warning_findings": [
+      "core/doctor/browser: system browser profile cookie import is enabled",
+      "core/doctor/model-references: configured model anthropic/claude-haiku-4-5 is not in the provider's last catalog",
+      "core/doctor/node-runtime: Node 24.16.0 (agent CLI) is below the recommended security patch level (24.22.1+ or 26.12.1+)",
+      "core/doctor/node-runtime: Node 24.16.0 (Gateway service) is below the recommended security patch level (24.22.1+ or 26.12.1+)",
+      "core/doctor/security: openclaw.json contains plaintext secret-bearing fields",
+      "core/doctor/skill-workshop-tool-policy: the architect tool profile excludes skill_workshop",
+      "core/doctor/skill-workshop-tool-policy: the main tool profile excludes skill_workshop",
+      "core/doctor/skill-workshop-tool-policy: the researcher tool profile excludes skill_workshop"
+    ]
+  },
+  "security": {
+    "critical": 0,
+    "warnings": 6,
+    "info": 1,
+    "warning_titles": [
+      "Audit process Node.js is below the recommended security patch level",
+      "Reverse proxy headers are not trusted",
+      "Gateway password is stored in config",
+      "Potential multi-user setup detected (personal-assistant model warning)",
+      "Agents share Gateway-wide session access (default)",
+      "Plugin index includes unpinned npm specs"
+    ],
+    "info_titles": [
+      "Exposure summary"
+    ],
+    "secrets_audit_clean": false,
+    "plaintext_secret_count": 2,
+    "unresolved_secret_ref_count": 0,
+    "shadowed_secret_ref_count": 0,
+    "legacy_secret_residue_count": 1
+  },
+  "backups": {
+    "native_archive": "~/AgentPlatformBackups/2026-12-18T01-26-11.142-05-00-openclaw-backup.tar.gz",
+    "native_archive_verified": true,
+    "native_archive_mode": "0600",
+    "native_archive_size_mb": 81,
+    "native_archive_asset_count": 55,
+    "native_archive_agent_root_count": 5,
+    "native_archive_skipped_count": 40,
+    "native_archive_external_symlink_count": 54,
+    "native_archive_warning_count": 52,
+    "native_archive_note": "SQLite files archived as opaque bytes without a live snapshot or integrity checks; the Gateway was running, so there is no quiesced snapshot.",
+    "rollback_rehearsal_target": "new empty staging directory, deleted after counting; never restored over ~/.openclaw",
+    "rollback_rehearsal_runtime_version": "2026.11.3",
+    "rollback_rehearsal_entry_count": 1747,
+    "rollback_rehearsal_file_count": 1318,
+    "rollback_rehearsal_directory_count": 382,
+    "rollback_rehearsal_symlink_count": 54,
+    "rollback_rehearsal_sqlite_inventory_verified": true,
+    "rollback_rehearsal_sqlite_quick_check": "ok",
+    "rollback_rehearsal_warning_count": 59,
+    "rollback_rehearsal_verified": true,
+    "fresh_agent_platform_checkpoint": false,
+    "latest_agent_platform_checkpoint": "~/AgentPlatformBackups/openclaw-20261018T194641.749713Z",
+    "latest_agent_platform_checkpoint_note": "Taken 2026-10-18 under 2026.9.6; it predates 2026.11.x and is not a rollback point for this version."
+  },
+  "not_run": [
+    "disposable session check (writes state)",
+    "disposable scheduled job check (writes state)",
+    "fresh agent-platform checkpoint (needs the Gateway stopped)",
+    "pre-2026.11.3 preflight for comparing counts (none exists)"
+  ],
+  "gate_failures": [
+    "CLI and service layout mismatch: the Gateway service runs 2026.11.3 from the evictable npx cache, while the login-shell openclaw is the nvm global 2026.11.1.",
+    "openclaw doctor --lint exits 1 with 8 warnings and 0 errors; the codex plugin migration is unfinished and 3 plugins have version drift.",
+    "Security audit warnings grew from 1 to 6 with critical still 0; Node 24.16.0 is below the recommended security patch level.",
+    "Required checks not run: disposable session, disposable scheduled job, fresh agent-platform checkpoint, pre-upgrade preflight."
+  ],
+  "result": "fail"
+}
