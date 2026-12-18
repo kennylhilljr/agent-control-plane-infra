@@ -9,7 +9,7 @@ import subprocess
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 REDACTED = "<redacted>"
@@ -110,7 +110,7 @@ class CommandResult:
     timed_out: bool
 
 
-def run_command(command: tuple[str, ...], timeout: float = 5.0) -> CommandResult:
+def run_command(command: tuple[str, ...], timeout: float = 5.0, *, env: Mapping[str, str] | None = None) -> CommandResult:
     try:
         completed = subprocess.run(
             command,
@@ -118,6 +118,7 @@ def run_command(command: tuple[str, ...], timeout: float = 5.0) -> CommandResult
             check=False,
             text=True,
             timeout=timeout,
+            env=None if env is None else dict(env),
         )
     except subprocess.TimeoutExpired as error:
         return CommandResult(
