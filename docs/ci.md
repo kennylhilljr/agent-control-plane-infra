@@ -22,6 +22,12 @@ To bump an action, resolve the new tag to its commit (`gh api repos/actions/chec
 
 The job is named `check` in each matrix leg (`check (3.11)` and `check (3.13)`). Both are required status checks on `main` through the repository ruleset "main: require check" (2026-12-17, #89). The ruleset has no other rules.
 
+## Schema validation
+
+`scripts/check_inventories.py` validates every committed `inventories/**/*.json` against a JSON Schema in `schemas/`, besides its leak and redaction checks. `schemas/inventory.schema.json` describes the collector output (`schema_version` `1.0`), `schemas/backup-manifest.schema.json` the backup `manifest.json` (`schema_version` `1.2`), and `schemas/evidence.schema.json` the hand-written validation, preflight and certification records, which only need a non-empty `schema_version` and one date member (`validated_on`, `collected_on`, `collected_at` or `captured`). A file named `manifest.json`, or with a manifest-only top-level member (`archive_sha256`, `checksum_file`, `file_metadata`, `symlink_policy`, `restore_verified`), is checked as a backup manifest; a file named `latest.json`, or with a collector-only member (`providers`, `installations`, `ecc`, `repositories`), as an inventory; anything else as evidence.
+
+The validator is `src/agent_platform/schema.py`, standard library only. It implements the subset of JSON Schema draft 2020-12 that the schemas use (`type`, `properties`, `required`, `additionalProperties`, `items`, `enum`, `const`, `pattern`, `minimum`, `minLength`, `minItems`, `anyOf` and local `$ref`) and refuses a schema with any other keyword, so an unsupported keyword is never ignored. A schema failure is reported like the other findings, with a fixed reason such as `schema: missing required member` or `schema: wrong type` and no value; a schema file that is missing or uses an unsupported keyword fails every file of that kind with `schema unavailable`. Unit tests check that the collector's output and a real backup manifest match their schemas, so a change to either output must update its schema in the same PR.
+
 ## Later gates
 
 This issue defers the following gates from MIGRATION_SPEC section 12. Each one needs its own change once the tooling is chosen.
@@ -31,7 +37,7 @@ This issue defers the following gates from MIGRATION_SPEC section 12. Each one n
 - 80% diff coverage on lines added or modified by a pull request (the full suite already has an 80% floor)
 - non-decreasing full-suite coverage
 - formatter (lint and type checking now run in `scripts/check.sh`)
-- schema validation for handoffs, task files, and inventory output
+- schema validation for handoffs and task files (in `openclaw-ecc-orchestrator`; inventory output and backup manifests are validated here, see above)
 - dry-run no-mutation tests that prove a dry run leaves state untouched
 - adversarial tests under `tests/adversarial/`
 - secret scanning of CI logs and artifacts
