@@ -342,9 +342,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   Schemas in `schemas/` for inventory output, backup manifests and other
   evidence (#88). 2026-12-18: dry-run no-mutation and adversarial tests under
   `tests/adversarial/` run in the unit test stage (#87). `scripts/check.sh`
-  runs `ruff format --check` (#83). Still open (see `docs/ci.md`):
-  property-based input generation, diff coverage,
-  dependency vulnerability gates and uploading the SBOM as a CI artifact.
+  runs `ruff format --check` (#83). `scripts/check.sh` runs a pip-audit
+  dependency vulnerability scan of the installed dev and test extras (#84).
+  Still open (see `docs/ci.md`): property-based input generation, diff
+  coverage and uploading the SBOM as a CI artifact.
 - [x] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
   2026-12-18: all five are in `docs/runbooks/` and linked from `README.md`.
   Operator and incident (#91); backup, restore and upgrade (#90), where the

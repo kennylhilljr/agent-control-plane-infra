@@ -12,8 +12,9 @@ fail() {
     exit 1
 }
 
-# The lint, format, type check, coverage and sbom stages use the ruff, mypy,
-# coverage and cyclonedx_py modules of the same python3 (install them with: pip install -e ".[dev]").
+# The lint, format, type check, coverage, sbom and dependency audit stages use
+# the ruff, mypy, coverage, cyclonedx_py and pip_audit modules of the same
+# python3 (install them with: pip install -e ".[dev]").
 # A missing module fails its stage unless ALLOW_NO_DEV_TOOLS=1 is set, which
 # skips it instead.
 have_module() {
@@ -83,6 +84,17 @@ if have_module cyclonedx_py; then
     python3 scripts/check_sbom.py build/sbom.cdx.json || fail "sbom"
 else
     missing_tool cyclonedx_py sbom
+fi
+
+echo "==> dependency audit"
+if have_module pip_audit; then
+    # The runtime has no third-party dependencies, so this audits the packages
+    # installed for this python3: the dev and test extras and their
+    # dependencies after pip install -e ".[dev]". The editable project itself
+    # is not on PyPI, so it is skipped.
+    python3 -m pip_audit --skip-editable || fail "dependency audit"
+else
+    missing_tool pip_audit "dependency audit"
 fi
 
 echo "==> shell syntax"

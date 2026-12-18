@@ -135,7 +135,6 @@ class DocsCiTests(unittest.TestCase):
         for needle in (
             ".github/workflows/check.yml",
             "git config core.hooksPath githooks",
-            "dependency vulnerability scanning",
             "SBOM generation runs in `scripts/check.sh`",
             "build/sbom.cdx.json",
             "scripts/check_sbom.py",
@@ -145,6 +144,15 @@ class DocsCiTests(unittest.TestCase):
             "type checking",
         ):
             self.assertIn(needle, self.text)
+
+    def test_dependency_audit_is_not_a_later_gate(self) -> None:
+        """DOCS-CI-14: the doc describes the pip-audit stage and no longer lists it as a later gate."""
+        self.assertIn("## Later gates", self.text)
+        before, after = self.text.split("## Later gates", 1)
+        for needle in ("pip_audit --skip-editable", "## Dependency audit", "ALLOW_NO_DEV_TOOLS=1"):
+            self.assertIn(needle, before)
+        self.assertNotIn("dependency vulnerability", after)
+        self.assertIn("uploading the SBOM as a CI artifact", after)
 
     def test_doc_describes_optional_check_steps(self) -> None:
         """DOCS-CI-10: the doc says ShellCheck and the inventory validator are skipped when absent."""
