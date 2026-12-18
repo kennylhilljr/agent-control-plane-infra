@@ -14,7 +14,7 @@ work has not been done or cannot be shown).
 
 | # | Condition (section 16) | Status | Evidence checked on 2026-12-18 | Blocking issues |
 |---|---|---|---|---|
-| 1 | OpenClaw runs a verified OpenClaw 2.0+ release with tested rollback | partly | The Gateway reports `OpenClaw 2026.11.3`. The last recorded validation and rollback rehearsal are for `2026.9.6` (`inventories/openclaw-2026.9.6-validation.json`; native rollback restored 353 entries). No validation or rollback rehearsal for `2026.11.3` is recorded in this repository. | #117 |
+| 1 | OpenClaw runs a verified OpenClaw 2.0+ release with tested rollback | partly | The Gateway reports `OpenClaw 2026.11.3`. Its validation (`inventories/openclaw-2026.11.3-validation.json`, 2026-12-18) records result `fail`: the native rollback rehearsal passed (1747 entries restored to a fresh staging directory), but the CLI and service layouts differ, `openclaw doctor --lint` exits 1, security audit warnings grew from 1 to 6, and some step 5 checks were not run. The last passing validation is for `2026.9.6` (`inventories/openclaw-2026.9.6-validation.json`). | #117 |
 | 2 | ECC is installed exactly once in each selected native harness | partly | `inventories/ecc-2.2.2-verification.json`: Codex has one enabled `ecc@ecc` 2.2.2; Kimi was retired (#59). Today `claude plugin list` shows `ecc@ecc` 2.2.2 enabled at both `user` and `project` scope, which contradicts the Phase 2 record in `TODO.md` (one install, `user` scope) and needs a check that it is one install and not two. | #118 |
 | 3 | Claude and Codex pass coding-runner certification | met | The weekly launchd recertification (`local.openclaw-ecc-orchestrator.recertify`) passed on 2026-12-13: Claude (Claude Code 2.1.322, `claude-haiku-5-5`) and Codex certified, all checks pass, valid until 2026-12-20. The host's recertification log shows earlier runs failed on 2026-11-01, 2026-11-15, 2026-11-22 and 2026-12-06 and passed the following week, so the gate holds week to week but is not stable. The committed certification evidence in `inventories/` stops at 2026-10-18; the 2026-12-13 result is host-only evidence. Codex's review role is still unexercised. | #61 (review role) |
 | 4 | At least Gemini and Groq pass economical-worker certification | met | The same 2026-12-13 run certified Gemini and Groq as economical workers (`gate_met: true`). Groq's review role is still unexercised. | #61 (review role) |
@@ -41,4 +41,5 @@ work has not been done or cannot be shown).
 - Issue status: `gh issue view` for every issue in the table.
 
 No inventory or backup was run against the real machine for this check, and
-no evidence file was added.
+no evidence file was added. Row 1 was updated on 2026-12-18 from the #117
+validation evidence, which ops collected on the Gateway host.

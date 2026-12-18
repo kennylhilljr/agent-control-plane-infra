@@ -74,8 +74,22 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
 - [x] **AUTO** Upgrade to selected current stable and repeat verification.
   Validation: `inventories/openclaw-2026.9.6-validation.json`; native rollback
   rehearsal restored 353 entries successfully.
-  2026-12-18: the Gateway now runs `2026.11.3`, which has no recorded
-  validation or rollback rehearsal yet. Issue #117.
+  2026-12-18: the Gateway now runs `2026.11.3`; its validation is recorded in
+  the two `2026.11.3` items below. Issue #117.
+- [!] **APPROVAL** Accept `2026.11.3`, which was installed outside `openclaw update`. Issue #117.
+  No approval or release-channel review is recorded. The last updater run
+  (2026-11-05) went from `2026.9.6` to `2026.11.1`; `2026.11.3` runs from the
+  npx cache. Acceptance after the fact waits on a passing validation (next item).
+- [!] **AUTO** Validate `2026.11.3` and rehearse native rollback. Issue #117.
+  Validation: `inventories/openclaw-2026.11.3-validation.json`, result `fail`.
+  The native rollback rehearsal passed: the archive restored to a fresh staging
+  directory with 1747 entries and 1318 files. Blocked on the failing checks: the
+  CLI and service layouts differ (service on npx-cache `2026.11.3`, login shell
+  on nvm `2026.11.1`); `openclaw doctor --lint` exits 1 (8 warnings, unfinished
+  codex plugin migration, 3 plugins with version drift); security audit
+  warnings grew from 1 to 6 with Node 24.16.0 below the security patch level;
+  the disposable session, disposable job, fresh agent-platform checkpoint and
+  preflight checks were not run.
 
 ## Phase 2 — ECC installation
 
