@@ -60,82 +60,82 @@ REASONS = {
 # Rule, verdict and variable names per finding, pinned so flipping a possibly_live finding to
 # false_positive (and adjusting the counts) does not pass.
 VERDICTS = {
-    "finding-0001": ("anthropic-api-key", "possibly_live", ('ANTHROPIC_API_KEY',)),
-    "finding-0002": ("atlassian-api-token", "possibly_live", ('JIRA_API_TOKEN',)),
-    "finding-0003": ("gcp-api-key", "possibly_live", ('GEMINI_API_KEY',)),
-    "finding-0004": ("generic-api-key", "possibly_live", ('ARCADE_API_KEY',)),
-    "finding-0005": ("generic-api-key", "possibly_live", ('GROQ_API_KEY',)),
-    "finding-0006": ("generic-api-key", "possibly_live", ('JIRA_OAUTH_CLIENT_ID',)),
-    "finding-0007": ("generic-api-key", "possibly_live", ('JIRA_OAUTH_CLIENT_SECRET',)),
-    "finding-0008": ("generic-api-key", "possibly_live", ('OPENROUTER_API_KEY',)),
-    "finding-0009": ("generic-api-key", "possibly_live", ('SLACK_BOT_TOKEN',)),
-    "finding-0010": ("linear-api-key", "possibly_live", ('LINEAR_API_KEY',)),
-    "finding-0011": ("openai-api-key", "possibly_live", ('OPENAI_API_KEY',)),
-    "finding-0012": ("openai-api-key", "possibly_live", ('ASSISTANTS_API_KEY',)),
+    "finding-0001": ("anthropic-api-key", "possibly_live", ("ANTHROPIC_API_KEY",)),
+    "finding-0002": ("atlassian-api-token", "possibly_live", ("JIRA_API_TOKEN",)),
+    "finding-0003": ("gcp-api-key", "possibly_live", ("GEMINI_API_KEY",)),
+    "finding-0004": ("generic-api-key", "possibly_live", ("ARCADE_API_KEY",)),
+    "finding-0005": ("generic-api-key", "possibly_live", ("GROQ_API_KEY",)),
+    "finding-0006": ("generic-api-key", "possibly_live", ("JIRA_OAUTH_CLIENT_ID",)),
+    "finding-0007": ("generic-api-key", "possibly_live", ("JIRA_OAUTH_CLIENT_SECRET",)),
+    "finding-0008": ("generic-api-key", "possibly_live", ("OPENROUTER_API_KEY",)),
+    "finding-0009": ("generic-api-key", "possibly_live", ("SLACK_BOT_TOKEN",)),
+    "finding-0010": ("linear-api-key", "possibly_live", ("LINEAR_API_KEY",)),
+    "finding-0011": ("openai-api-key", "possibly_live", ("OPENAI_API_KEY",)),
+    "finding-0012": ("openai-api-key", "possibly_live", ("ASSISTANTS_API_KEY",)),
     "finding-0013": ("curl-auth-header", "false_positive", ()),
     "finding-0014": ("curl-auth-header", "false_positive", ()),
     "finding-0015": ("curl-auth-header", "false_positive", ()),
     "finding-0016": ("curl-auth-header", "false_positive", ()),
     "finding-0017": ("curl-auth-header", "false_positive", ()),
-    "finding-0018": ("generic-api-key", "possibly_live", ('ALEXA_CLIENT_SECRET',)),
-    "finding-0019": ("jwt", "false_positive", ('SUPABASE_SERVICE_KEY',)),
+    "finding-0018": ("generic-api-key", "possibly_live", ("ALEXA_CLIENT_SECRET",)),
+    "finding-0019": ("jwt", "false_positive", ("SUPABASE_SERVICE_KEY",)),
     "finding-0020": ("private-key", "possibly_live", ()),
-    "finding-0021": ("atlassian-api-token", "possibly_live", ('api_token',)),
+    "finding-0021": ("atlassian-api-token", "possibly_live", ("api_token",)),
 }
 
 # Independently derived from the scanner reports at triage time:
 # (group_id, scan, path, commit or "", start_line). Deleting a finding or an
 # occurrence from the evidence and adjusting its totals does not pass.
 BASELINE = [
-    ('finding-0001', 'working_tree', '.env', '', 79),
-    ('finding-0002', 'working_tree', '.env', '', 105),
-    ('finding-0003', 'working_tree', '.env', '', 84),
-    ('finding-0004', 'working_tree', '.env', '', 10),
-    ('finding-0005', 'working_tree', '.env', '', 100),
-    ('finding-0006', 'working_tree', '.env', '', 108),
-    ('finding-0007', 'working_tree', '.env', '', 109),
-    ('finding-0008', 'working_tree', '.env', '', 114),
-    ('finding-0009', 'working_tree', '.env', '', 126),
-    ('finding-0010', 'working_tree', '.env', '', 6),
-    ('finding-0011', 'working_tree', '.env', '', 91),
-    ('finding-0012', 'working_tree', '.env', '', 97),
-    ('finding-0013', 'history', 'AI-105_IMPLEMENTATION_REPORT.md', '2a637996927806a2861e176d793cc0e0d766e401', 149),
-    ('finding-0013', 'history', 'AI-105_IMPLEMENTATION_REPORT.md', 'f0785329ee2b42f060310eefc2c3c704ee9e967b', 149),
-    ('finding-0013', 'history', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '66ce568c16694d161ec2434eb67a8f807053fe50', 149),
-    ('finding-0013', 'history', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '7f6e2a8e9c4f2bb8632a07722862945e2f7741bb', 149),
-    ('finding-0013', 'working_tree', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '', 149),
-    ('finding-0014', 'history', 'AI-105_IMPLEMENTATION_REPORT.md', '2a637996927806a2861e176d793cc0e0d766e401', 277),
-    ('finding-0014', 'history', 'AI-105_IMPLEMENTATION_REPORT.md', 'f0785329ee2b42f060310eefc2c3c704ee9e967b', 277),
-    ('finding-0014', 'history', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '66ce568c16694d161ec2434eb67a8f807053fe50', 277),
-    ('finding-0014', 'history', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '7f6e2a8e9c4f2bb8632a07722862945e2f7741bb', 277),
-    ('finding-0014', 'working_tree', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '', 277),
-    ('finding-0015', 'history', 'AI-105_IMPLEMENTATION_REPORT.md', '2a637996927806a2861e176d793cc0e0d766e401', 375),
-    ('finding-0015', 'history', 'AI-105_IMPLEMENTATION_REPORT.md', 'f0785329ee2b42f060310eefc2c3c704ee9e967b', 375),
-    ('finding-0015', 'history', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '66ce568c16694d161ec2434eb67a8f807053fe50', 375),
-    ('finding-0015', 'history', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '7f6e2a8e9c4f2bb8632a07722862945e2f7741bb', 375),
-    ('finding-0015', 'working_tree', 'docs/reports/AI-105_IMPLEMENTATION_REPORT.md', '', 375),
-    ('finding-0016', 'history', 'AI-112_IMPLEMENTATION_SUMMARY.md', '16b6835b93ce59567a0bd83de36ff1845f213c55', 93),
-    ('finding-0016', 'history', 'AI-112_IMPLEMENTATION_SUMMARY.md', '1f5bf95af3c85a091c10edf6806421662c7a374b', 93),
-    ('finding-0016', 'history', 'AI-112_IMPLEMENTATION_SUMMARY.md', '74c80c24a746020ca2787f9a6f3a4aa2da30c83a', 93),
-    ('finding-0016', 'history', 'AI-112_TEST_REPORT.md', '16b6835b93ce59567a0bd83de36ff1845f213c55', 243),
-    ('finding-0016', 'history', 'AI-112_TEST_REPORT.md', '1f5bf95af3c85a091c10edf6806421662c7a374b', 243),
-    ('finding-0016', 'history', 'AI-112_TEST_REPORT.md', '74c80c24a746020ca2787f9a6f3a4aa2da30c83a', 243),
-    ('finding-0016', 'history', 'docs/reports/AI-112_IMPLEMENTATION_SUMMARY.md', '66ce568c16694d161ec2434eb67a8f807053fe50', 93),
-    ('finding-0016', 'history', 'docs/reports/AI-112_IMPLEMENTATION_SUMMARY.md', '7f6e2a8e9c4f2bb8632a07722862945e2f7741bb', 93),
-    ('finding-0016', 'history', 'docs/reports/AI-112_TEST_REPORT.md', '66ce568c16694d161ec2434eb67a8f807053fe50', 243),
-    ('finding-0016', 'history', 'docs/reports/AI-112_TEST_REPORT.md', '7f6e2a8e9c4f2bb8632a07722862945e2f7741bb', 243),
-    ('finding-0016', 'working_tree', 'docs/reports/AI-112_IMPLEMENTATION_SUMMARY.md', '', 93),
-    ('finding-0016', 'working_tree', 'docs/reports/AI-112_TEST_REPORT.md', '', 243),
-    ('finding-0017', 'history', 'docs/ENVIRONMENT_CONFIGURATION.md', '1991b44c0be52bafa65939e2966b606d7d5f75cb', 67),
-    ('finding-0017', 'history', 'docs/ENVIRONMENT_CONFIGURATION.md', '2daef94040a55b01bc647967a4d9766182a36a67', 67),
-    ('finding-0017', 'working_tree', 'docs/ENVIRONMENT_CONFIGURATION.md', '', 67),
-    ('finding-0017', 'working_tree', 'generations/Agent-Engineers/docs/ENVIRONMENT_CONFIGURATION.md', '', 67),
-    ('finding-0017', 'working_tree', 'generations/agent-dashboard/docs/ENVIRONMENT_CONFIGURATION.md', '', 67),
-    ('finding-0018', 'working_tree', 'generations/homesentinel/.env', '', 8),
-    ('finding-0019', 'working_tree', 'generations/homesentinel/backend/backend/Archon/.github/workflows/ci.yml', '', 14),
-    ('finding-0020', 'working_tree', 'generations/homesentinel/backend/certs/key.pem', '', 1),
-    ('finding-0021', 'history', 'slack-jira-bridge/config.yaml', '64e86d51d7266fa97ba5fe7a0697336279c94262', 4),
-    ('finding-0021', 'history', 'slack-jira-bridge/config.yaml', '91096303ff4925ab2f62de4be4861641b1674ea2', 4),
+    ("finding-0001", "working_tree", ".env", "", 79),
+    ("finding-0002", "working_tree", ".env", "", 105),
+    ("finding-0003", "working_tree", ".env", "", 84),
+    ("finding-0004", "working_tree", ".env", "", 10),
+    ("finding-0005", "working_tree", ".env", "", 100),
+    ("finding-0006", "working_tree", ".env", "", 108),
+    ("finding-0007", "working_tree", ".env", "", 109),
+    ("finding-0008", "working_tree", ".env", "", 114),
+    ("finding-0009", "working_tree", ".env", "", 126),
+    ("finding-0010", "working_tree", ".env", "", 6),
+    ("finding-0011", "working_tree", ".env", "", 91),
+    ("finding-0012", "working_tree", ".env", "", 97),
+    ("finding-0013", "history", "AI-105_IMPLEMENTATION_REPORT.md", "2a637996927806a2861e176d793cc0e0d766e401", 149),
+    ("finding-0013", "history", "AI-105_IMPLEMENTATION_REPORT.md", "f0785329ee2b42f060310eefc2c3c704ee9e967b", 149),
+    ("finding-0013", "history", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "66ce568c16694d161ec2434eb67a8f807053fe50", 149),
+    ("finding-0013", "history", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "7f6e2a8e9c4f2bb8632a07722862945e2f7741bb", 149),
+    ("finding-0013", "working_tree", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "", 149),
+    ("finding-0014", "history", "AI-105_IMPLEMENTATION_REPORT.md", "2a637996927806a2861e176d793cc0e0d766e401", 277),
+    ("finding-0014", "history", "AI-105_IMPLEMENTATION_REPORT.md", "f0785329ee2b42f060310eefc2c3c704ee9e967b", 277),
+    ("finding-0014", "history", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "66ce568c16694d161ec2434eb67a8f807053fe50", 277),
+    ("finding-0014", "history", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "7f6e2a8e9c4f2bb8632a07722862945e2f7741bb", 277),
+    ("finding-0014", "working_tree", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "", 277),
+    ("finding-0015", "history", "AI-105_IMPLEMENTATION_REPORT.md", "2a637996927806a2861e176d793cc0e0d766e401", 375),
+    ("finding-0015", "history", "AI-105_IMPLEMENTATION_REPORT.md", "f0785329ee2b42f060310eefc2c3c704ee9e967b", 375),
+    ("finding-0015", "history", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "66ce568c16694d161ec2434eb67a8f807053fe50", 375),
+    ("finding-0015", "history", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "7f6e2a8e9c4f2bb8632a07722862945e2f7741bb", 375),
+    ("finding-0015", "working_tree", "docs/reports/AI-105_IMPLEMENTATION_REPORT.md", "", 375),
+    ("finding-0016", "history", "AI-112_IMPLEMENTATION_SUMMARY.md", "16b6835b93ce59567a0bd83de36ff1845f213c55", 93),
+    ("finding-0016", "history", "AI-112_IMPLEMENTATION_SUMMARY.md", "1f5bf95af3c85a091c10edf6806421662c7a374b", 93),
+    ("finding-0016", "history", "AI-112_IMPLEMENTATION_SUMMARY.md", "74c80c24a746020ca2787f9a6f3a4aa2da30c83a", 93),
+    ("finding-0016", "history", "AI-112_TEST_REPORT.md", "16b6835b93ce59567a0bd83de36ff1845f213c55", 243),
+    ("finding-0016", "history", "AI-112_TEST_REPORT.md", "1f5bf95af3c85a091c10edf6806421662c7a374b", 243),
+    ("finding-0016", "history", "AI-112_TEST_REPORT.md", "74c80c24a746020ca2787f9a6f3a4aa2da30c83a", 243),
+    ("finding-0016", "history", "docs/reports/AI-112_IMPLEMENTATION_SUMMARY.md", "66ce568c16694d161ec2434eb67a8f807053fe50", 93),
+    ("finding-0016", "history", "docs/reports/AI-112_IMPLEMENTATION_SUMMARY.md", "7f6e2a8e9c4f2bb8632a07722862945e2f7741bb", 93),
+    ("finding-0016", "history", "docs/reports/AI-112_TEST_REPORT.md", "66ce568c16694d161ec2434eb67a8f807053fe50", 243),
+    ("finding-0016", "history", "docs/reports/AI-112_TEST_REPORT.md", "7f6e2a8e9c4f2bb8632a07722862945e2f7741bb", 243),
+    ("finding-0016", "working_tree", "docs/reports/AI-112_IMPLEMENTATION_SUMMARY.md", "", 93),
+    ("finding-0016", "working_tree", "docs/reports/AI-112_TEST_REPORT.md", "", 243),
+    ("finding-0017", "history", "docs/ENVIRONMENT_CONFIGURATION.md", "1991b44c0be52bafa65939e2966b606d7d5f75cb", 67),
+    ("finding-0017", "history", "docs/ENVIRONMENT_CONFIGURATION.md", "2daef94040a55b01bc647967a4d9766182a36a67", 67),
+    ("finding-0017", "working_tree", "docs/ENVIRONMENT_CONFIGURATION.md", "", 67),
+    ("finding-0017", "working_tree", "generations/Agent-Engineers/docs/ENVIRONMENT_CONFIGURATION.md", "", 67),
+    ("finding-0017", "working_tree", "generations/agent-dashboard/docs/ENVIRONMENT_CONFIGURATION.md", "", 67),
+    ("finding-0018", "working_tree", "generations/homesentinel/.env", "", 8),
+    ("finding-0019", "working_tree", "generations/homesentinel/backend/backend/Archon/.github/workflows/ci.yml", "", 14),
+    ("finding-0020", "working_tree", "generations/homesentinel/backend/certs/key.pem", "", 1),
+    ("finding-0021", "history", "slack-jira-bridge/config.yaml", "64e86d51d7266fa97ba5fe7a0697336279c94262", 4),
+    ("finding-0021", "history", "slack-jira-bridge/config.yaml", "91096303ff4925ab2f62de4be4861641b1674ea2", 4),
 ]
 
 
@@ -148,12 +148,7 @@ def occurrence_rows(document: dict[str, Any]) -> list[tuple[str, str, str, str, 
 
 
 def _relative(path: object) -> bool:
-    return (
-        isinstance(path, str)
-        and bool(path)
-        and not path.startswith(("/", "~"))
-        and ".." not in path.split("/")
-    )
+    return isinstance(path, str) and bool(path) and not path.startswith(("/", "~")) and ".." not in path.split("/")
 
 
 def problems(document: dict[str, Any]) -> list[str]:
@@ -174,9 +169,7 @@ def problems(document: dict[str, Any]) -> list[str]:
             found.append("verdict and reason do not match")
         if not _relative(f["path"]):
             found.append("finding path is not repository-relative")
-        if not isinstance(f["variable_names"], list) or not all(
-            isinstance(name, str) and name for name in f["variable_names"]
-        ):
+        if not isinstance(f["variable_names"], list) or not all(isinstance(name, str) and name for name in f["variable_names"]):
             found.append("variable names are not a list of names")
         occurrences = f["occurrences"]
         if not occurrences:
@@ -237,9 +230,7 @@ class AgentEngineersSecretTriageTest(unittest.TestCase):
         self.assertEqual(problems(self.document), [])
 
     def test_written_with_sorted_keys_and_indent(self) -> None:
-        self.assertEqual(
-            self.text, json.dumps(self.document, indent=2, sort_keys=True) + "\n", "evidence formatting differs"
-        )
+        self.assertEqual(self.text, json.dumps(self.document, indent=2, sort_keys=True) + "\n", "evidence formatting differs")
 
     def test_redaction_leaves_evidence_unchanged(self) -> None:
         self.assertTrue(redact(self.document) == self.document, "redact changes the evidence")
@@ -297,9 +288,7 @@ class AgentEngineersSecretTriageTest(unittest.TestCase):
 
     def test_rejects_a_missing_occurrence_even_with_adjusted_counts(self) -> None:
         document = self._mutated()
-        finding = next(
-            f for f in document["findings"] if sum(o["scan"] == "history" for o in f["occurrences"]) > 1
-        )
+        finding = next(f for f in document["findings"] if sum(o["scan"] == "history" for o in f["occurrences"]) > 1)
         index = next(i for i, o in enumerate(finding["occurrences"]) if o["scan"] == "history")
         finding["occurrences"].pop(index)
         document["counts"]["total_occurrences"] -= 1
