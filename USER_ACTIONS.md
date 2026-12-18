@@ -81,6 +81,13 @@ Required decisions/actions:
 9. Three Claude Code installs exist: `~/.local/bin/claude` (2.1.112, first on
    PATH), the nvm copy (2.1.281, certified) and a broken `/usr/local/bin/claude`
    (native binary missing). Keep one, current, first on PATH.
+10. Clear the audit findings that block #66 (evidence
+    `inventories/openclaw-agent-roster-2026-12-18.json`): move
+    `gateway.auth.password` and the `anthropic:manual` auth-profile key to
+    SecretRefs; for the two skills flagged critical by
+    `openclaw security audit --deep`, suppress `security-and-hardening` (a
+    prose false positive) and review, pin or remove `gpt-image-2` (it sends its
+    API key to an endpoint an environment variable can override).
 
 ## Multiplayer policy
 
