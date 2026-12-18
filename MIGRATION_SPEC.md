@@ -77,22 +77,26 @@ agent-control-plane-infra/
   TODO.md
   USER_ACTIONS.md
   inventories/
-  config/
+  config/                # (target)
     openclaw/
     routing/
     repositories/
-  scripts/
-    preflight/
-    backup/
-    install/
-    migrate/
-    verify/
-    rollback/
-    retire/
-  runbooks/
-  schemas/
+  scripts/               # current: check.sh, check_inventories.py, check_specs.py
+    preflight/           # (target)
+    backup/              # (target)
+    install/             # (target)
+    migrate/             # (target)
+    verify/              # (target)
+    rollback/            # (target)
+    retire/              # (target)
+  runbooks/              # (target)
+  schemas/               # (target)
   tests/
 ```
+
+Entries marked `(target)` do not exist yet. `scripts/check_specs.py` fails
+when an entry is absent from disk and neither it nor a parent is marked
+`(target)`, so the layout cannot drift from the repository unnoticed.
 
 This repository contains secret **references and variable names**, never secret
 values. It may contain sanitized inventory reports. It does not contain
