@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -34,7 +35,7 @@ FAILING_TEST = (
 )
 
 INVENTORY_BANNER = "==> inventory"
-DEV_MODULES = ("coverage", "ruff", "mypy", "cyclonedx_py")
+DEV_MODULES = ("coverage", "ruff", "mypy", "cyclonedx_py", "pip_audit")
 CHECK_SBOM = REPO / "scripts" / "check_sbom.py"
 SBOM_PATH = "build/sbom.cdx.json"
 SBOM_ARGV = "cyclonedx_py environment --pyproject pyproject.toml --output-reproducible -o " + SBOM_PATH
@@ -383,6 +384,8 @@ class CheckScriptTests(unittest.TestCase):
                 "mypy not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> sbom",
                 "cyclonedx_py not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
+                "==> dependency audit",
+                "pip_audit not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> shell syntax",
             ],
         )
@@ -420,6 +423,7 @@ class CheckScriptTests(unittest.TestCase):
                 "ruff format --check .",
                 "mypy",
                 SBOM_ARGV,
+                "pip_audit --skip-editable",
                 "dir . --no-banner --redact --exit-code 1",
             ],
         )
@@ -439,7 +443,8 @@ class CheckScriptTests(unittest.TestCase):
             ("ruff", "STUB_RUFF_EXIT", "lint failed", "==> format"),
             ("ruff", "STUB_RUFF_FORMAT_EXIT", "format failed", "==> type check"),
             ("mypy", "STUB_MYPY_EXIT", "type check failed", "==> sbom"),
-            ("cyclonedx_py", "STUB_CYCLONEDX_PY_EXIT", "sbom failed", "==> shell syntax"),
+            ("cyclonedx_py", "STUB_CYCLONEDX_PY_EXIT", "sbom failed", "==> dependency audit"),
+            ("pip_audit", "STUB_PIP_AUDIT_EXIT", "dependency audit failed", "==> shell syntax"),
         )
         self.add_shim("gitleaks")
         for name in DEV_MODULES:
@@ -538,6 +543,45 @@ class CheckScriptTests(unittest.TestCase):
         self.assertIn("sbom failed", result.stderr)
         self.assertIn("cyclonedx_py", result.stderr)
         self.assertNotIn("==> shell syntax", result.stdout)
+
+    def test_dependency_audit_vulnerability_fails(self) -> None:
+        self.add_shim("gitleaks")
+        for name in DEV_MODULES:
+            self.install_module(name)
+        (self.modules / "pip_audit" / "__main__.py").write_text(
+            "print('Found 1 known vulnerability in 1 package')\n"
+            "print('Name    Version ID           Fix Versions')\n"
+            "print('example 1.0     PYSEC-0000-0 2.0')\n"
+            "raise SystemExit(1)\n"
+        )
+        result = self.run_check({"ALLOW_NO_DEV_TOOLS": ""})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("==> dependency audit", result.stdout)
+        self.assertIn("PYSEC-0000-0", result.stdout)
+        self.assertIn("dependency audit failed", result.stderr)
+        self.assertNotIn("==> shell syntax", result.stdout)
+        self.assertNotIn("==> secret scan", result.stdout)
+
+    def test_missing_pip_audit_fails_without_opt_in(self) -> None:
+        self.add_shim("gitleaks")
+        for name in ("coverage", "ruff", "mypy", "cyclonedx_py"):
+            self.install_module(name)
+        result = self.run_check({"ALLOW_NO_DEV_TOOLS": ""})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("dependency audit failed", result.stderr)
+        self.assertIn("pip_audit", result.stderr)
+        self.assertIn("ALLOW_NO_DEV_TOOLS=1", result.stderr)
+        self.assertNotIn("==> shell syntax", result.stdout)
+
+    def test_repository_dev_extra_lists_audit_tooling(self) -> None:
+        with (REPO / "pyproject.toml").open("rb") as handle:
+            data = tomllib.load(handle)
+        dev = data["project"]["optional-dependencies"]["dev"]
+        self.assertTrue(any(entry.startswith("pip-audit") for entry in dev), dev)
+        # pip and setuptools, so installing the extra upgrades the copies a
+        # Python install ships, which the audit would otherwise flag.
+        for prefix in ("pip>=", "setuptools>="):
+            self.assertTrue(any(entry.startswith(prefix) for entry in dev), (prefix, dev))
 
     def test_repo_gitignore_covers_sbom_output(self) -> None:
         # The SBOM names the local checkout path, so it must never be committed.

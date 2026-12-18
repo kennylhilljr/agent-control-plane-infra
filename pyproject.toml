@@ -22,8 +22,20 @@ Repository = "https://github.com/kennylhilljr/agent-control-plane-infra"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
-# Check tooling for scripts/check.sh: lint, type check, coverage and SBOM.
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10", "coverage>=7.10", "cyclonedx-bom>=7"]
+# Check tooling for scripts/check.sh: lint, type check, coverage, SBOM and
+# dependency audit. pip and setuptools are listed so installing the extra
+# upgrades the copies a Python install ships with known vulnerabilities, which
+# the dependency audit would otherwise flag.
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "coverage>=7.10",
+    "cyclonedx-bom>=7",
+    "pip-audit>=2.7",
+    "pip>=26.2",
+    "setuptools>=84.1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

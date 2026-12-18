@@ -1,6 +1,6 @@
 # CI
 
-`scripts/check.sh` is the single check command for this repository. It runs the unit tests, then a coverage report with `fail_under = 80` from `pyproject.toml`, a ruff lint (`python3 -m ruff check .`), a formatter check (`python3 -m ruff format --check .`; run `python3 -m ruff format .` to fix it) and a strict mypy type check of `src/` and `scripts/` (`python3 -m mypy`), an SBOM stage, then a `sh -n` syntax check on the shell scripts. The coverage, ruff lint and format, mypy and SBOM stages use the modules installed for the same `python3` (`python3 -m pip install -e ".[dev]"`). A missing module fails the check, like a missing gitleaks, unless `ALLOW_NO_DEV_TOOLS=1` is set; then the stage prints, for example, "ruff not installed; skipped by ALLOW_NO_DEV_TOOLS=1" and continues. When coverage is installed the unit tests run under it, and the tests' subprocesses are measured too. ShellCheck also runs when `shellcheck` is installed; without it the script prints "shellcheck not installed; skipping" and continues, so install ShellCheck to get that check locally. Next it runs the inventory validator `scripts/check_inventories.py` only when that script exists, and skips the step otherwise. Last comes a gitleaks secret scan, which fails when gitleaks is missing unless `ALLOW_NO_GITLEAKS=1` is set. Local runs and CI call the same script, so a green local check should mean a green CI run.
+`scripts/check.sh` is the single check command for this repository. It runs the unit tests, then a coverage report with `fail_under = 80` from `pyproject.toml`, a ruff lint (`python3 -m ruff check .`), a formatter check (`python3 -m ruff format --check .`; run `python3 -m ruff format .` to fix it) and a strict mypy type check of `src/` and `scripts/` (`python3 -m mypy`), an SBOM stage and a dependency vulnerability scan (`python3 -m pip_audit --skip-editable`), then a `sh -n` syntax check on the shell scripts. The coverage, ruff lint and format, mypy, SBOM and dependency audit stages use the modules installed for the same `python3` (`python3 -m pip install -e ".[dev]"`). A missing module fails the check, like a missing gitleaks, unless `ALLOW_NO_DEV_TOOLS=1` is set; then the stage prints, for example, "ruff not installed; skipped by ALLOW_NO_DEV_TOOLS=1" and continues. When coverage is installed the unit tests run under it, and the tests' subprocesses are measured too. ShellCheck also runs when `shellcheck` is installed; without it the script prints "shellcheck not installed; skipping" and continues, so install ShellCheck to get that check locally. Next it runs the inventory validator `scripts/check_inventories.py` only when that script exists, and skips the step otherwise. Last comes a gitleaks secret scan, which fails when gitleaks is missing unless `ALLOW_NO_GITLEAKS=1` is set. Local runs and CI call the same script, so a green local check should mean a green CI run.
 
 ## SBOM
 
@@ -13,6 +13,10 @@ git config core.hooksPath githooks
 ```
 
 `.github/dependabot.yml` asks Dependabot for weekly update PRs for the pinned GitHub Actions and for the pip extras in `pyproject.toml`.
+
+## Dependency audit
+
+The dependency audit stage runs `python3 -m pip_audit --skip-editable` from the `pip-audit` package in the `dev` extra. It audits every package installed for the same `python3`, which after `python3 -m pip install -e ".[dev]"` means the dev and test extras and their dependencies; the runtime has no third-party dependencies. `--skip-editable` skips this project, which is not on PyPI. A known vulnerability makes pip-audit exit nonzero, and the stage fails with "dependency audit failed". pip-audit queries a vulnerability service over the network, so the stage needs network access. Like the other dev tool stages, a missing `pip_audit` module fails the stage unless `ALLOW_NO_DEV_TOOLS=1` is set. `pip` and `setuptools` are in the `dev` extra, so installing the extra upgrades the older copies a Python install ships (the Python 3.11 runner image has a vulnerable setuptools) instead of failing on them. An unreachable vulnerability service or a new advisory against an installed package fails the stage, and so a push through the pre-push hook, until the service answers or the package is upgraded; `ALLOW_NO_DEV_TOOLS=1` only skips a missing module. The unit tests in `tests/test_check_script.py` use a fake `pip_audit` module and never the network.
 
 ## Dry-run and adversarial tests
 
@@ -27,7 +31,7 @@ Section 12 also asks for property-based generation of these inputs; that is not 
 
 ## Workflow
 
-`.github/workflows/check.yml` runs `sh scripts/check.sh` on every push to `main` and every pull request against `main`, on Ubuntu with Python 3.11 and 3.13. It installs the dev tools with `python -m pip install -e ".[dev]"` so the coverage, lint, format and type stages run instead of failing on a missing module. The workflow token is read-only (`permissions: contents: read`), checkout does not keep the token in the clone (`persist-credentials: false`), and each action is pinned to a full commit SHA with the release tag in a comment. The workflow downloads gitleaks v8.21.2, checks the archive's SHA-256 before extracting it, and deletes the archive before the scan. `tests/test_docs_ci.py` checks these properties, so a change to the workflow that drops one fails the unit tests.
+`.github/workflows/check.yml` runs `sh scripts/check.sh` on every push to `main` and every pull request against `main`, on Ubuntu with Python 3.11 and 3.13. It installs the dev tools with `python -m pip install -e ".[dev]"` so the coverage, lint, format, type, SBOM and dependency audit stages run instead of failing on a missing module. The workflow token is read-only (`permissions: contents: read`), checkout does not keep the token in the clone (`persist-credentials: false`), and each action is pinned to a full commit SHA with the release tag in a comment. The workflow downloads gitleaks v8.21.2, checks the archive's SHA-256 before extracting it, and deletes the archive before the scan. `tests/test_docs_ci.py` checks these properties, so a change to the workflow that drops one fails the unit tests.
 
 To bump an action, resolve the new tag to its commit (`gh api repos/actions/checkout/git/ref/tags/v4.4.0 --jq .object.sha`; for an annotated tag, follow `.object.url` to the commit) and update both the SHA and the comment.
 
@@ -43,7 +47,6 @@ The validator is `src/agent_platform/schema.py`, standard library only. It imple
 
 These gates from MIGRATION_SPEC section 12 are still deferred (lint, type checking and the formatter now run in `scripts/check.sh`). Each one needs its own change once the tooling is chosen.
 
-- dependency vulnerability scanning
 - uploading the SBOM as a CI artifact (SBOM generation runs in `scripts/check.sh`, see above)
 - 80% diff coverage on lines added or modified by a pull request (the full suite already has an 80% floor)
 - non-decreasing full-suite coverage
