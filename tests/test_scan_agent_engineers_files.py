@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_scan_agent_engineers_deps import ScannerTestCase, fail, ok  # noqa: E402
 
-CRON = ("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000")
+CRON = ("openclaw", "cron", "list", "--all", "--json", "--timeout", "15000")
 
 
 class FileScanTestCase(ScannerTestCase):
@@ -326,6 +326,12 @@ class OpenClawTests(FileScanTestCase):
         self.assertEqual(found["job c3"]["activity"], "possibly-active")
         self.assertEqual(len(found), 3)
         self.assertNotIn("sync", json.dumps(report["consumers"]))
+
+    def test_cron_total_larger_than_returned_jobs_is_partial(self) -> None:
+        self.answers[CRON] = ok(json.dumps({"jobs": [{"id": "a", "enabled": True}], "total": 5, "limit": 1}))
+        report = self.scan()
+        self.assertEqual(self.status(report, "openclaw-cron"), "partial")
+        self.assertFalse(report["coverage_complete"])
 
     def test_malformed_cron_payload_or_missing_openclaw_is_unavailable(self) -> None:
         for answer in (ok("[]"), ok("not json"), ok(json.dumps({"jobs": [1]})), fail("gateway down")):

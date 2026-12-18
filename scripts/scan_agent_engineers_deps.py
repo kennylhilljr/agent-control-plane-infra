@@ -1219,7 +1219,7 @@ class DependencyScanner:
             src.status = UNAVAILABLE
             src.notes.append("openclaw not found")
             return
-        result = self.execute(("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000"), timeout=8.0)
+        result = self.execute(("openclaw", "cron", "list", "--all", "--json", "--timeout", "15000"), timeout=25.0)
         if result.returncode != 0 or result.timed_out:
             src.status = UNAVAILABLE
             return
@@ -1232,6 +1232,10 @@ class DependencyScanner:
             src.status = UNAVAILABLE
             src.notes.append("unexpected payload shape")
             return
+        assert isinstance(payload, dict)
+        total = payload.get("total")
+        if isinstance(total, int) and not isinstance(total, bool) and total > len(jobs):
+            src.skip("openclaw cron list", "fewer jobs returned than total")
         for index, job in enumerate(jobs, start=1):
             terms = self.matched_terms(json.dumps(job, sort_keys=True))
             if not terms:

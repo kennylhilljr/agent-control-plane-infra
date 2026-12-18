@@ -97,7 +97,7 @@ def default_answers() -> dict[Any, Answer]:
         ("ps", "-axww", "-o", "pid=,ppid=,command="): ok(
             "    1     0 /sbin/launchd\n  100     1 /bin/zsh -l\n  200   100 python3 scan"
         ),
-        ("openclaw", "cron", "list", "--all", "--json", "--timeout", "3000"): ok(json.dumps({"jobs": []})),
+        ("openclaw", "cron", "list", "--all", "--json", "--timeout", "15000"): ok(json.dumps({"jobs": []})),
         gh(GITHUB): ok(json.dumps({"archived": False, "visibility": "private", "name": "x"})),
         workflows_page(1): ok(json.dumps({"total_count": 0, "workflows": []})),
         list_page("hooks", 1): ok("[]"),
