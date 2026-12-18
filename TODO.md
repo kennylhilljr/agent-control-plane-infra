@@ -19,8 +19,12 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
 - [x] **AUTO** Capture OpenClaw agents, bindings, jobs, plugins, devices, and version.
 - [x] **AUTO** Capture ECC installation state for Claude, Codex, and Kimi.
 - [x] **AUTO** Capture Git state for Agent-Engineers and pilot repositories.
-- [~] **APPROVAL** Checkpoint partial `my-research-mcp-server` modernization work. Issues #55, #56.
-  2026-12-17: approved (#55). The checkpoint itself is #56.
+- [x] **APPROVAL** Checkpoint partial `my-research-mcp-server` modernization work. Issues #55, #56, #100.
+  2026-12-18: pushed, unmerged branch `migration/checkpoint-2026-10-19` (`16b70f0`):
+  `52fa968` README rewrite, then `16b70f0` `docs/assets/*.svg` (architecture, banner,
+  workflow); `.harnesskit/` left out. Every blob hash matched the local file before
+  cleanup; the local checkout is now `main...origin/main` with only untracked
+  `.harnesskit/`. Evidence in #56.
 - [x] **AUTO** Back up OpenClaw configuration, state databases, and job definitions.
   Verified checkpoint: `/Users/bkh223/AgentPlatformBackups/openclaw-20260924T052012.596577Z`.
 - [x] **AUTO** Validate backup checksums and disposable restore.
