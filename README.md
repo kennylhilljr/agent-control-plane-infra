@@ -199,6 +199,9 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 
 - [`docs/runbooks/operator.md`](docs/runbooks/operator.md): roles, approvals by role, daily checks, the weekly runner recertification and where alerts arrive.
 - [`docs/runbooks/incident.md`](docs/runbooks/incident.md): leaked secret, runaway cost, Gateway down, bad merge and stuck run, each with detection, first action, who approves and rollback.
+- [`docs/runbooks/backup.md`](docs/runbooks/backup.md): quiesce the Gateway, create and check a checkpoint, and record it.
+- [`docs/runbooks/restore.md`](docs/runbooks/restore.md): verify a checkpoint, restore it into a new empty folder, check it with an isolated Gateway, and promote it with operator approval.
+- [`docs/runbooks/upgrade.md`](docs/runbooks/upgrade.md): OpenClaw upgrade: preflight, backup, upgrade to an approved version, Phase 1 gate checks, evidence and rollback.
 
 ## Repository layout
 
@@ -217,7 +220,7 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 ├── docs/
 │   ├── TEAM-DELIVERY-v8.md         # Draft delivery policy and ordered gates
 │   ├── agent-engineers-extract.md  # Phase 7 concepts kept from Agent-Engineers
-│   ├── runbooks/                   # Operator and incident runbooks
+│   ├── runbooks/                   # Operator, incident, backup, restore and upgrade runbooks
 │   ├── templates/                  # Reusable run-guide template
 │   └── assets/                     # README images
 ├── AGENTS.md                       # Guidance for coding agents
@@ -235,7 +238,7 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 - Treat inventory JSON as operational evidence, not as a proof that a runner is healthy. A `ready` runner status means its `--version` command exited successfully.
 - `backup` is deliberately strict: it stops on symbolic links, permissive destination permissions, unsafe archive entries, and checksum mismatches.
 - The inventory redactor removes values under sensitive key names and credentials embedded in URL authorities or query parameters. New collectors must return the smallest useful metadata surface and include redaction tests.
-- Review the migration gates before changing live OpenClaw state. The current CLI does not perform upgrades, restores, or destructive cleanup.
+- Review the migration gates before changing live OpenClaw state. The current CLI does not perform upgrades, restores, or destructive cleanup; the [runbooks](#runbooks) describe the manual procedures.
 
 ## Troubleshooting
 

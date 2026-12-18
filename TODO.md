@@ -282,7 +282,11 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   `tests/adversarial/` run in the unit test stage (#87). Still open (see
   `docs/ci.md`): property-based input generation, formatter, diff coverage,
   dependency vulnerability gates and uploading the SBOM as a CI artifact.
-- [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
+- [x] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
+  2026-12-18: all five are in `docs/runbooks/` and linked from `README.md`.
+  Operator and incident (#91); backup, restore and upgrade (#90), where the
+  restore runbook was rehearsed against a disposable checkpoint (results in
+  the #90 pull request).
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
   2026-10-18: launchd agent `local.openclaw-ecc-orchestrator.recertify` runs
   `bin/recertify-weekly` Sundays 09:00 (certification lasts 7 days; each run
