@@ -208,6 +208,7 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 ├── inventories/                    # Sanitized migration evidence
 ├── docs/
 │   ├── TEAM-DELIVERY-v8.md         # Draft delivery policy and ordered gates
+│   ├── agent-engineers-extract.md  # Phase 7 concepts kept from Agent-Engineers
 │   ├── templates/                  # Reusable run-guide template
 │   └── assets/                     # README images
 ├── AGENTS.md                       # Guidance for coding agents

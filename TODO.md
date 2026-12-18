@@ -244,7 +244,7 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 
 ## Phase 7 — Retire Agent-Engineers
 
-- [ ] **AUTO** Export routing, audit, budget, and useful prompt concepts. Issue #73.
+- [x] **AUTO** Export routing, audit, budget, and useful prompt concepts. Issue #73. Result: `docs/agent-engineers-extract.md`.
 - [ ] **AUTO** Produce active-dependency report. Issue #74.
 - [ ] **APPROVAL** Tag and archive Agent-Engineers. Issues #75, #76.
 - [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations. Issues #77, #78.
