@@ -36,7 +36,7 @@ openclaw doctor --lint
 Optionally refresh the sanitized repository inventory into a file that is not tracked:
 
 ```bash
-./bin/agent-platform inventory --output /tmp/inventory-before.json --json
+./bin/agent-platform inventory --output ~/AgentPlatformBackups/inventory-before.json --json
 ```
 
 Without `--output`, `inventory` overwrites the tracked `inventories/latest.json`. Only do that when you mean to commit new evidence.

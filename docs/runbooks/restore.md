@@ -29,8 +29,19 @@ Keep `WORK` on the same kind of local, non-synchronized, access-controlled volum
 ```bash
 cd "$CHECKPOINT"
 ls -l
-shasum -a 256 -c openclaw-state.tar.gz.sha256        # unencrypted
-shasum -a 256 -c openclaw-state.tar.gz.age.sha256    # encrypted
+```
+
+Unencrypted checkpoint:
+
+```bash
+shasum -a 256 -c openclaw-state.tar.gz.sha256
+ARCHIVE="$CHECKPOINT/openclaw-state.tar.gz"
+```
+
+Encrypted checkpoint:
+
+```bash
+shasum -a 256 -c openclaw-state.tar.gz.age.sha256
 ```
 
 Expect `OK`. A mismatch means the archive changed after it was written: stop and pick another checkpoint.
@@ -43,19 +54,19 @@ python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["encryption"]
 shasum -a 256 "$WORK/openclaw-state.tar.gz"
 ```
 
-The two hashes must match. From here on, set `ARCHIVE` to the plaintext archive:
+The two hashes must match. Then use the plaintext archive from here on:
 
 ```bash
-ARCHIVE="$CHECKPOINT/openclaw-state.tar.gz"   # unencrypted
-ARCHIVE="$WORK/openclaw-state.tar.gz"         # encrypted, after decrypting
+ARCHIVE="$WORK/openclaw-state.tar.gz"
 ```
 
-List the members without extracting. Every name must start with `openclaw/`, none may be absolute or contain `..`, and there must be no links or devices (the backup refuses to write them, so any such entry means the archive is not one of ours):
+The `.sha256` file sits beside the archive, so a match proves the archive is intact, not that it is trustworthy; only restore checkpoints you made. List the members without extracting. Every name must start with `openclaw/`, none may be absolute or contain a `..` part, and there must be no links or devices (the backup refuses to write them, so any such entry means the archive is not one of ours). Each `grep` must find nothing, which it reports as exit status 1:
 
 ```bash
 tar -tzvf "$ARCHIVE" | head -20
-tar -tzf "$ARCHIVE" | grep -v '^openclaw/' ; echo "names outside openclaw/: exit $? (1 means none)"
-tar -tzvf "$ARCHIVE" | grep -v '^[-d]' ; echo "non-file entries: exit $? (1 means none)"
+tar -tzf "$ARCHIVE" | grep -v '^openclaw/' ; echo "names outside openclaw/: exit $?"
+tar -tzf "$ARCHIVE" | grep -E '(^/|(^|/)\.\.(/|$))' ; echo "absolute or .. names: exit $?"
+tar -tzvf "$ARCHIVE" | grep -v '^[-d]' ; echo "non-file entries: exit $?"
 ```
 
 ## 2. Extract into a new, empty folder
@@ -126,7 +137,15 @@ Unlike step 4, a running Gateway writes to its state and workspace. First check 
 grep -c -e "$HOME/.openclaw" -e '~/.openclaw' "$OPENCLAW_CONFIG_PATH"
 ```
 
-It must print `0`. Otherwise do not start the Gateway: record that step 5 was skipped and why, and rely on steps 1 to 4.
+It must print `0`. Then check that the restored configuration is a local Gateway, not a client of a remote one; a remote-mode configuration would send CLI calls such as `cron list` to the Gateway it names, which can be production:
+
+```bash
+openclaw config get gateway.mode
+```
+
+It must print `local`. If either check fails, do not start the Gateway: record that step 5 was skipped and why, and rely on steps 1 to 4.
+
+The restored configuration still holds real credentials. Turning off channel transports and scheduled jobs (below) removes the main paths that act on their own. Hooks, MCP servers and plugin services stay enabled; most act only when a message, a prompt or a job triggers them, and with `--bind loopback` nothing outside this machine can reach the Gateway. A plugin with its own background service can still make outbound calls with the restored credentials, so check the enabled plugins in the `doctor --lint` output, keep the isolated Gateway up only for the checks below, and do not send it prompts that use tools with outside effects.
 
 Section 10 asks for an isolated Gateway on a port the production Gateway does not use. Start it in the foreground, in the same shell (so the two variables above still apply), with channel transports off so it cannot answer or duplicate messages on the real channels, and scheduled jobs off so it cannot run them twice:
 
@@ -161,24 +180,25 @@ The isolated Gateway changed the restored copy (database files, generated `plugi
 Note the checkpoint name, the date, the file count and the outcome of steps 1 to 5 in the issue, PR or phase evidence file (no paths with a user name, no file contents). Then remove the work folder, which holds plain credentials:
 
 ```bash
-rm -rf -- "$WORK"
+case "$(basename -- "$WORK")" in restore-??????) rm -rf -- "$WORK" ;; *) echo "refusing: WORK=$WORK" ;; esac
 ```
 
-Check the variable first (`echo "$WORK"`): it must be the `restore-XXXXXX` folder created above. Never remove the checkpoint itself here.
+The `case` guard only removes a `restore-XXXXXX` folder made by `mktemp` above. Never remove the checkpoint itself here.
 
 ## 7. Promote a restored state directory (operator approval required)
 
 Only with the operator's explicit approval for this checkpoint, and only after steps 1 to 5 passed for it. Promotion never deletes the current state; it moves it aside so it can be put back. It uses a fresh extraction, not the tree the isolated Gateway ran on:
 
-0. Repeat steps 1 to 3 into a new work folder (`WORK=$(mktemp -d ~/AgentPlatformBackups/restore-XXXXXX)`), and skip steps 4 and 5 so nothing writes to the new tree. Run step 3 just before the move below. The tree has no `logs/` or `tmp/` folders, because the backup leaves them out; OpenClaw recreates them.
+0. Repeat steps 1 to 3 into a new work folder (`WORK=$(mktemp -d ~/AgentPlatformBackups/restore-XXXXXX)`), and skip steps 4 and 5 so nothing writes to the new tree. Run step 3 just before the move below. The tree has no `logs/` or `tmp/` folders, because the backup leaves them out (the rehearsal Gateway started without them). If step 3 reported `symlinks_left_out` above 0, recreate those links in `$WORK/state/openclaw` now from the targets under `symlinks` in the manifest.
 
-1. Take a fresh backup of the current state with [`backup.md`](backup.md), even if it is broken, so the promotion itself can be rolled back.
-2. Stop the Gateway and anything else using the state (node hosts, foreground `gateway run` processes):
+1. Stop the Gateway and anything else using the state (node hosts, foreground `gateway run` processes), and leave them stopped until step 4, so nothing changes between the backup and the move:
 
    ```bash
    openclaw gateway stop
    openclaw gateway status
    ```
+
+2. Take a fresh backup of the current state, even if it is broken, so the promotion itself can be rolled back: [`backup.md`](backup.md) steps 2 and 4, skipping its step 5 restart.
 
 3. Move the live state aside and the restored state into place. Both stay on disk:
 

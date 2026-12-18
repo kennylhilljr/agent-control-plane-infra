@@ -108,12 +108,14 @@ Roll back when a step 5 check fails and cannot be fixed forward with a non-destr
    openclaw doctor
    ```
 
-   A package downgrade does not undo configuration or database migrations. If `openclaw update` refuses because the state schema is newer than the old version supports, go to 2.
+   A package downgrade does not undo configuration or database migrations (OpenClaw's rollback and recovery docs). If `update` refuses the downgrade, or the previous version fails `openclaw doctor` on the migrated state, go to 2.
 
-2. Package and state: install the previous version without letting it start on the migrated state, then restore the pre-upgrade checkpoint and promote it with [`restore.md`](restore.md) (part A, then part B with approval). That runbook moves the upgraded state aside instead of deleting it:
+2. Package and state: stop the Gateway first, so the previous version is not started on the migrated state, then install it without the updater's restart. `--no-restart` skips only the updater's restart; a package Gateway that is still running restarts itself when its installation is replaced, which is why it is stopped first. Then restore the pre-upgrade checkpoint and promote it with [`restore.md`](restore.md) (part A, then part B with approval). That runbook moves the upgraded state aside instead of deleting it:
 
    ```bash
+   openclaw gateway stop
    openclaw update --tag <previous-version> --no-restart
+   openclaw gateway status      # still stopped
    ```
 
    Section 14: the newer state stays on disk until the restored state passes doctor.
