@@ -153,6 +153,14 @@ class DocsCiTests(unittest.TestCase):
         self.assertIn("ALLOW_NO_GITLEAKS=1", self.text)
         self.assertNotIn("inventories/latest.json", self.text)
 
+    def test_checkout_fetches_full_history_for_diff_coverage(self) -> None:
+        """DOCS-CI-14: checkout fetches full history so the diff coverage gate finds origin/main."""
+        self.assertIsNotNone(
+            re.search(r"uses: actions/checkout@\S+.*\n {8}with:\n(?: {10}.*\n)*? {10}fetch-depth: 0\n", self.yaml())
+        )
+        for needle in ("scripts/coverage_gate.py", "coverage-baseline.json", "DIFF_COVERAGE_BASE", "fetch-depth: 0"):
+            self.assertIn(needle, self.text)
+
     def test_doc_has_no_en_or_em_dash(self) -> None:
         """DOCS-CI-09: the doc and the workflow have no en or em dash."""
         for text in (self.text, self.workflow):
