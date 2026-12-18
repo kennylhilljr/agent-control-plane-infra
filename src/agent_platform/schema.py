@@ -40,6 +40,21 @@ _TYPES = frozenset({"object", "array", "string", "integer", "number", "boolean",
 _REF_PREFIX = "#/$defs/"
 
 
+def _search(pattern: str, text: str) -> bool:
+    """``re.search`` with ECMA-262 end anchoring for a final ``$``.
+
+    JSON Schema patterns follow ECMA-262, where ``$`` matches only at the end
+    of the input; Python's ``$`` also matches before a trailing newline, so a
+    final unescaped ``$`` is checked as ``\\Z``.
+    """
+    if pattern.endswith("$"):
+        stem = pattern[:-1]
+        # An odd run of backslashes before it means the "$" is a literal.
+        if (len(stem) - len(stem.rstrip("\\"))) % 2 == 0:
+            pattern = stem + r"\Z"
+    return re.search(pattern, text) is not None
+
+
 class SchemaError(ValueError):
     """The schema itself is malformed or uses an unsupported keyword."""
 
@@ -165,7 +180,7 @@ def validate(
     if "enum" in schema and not any(json_equal(instance, option) for option in schema["enum"]):
         yield path, REASON_NOT_ALLOWED
     if isinstance(instance, str):
-        if "pattern" in schema and not re.search(schema["pattern"], instance):
+        if "pattern" in schema and not _search(schema["pattern"], instance):
             yield path, REASON_PATTERN
         if "minLength" in schema and len(instance) < schema["minLength"]:
             yield path, REASON_RANGE

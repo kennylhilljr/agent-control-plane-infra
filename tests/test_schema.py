@@ -113,6 +113,13 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(findings(-1, {"minimum": 0}), {("", REASON_RANGE)})
         self.assertEqual(findings(0, {"minimum": 0}), set())
 
+    def test_final_dollar_anchors_at_the_end_of_input(self) -> None:
+        # ECMA-262 "$" does not match before a trailing newline.
+        self.assertEqual(findings("0644\n", {"pattern": "^[0-7]{4}$"}), {("", REASON_PATTERN)})
+        self.assertEqual(findings("0644", {"pattern": "^[0-7]{4}$"}), set())
+        self.assertEqual(findings("a$", {"pattern": "a\\$"}), set())
+        self.assertEqual(findings("a\\", {"pattern": "a\\\\$"}), set())
+
     def test_enum_const_and_json_equality(self) -> None:
         self.assertEqual(findings(1, {"const": True}), {("", REASON_NOT_ALLOWED)})
         self.assertEqual(findings(True, {"enum": [1, "1"]}), {("", REASON_NOT_ALLOWED)})
