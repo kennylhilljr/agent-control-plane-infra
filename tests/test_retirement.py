@@ -56,6 +56,7 @@ def valid_document() -> dict[str, Any]:
             "exit_code": 0,
             "active_count": 0,
             "coverage_complete": True,
+            "permitted_gaps": [],
             "permitted_gaps_accepted": False,
         },
         "shell_rc": {"status": "complete", "files_scanned": 2, "errors": 0, "matches": []},
@@ -92,6 +93,51 @@ class EvidenceSchemaTests(unittest.TestCase):
                 timeout=60,
             )
             self.assertEqual(result.returncode, 0, result.stdout)
+
+    def run_checker(self, path: Path) -> tuple[int, list[dict[str, str]]]:
+        result = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "scripts" / "check_inventories.py"), str(path)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        return result.returncode, json.loads(result.stdout)
+
+    def test_checker_rejects_tampered_evidence(self) -> None:
+        tampered = valid_document()
+        tampered["items"][0]["old_probe"].update(status=200, outcome="accepted")
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, document in (
+                ("agent-engineers-retirement-2026-12-18.json", tampered),
+                ("renamed.json", tampered),
+                ("agent-engineers-retirement-2026-12-19.json", {"schema_version": "1.0", "captured": "2026-12-19", "x/y": 1}),
+            ):
+                with self.subTest(name):
+                    path = Path(tmp) / name
+                    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+                    code, findings = self.run_checker(path)
+                    self.assertEqual(code, 1)
+                    self.assertTrue(any(f["reason"].startswith("retirement: ") for f in findings), findings)
+            self.assertIn("/x~1y", {f["pointer"] for f in findings})
+            other = Path(tmp) / "unrelated-2026-12-18.json"
+            other.write_text(json.dumps({"schema_version": "1.0", "captured": "2026-12-18"}), encoding="utf-8")
+            self.assertEqual(self.run_checker(other), (0, []))
+
+    def test_non_string_members_do_not_raise(self) -> None:
+        document = valid_document()
+        document["items"][0].update(provider=[], kind={}, runner_certification=[])
+        document["items"][1]["old_probe"].update(outcome=[], provider_reason={})
+        document["dependency_scan"]["dependency_tool"]["status"] = []
+        document["dependency_scan"]["shell_rc"]["status"] = {}
+        found = pointers(document)
+        for expected in ("/items/0/provider", "/items/0/kind", "/items/1/old_probe/outcome", "/dependency_scan/shell_rc/status"):
+            self.assertIn(expected, found)
+        manifest = {"items": [{"name": "KEY_A", "provider": [], "kind": "integration", "rotated_at": "2026-12-17T09:00:00Z"}]}
+        with self.assertRaises(r.RetirementRefused):
+            r.parse_manifest(json.dumps(manifest), NOW)
+        manifest["items"][0].update(provider="anthropic", kind="runner", runner=["claude"])
+        with self.assertRaises(r.RetirementRefused):
+            r.parse_manifest(json.dumps(manifest), NOW)
 
     def mutate(self, change: Any) -> set[str]:
         document = valid_document()
@@ -214,6 +260,7 @@ class EvidenceSchemaTests(unittest.TestCase):
                 "exit_code": 4,
                 "active_count": 0,
                 "coverage_complete": False,
+                "permitted_gaps": [],
                 "permitted_gaps_accepted": False,
             },
             {
@@ -221,9 +268,17 @@ class EvidenceSchemaTests(unittest.TestCase):
                 "exit_code": None,
                 "active_count": None,
                 "coverage_complete": None,
+                "permitted_gaps": [],
                 "permitted_gaps_accepted": False,
             },
-            {"status": "fail", "exit_code": 3, "active_count": 1, "coverage_complete": True, "permitted_gaps_accepted": False},
+            {
+                "status": "fail",
+                "exit_code": 3,
+                "active_count": 1,
+                "coverage_complete": True,
+                "permitted_gaps": [],
+                "permitted_gaps_accepted": False,
+            },
         ]
         for tool in cases:
             with self.subTest(tool["status"]):
@@ -559,10 +614,14 @@ class DependencyScanTests(unittest.TestCase):
                 self.assertFalse(Path(command[command.index("--output") + 1]).parent.exists())
 
     def test_permitted_gaps_flag(self) -> None:
-        run = FakeRun(0, scanner_report())
+        report = {**scanner_report(), "permitted_gaps": ["root-crontab", "github-apps"]}
+        run = FakeRun(0, report)
         result = r.run_dependency_tool(REPO_ROOT, self.home, run, True)
         self.assertEqual(result["status"], "pass")
         self.assertTrue(result["permitted_gaps_accepted"])
+        self.assertEqual(result["permitted_gaps"], ["github-apps", "root-crontab"])
+        bad = {**scanner_report(), "permitted_gaps": ["Bad Name"]}
+        self.assertEqual(r.run_dependency_tool(REPO_ROOT, self.home, FakeRun(0, bad), True)["status"], "error")
         self.assertIn("--accept-permitted-gaps", run.calls[0][0])
         self.assertEqual(r.run_dependency_tool(REPO_ROOT, self.home, FakeRun(5, scanner_report()), True)["status"], "error")
 

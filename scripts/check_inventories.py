@@ -29,6 +29,8 @@ if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
 from agent_platform.inventory import REDACTED, redact  # noqa: E402
+from agent_platform.retirement import SOURCE as RETIREMENT_SOURCE  # noqa: E402
+from agent_platform.retirement import validate_retirement_evidence  # noqa: E402
 from agent_platform.schema import load_schema, validate  # noqa: E402
 
 SCHEMA_DIR = REPO_ROOT / "schemas"
@@ -59,6 +61,10 @@ REASON_HOME_PATH = "value contains an absolute home folder path"
 REASON_HOME_PATH_NAME = "member name contains an absolute home folder path"
 REASON_SCHEMA_UNAVAILABLE = "schema unavailable"
 REASON_SCHEMA_FAILED = "schema validation failed"
+# Prefix for the issue #80 retirement evidence rules; the rest of the reason
+# is a fixed string from validate_retirement_evidence.
+REASON_RETIREMENT_PREFIX = "retirement: "
+RETIREMENT_FILE = re.compile(r"^agent-engineers-retirement-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$")
 
 # Committed evidence uses home-relative paths ("~/.openclaw"), so an absolute
 # home folder path such as /Users/<name> or /home/<name> leaks a user name.
@@ -263,6 +269,29 @@ def schema_findings(path: Path, document: Any) -> list[tuple[tuple[str, ...], st
         return [((), REASON_SCHEMA_FAILED)]
 
 
+def _components(json_pointer: str) -> tuple[str, ...]:
+    if not json_pointer:
+        return ()
+    return tuple(part.replace("~1", "/").replace("~0", "~") for part in json_pointer.split("/")[1:])
+
+
+def retirement_findings(path: Path, document: Any) -> list[tuple[tuple[str, ...], str]]:
+    """The full issue #80 consistency rules for retirement evidence, chosen by
+    file name or by its source member, so a hand edit (for example gate_met
+    true over items that were not rejected) fails the check."""
+    is_retirement = RETIREMENT_FILE.match(path.name) is not None
+    if isinstance(document, dict) and document.get("source") == RETIREMENT_SOURCE:
+        is_retirement = True
+    if not is_retirement:
+        return []
+    try:
+        return [
+            (_components(where), REASON_RETIREMENT_PREFIX + reason) for where, reason in validate_retirement_evidence(document)
+        ]
+    except Exception:
+        return [((), REASON_SCHEMA_FAILED)]
+
+
 def check_file(path: Path, shown: str) -> list[dict[str, str]]:
     def finding(location: tuple[str, ...], reason: str) -> dict[str, str]:
         return {"file": shown, "pointer": pointer(location), "reason": reason}
@@ -297,6 +326,7 @@ def check_file(path: Path, shown: str) -> list[dict[str, str]]:
     except Exception:
         findings.append(finding((), REASON_REDACTION_FAILED))
     findings.extend(finding(location, reason) for location, reason in schema_findings(path, document))
+    findings.extend(finding(location, reason) for location, reason in retirement_findings(path, document))
     return findings
 
 

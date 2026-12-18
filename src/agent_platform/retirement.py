@@ -73,7 +73,9 @@ CERT_OUTCOMES = ("fresh", "missing", "not_certified", "predates_rotation", "futu
 MAX_CERTIFICATION_AGE = timedelta(days=7)
 TOOL_STATUSES = ("pass", "fail", "incomplete", "error")
 SHELL_RC_STATUSES = ("complete", "incomplete")
-SHELL_RC_FILES = (".zshrc", ".zprofile", ".zshenv", ".zlogin", ".bashrc", ".bash_profile", ".profile")
+# The startup files in the home folder. Files they source (for example
+# ~/.zshrc.d/*) and system-wide files under /etc are not read here.
+SHELL_RC_FILES = (".zshrc", ".zprofile", ".zshenv", ".zlogin", ".zlogout", ".bashrc", ".bash_profile", ".profile")
 NEEDLE = re.compile(rb"agent[-_]?engineers", re.IGNORECASE)
 DEPENDENCY_TOOL = Path("scripts") / "scan_agent_engineers_deps.py"
 DEPENDENCY_TOOL_TIMEOUT = 1800.0
@@ -191,7 +193,8 @@ ITEM_KEYS = {
 }
 PROBE_KEYS = {"status", "outcome", "provider_reason"}
 SCAN_KEYS = {"dependency_tool", "shell_rc", "no_active_reference"}
-TOOL_KEYS = {"status", "exit_code", "active_count", "coverage_complete", "permitted_gaps_accepted"}
+TOOL_KEYS = {"status", "exit_code", "active_count", "coverage_complete", "permitted_gaps", "permitted_gaps_accepted"}
+SOURCE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 SHELL_KEYS = {"status", "files_scanned", "errors", "matches"}
 MATCH_KEYS = {"location", "line"}
 GATE_KEYS = {"all_old_keys_rejected", "all_replacements_certified", "no_active_reference", "gate_met"}
@@ -222,10 +225,12 @@ def _validate_probe(
     if status is not None and not (_is_int(status) and 100 <= status <= 599):
         findings.append((where + "/status", "must be null or an HTTP status"))
         ok = False
-    if outcome not in outcomes:
+    if not isinstance(outcome, str) or outcome not in outcomes:
         findings.append((where + "/outcome", "unknown outcome"))
         ok = False
-    if reason is not None and not (reason in PROVIDER_REASONS and provider == "google" and status == 400):
+    if reason is not None and not (
+        isinstance(reason, str) and reason in PROVIDER_REASONS and provider == "google" and status == 400
+    ):
         findings.append((where + "/provider_reason", "provider reason not allowed here"))
         ok = False
     if not ok:
@@ -253,13 +258,15 @@ def _validate_item(item: object, index: int, captured: datetime | None, names: s
         findings.append((where + "/name", "duplicate credential name"))
     else:
         names.add(name)
-    if provider not in PROVIDERS:
+    if not isinstance(provider, str) or provider not in PROVIDERS:
         findings.append((where + "/provider", "unknown provider"))
     certification = item["runner_certification"]
-    if kind == "runner":
-        if runner not in RUNNER_PROVIDERS or RUNNER_PROVIDERS[str(runner)] != provider:
+    if not isinstance(kind, str):
+        findings.append((where + "/kind", "unknown kind"))
+    elif kind == "runner":
+        if not isinstance(runner, str) or runner not in RUNNER_PROVIDERS or RUNNER_PROVIDERS[runner] != provider:
             findings.append((where + "/runner", "runner does not match provider"))
-        if certification not in CERT_OUTCOMES:
+        if not isinstance(certification, str) or certification not in CERT_OUTCOMES:
             findings.append((where + "/runner_certification", "unknown certification outcome"))
     elif kind == "integration":
         if runner is not None:
@@ -302,12 +309,21 @@ def _validate_scan(scan: object, findings: list[Finding]) -> bool | None:
     if _keys(tool, TOOL_KEYS, where, findings):
         assert isinstance(tool, dict)
         status, code, count = tool["status"], tool["exit_code"], tool["active_count"]
-        if status not in TOOL_STATUSES:
+        if not isinstance(status, str) or status not in TOOL_STATUSES:
             findings.append((where + "/status", "unknown status"))
         if code is not None and not _is_int(code):
             findings.append((where + "/exit_code", "must be null or an integer"))
         if type(tool["permitted_gaps_accepted"]) is not bool:
             findings.append((where + "/permitted_gaps_accepted", "must be a boolean"))
+        gaps = tool["permitted_gaps"]
+        if not (
+            isinstance(gaps, list)
+            and all(isinstance(gap, str) and SOURCE_NAME.match(gap) for gap in gaps)
+            and gaps == sorted(set(gaps))
+        ):
+            findings.append((where + "/permitted_gaps", "must be a sorted list of unique source names"))
+        elif gaps and status == "pass" and tool["permitted_gaps_accepted"] is not True:
+            findings.append((where + "/permitted_gaps", "gaps on a pass need permitted_gaps_accepted"))
         complete = tool["coverage_complete"]
         if complete is not None and type(complete) is not bool:
             findings.append((where + "/coverage_complete", "must be null or a boolean"))
@@ -332,7 +348,7 @@ def _validate_scan(scan: object, findings: list[Finding]) -> bool | None:
         for key, value in (("files_scanned", scanned), ("errors", errors)):
             if not (_is_int(value) and value >= 0):
                 findings.append((where + "/" + key, "must be a non-negative integer"))
-        if status not in SHELL_RC_STATUSES:
+        if not isinstance(status, str) or status not in SHELL_RC_STATUSES:
             findings.append((where + "/status", "unknown status"))
         elif _is_int(errors) and (status == "incomplete") != (errors > 0):
             findings.append((where + "/status", "incomplete exactly when errors occurred"))
@@ -446,10 +462,12 @@ def parse_manifest(text: str, now: datetime) -> list[ManifestItem]:
         if set(raw) != expected or kind not in ("runner", "integration"):
             raise refused
         provider = raw["provider"]
-        if provider not in PROVIDERS:
+        if not isinstance(provider, str) or provider not in PROVIDERS:
             raise refused
         runner = raw.get("runner")
-        if kind == "runner" and (runner not in RUNNER_PROVIDERS or RUNNER_PROVIDERS[runner] != provider):
+        if kind == "runner" and (
+            not isinstance(runner, str) or runner not in RUNNER_PROVIDERS or RUNNER_PROVIDERS[runner] != provider
+        ):
             raise refused
         rotated = parse_utc(raw["rotated_at"])
         if rotated is None or rotated > now:
@@ -697,6 +715,7 @@ def run_dependency_tool(repo_root: Path, home: Path, run: Runner, accept_permitt
         "exit_code": None,
         "active_count": None,
         "coverage_complete": None,
+        "permitted_gaps": [],
         "permitted_gaps_accepted": accept_permitted_gaps,
     }
     try:
@@ -712,8 +731,12 @@ def run_dependency_tool(repo_root: Path, home: Path, run: Runner, accept_permitt
             report = parse_strict_json(report_path.read_text(encoding="utf-8"))
             active = report["active_consumer_count"] + report["possibly_active_consumer_count"]
             complete = report["coverage_complete"]
+            gaps = report.get("permitted_gaps", [])
             if not (_is_int(active) and active >= 0 and type(complete) is bool):
                 return result
+            if not (isinstance(gaps, list) and all(isinstance(gap, str) and SOURCE_NAME.match(gap) for gap in gaps)):
+                return result
+            result["permitted_gaps"] = sorted(set(gaps))
         except (OSError, UnicodeDecodeError, RetirementRefused, KeyError, TypeError):
             return result
         if code == 0 and active == 0 and complete:
