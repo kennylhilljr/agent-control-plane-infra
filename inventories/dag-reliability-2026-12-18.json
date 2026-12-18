@@ -1,7 +1,7 @@
 {
   "assessment": {
     "met": null,
-    "reason": "No milestone has been measured: no sanitized pilot run records are committed under inventories/ yet, and the next repository has not been added. Not meeting the target is not evidence of failing it; the assessment stays pending.",
+    "reason": "No milestone has been measured: no sanitized pilot run records are committed under inventories/ yet, and the next repository has not been added. A missing measurement is not evidence of failure, so the assessment stays pending.",
     "status": "pending"
   },
   "blocked_by": [
