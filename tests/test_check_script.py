@@ -573,13 +573,15 @@ class CheckScriptTests(unittest.TestCase):
         self.assertIn("ALLOW_NO_DEV_TOOLS=1", result.stderr)
         self.assertNotIn("==> shell syntax", result.stdout)
 
-    def test_repository_dev_extra_lists_pip_audit(self) -> None:
+    def test_repository_dev_extra_lists_audit_tooling(self) -> None:
         with (REPO / "pyproject.toml").open("rb") as handle:
             data = tomllib.load(handle)
         dev = data["project"]["optional-dependencies"]["dev"]
         self.assertTrue(any(entry.startswith("pip-audit") for entry in dev), dev)
-        # pip itself, so installing the extra upgrades a pip the audit flags.
-        self.assertTrue(any(entry.startswith("pip>=") for entry in dev), dev)
+        # pip and setuptools, so installing the extra upgrades the copies a
+        # Python install ships, which the audit would otherwise flag.
+        for prefix in ("pip>=", "setuptools>="):
+            self.assertTrue(any(entry.startswith(prefix) for entry in dev), (prefix, dev))
 
     def test_repo_gitignore_covers_sbom_output(self) -> None:
         # The SBOM names the local checkout path, so it must never be committed.
