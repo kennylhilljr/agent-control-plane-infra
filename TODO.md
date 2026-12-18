@@ -235,7 +235,15 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   2026-12-17: roster approved as recommended (#62), with each agent's spending
   limit set to last month's actual spend plus 100 percent, reviewed after a
   month. Implementation is #66 and #67.
-- [ ] **AUTO** Assign isolated state, workspaces, models, and tool scopes. Issue #66.
+- [~] **AUTO** Assign isolated state, workspaces, models, and tool scopes. Issue #66.
+  2026-12-18: roster applied on the Gateway (#104); evidence in
+  `inventories/openclaw-agent-roster-2026-12-18.json`. `config validate` exits 0
+  and the agents list matches the approved mapping (new `reviewer` and `worker`
+  agents on Gemini; each agent's models limited to one provider). Still open:
+  `security audit --deep` reports two pre-existing critical skill code-safety
+  findings, and `secrets audit --check` reports two pre-existing plaintext
+  credentials (Gateway password, Anthropic auth profile). Both need operator
+  decisions before this item can be checked.
 - [ ] **AUTO** Configure model fallbacks and spending limits. Issue #67.
 - [ ] **MANUAL** Define human operator identities and roles. Issue #63.
 - [ ] **MANUAL** Assign approval rights for secrets, destructive operations, and merges. Issue #64.

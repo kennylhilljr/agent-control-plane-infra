@@ -1,0 +1,199 @@
+{
+  "schema_version": "1",
+  "issue": 66,
+  "host_issue": 104,
+  "collected_on": "2026-12-18",
+  "applied_on": "2026-12-18",
+  "openclaw_version": "2026.11.3 (847611d)",
+  "paths_relative_to": "OpenClaw state root",
+  "approval": {
+    "issue": 62,
+    "comment": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/62#issuecomment-7825987508",
+    "mapping": {
+      "conductor": "main (Sun_Bot, the router role)",
+      "architect": "architect",
+      "release_manager": "ops",
+      "economical_worker_pool": "worker (Gemini; Kimi retired, #59)",
+      "reviewer": "reviewer (Gemini, a model family different from the Claude and Codex authors)",
+      "claude_and_codex_implementers": "stay orchestrator runners, not OpenClaw agents",
+      "github_writes": "only ops, through the bot App"
+    },
+    "spending_limits": "last month's actual spend x 2 per agent, reviewed after a month; configured under #67, not here"
+  },
+  "config_backup": {
+    "path": "backups/openclaw.json.pre-roster-66-20261218021915",
+    "sha256": "c4141cfd7ea874b3b0f4cf72f55390104f75f504fd1b0b14c61fd59eafa96934",
+    "rollback": "restore this file over openclaw.json"
+  },
+  "change": {
+    "method": "openclaw config patch (dry-run first: schema ok, 7 refs resolvable), applied without a Gateway restart",
+    "added_agents": ["reviewer", "worker"],
+    "changed_agents": {
+      "main": "explicit agentDir; fallback google/gemini-3.5-flash-lite replaced by anthropic/claude-sonnet-5-5; modelPolicy anthropic/*; may spawn reviewer and worker",
+      "coder": "explicit agentDir; fallbacks moonshot/kimi-k2.7-code and anthropic/claude-sonnet-5-5 replaced by openai/gpt-6.1-sol; modelPolicy openai/*; github skill removed (only ops writes to GitHub)",
+      "researcher": "explicit agentDir; modelPolicy anthropic/*",
+      "ops": "explicit agentDir; modelPolicy anthropic/*",
+      "architect": "explicit agentDir; fallback moonshot/kimi-k3 replaced by anthropic/claude-sonnet-5-5; modelPolicy anthropic/*"
+    },
+    "provider_scope_mechanism": "Provider credentials are Gateway-level. Each agent's primary and fallback models use one provider, and agents.entries.<id>.modelPolicy.allow limits model overrides to that provider, so an agent can only route to its own provider's credential. There is no per-agent split of the provider credential store itself."
+  },
+  "commands": [
+    {
+      "command": "openclaw config validate",
+      "exit_code": 0,
+      "result": "Config valid"
+    },
+    {
+      "command": "openclaw agents list --json --bindings",
+      "exit_code": 0,
+      "result": "7 agents, matches the approved mapping (see agents)"
+    },
+    {
+      "command": "openclaw security audit --deep --json",
+      "exit_code": 0,
+      "finding_counts": {"critical": 2, "warn": 6, "info": 1},
+      "critical_findings": [
+        {
+          "check_id": "skills.code_safety",
+          "title": "Skill \"gpt-image-2\" contains dangerous code patterns",
+          "detail": "[env-harvesting] Environment variable access combined with network send (scripts/shared.js:142)",
+          "ops_review": "Pre-existing; not touched by this change. The skill reads its own API key from the environment and posts it to the OpenAI images endpoint (base URL overridable by an environment variable). Looks like a false positive, but suppressing or removing it is an operator decision."
+        },
+        {
+          "check_id": "skills.code_safety",
+          "title": "Skill \"security-and-hardening\" contains dangerous code patterns",
+          "detail": "[dynamic-code-execution] Dynamic code execution detected (SKILL.md:71)",
+          "ops_review": "Pre-existing; not touched by this change. Line 71 is the prose rule 'Never use eval() or innerHTML with user-provided data'. False positive; suppressing it is an operator decision."
+        }
+      ],
+      "warn_check_ids": [
+        "runtime.node_security_patch",
+        "gateway.trusted_proxies_missing",
+        "config.secrets.gateway_password_in_config",
+        "security.trust_model.multi_user_heuristic",
+        "security.trust_model.cross_agent_session_access_default",
+        "plugins.installs_unpinned_npm_specs"
+      ]
+    },
+    {
+      "command": "openclaw secrets audit --check --json",
+      "exit_code": 1,
+      "finding_counts": {"warn": 2, "info": 1},
+      "summary": {"plaintextCount": 2, "unresolvedRefCount": 0, "shadowedRefCount": 0, "storeResidueCount": 0, "legacyResidueCount": 1},
+      "findings": [
+        {"code": "PLAINTEXT_FOUND", "severity": "warn", "file": "openclaw.json", "json_path": "gateway.auth.password", "note": "pre-existing"},
+        {"code": "PLAINTEXT_FOUND", "severity": "warn", "file": "state/openclaw.sqlite", "json_path": "profiles.anthropic:manual.key", "note": "pre-existing; shared auth store"},
+        {"code": "LEGACY_RESIDUE", "severity": "info", "file": "state/openclaw.sqlite", "json_path": "profiles.openai:account-*", "note": "OAuth profile, out of scope for static ref migration"}
+      ]
+    }
+  ],
+  "done_when": {
+    "config_validate_exit_0": true,
+    "agents_match_approved_roster": true,
+    "security_audit_no_critical": false,
+    "secrets_audit_clean": false,
+    "blocker": "Both audit failures predate this change. Clearing them needs operator decisions: suppress or remove the two flagged skills, and move gateway.auth.password and the anthropic:manual key to SecretRefs."
+  },
+  "agents": [
+    {
+      "id": "main",
+      "role": "conductor (router)",
+      "workspace": "workspace",
+      "agent_dir": "agents/main/agent",
+      "model": "anthropic/claude-haiku-4-5",
+      "fallbacks": ["anthropic/claude-sonnet-5-5"],
+      "model_policy_allow": ["anthropic/*"],
+      "tools": {"profile": "messaging", "also_allow": ["group:sessions", "read"]},
+      "skills": ["control-ui", "taskflow"],
+      "subagents_allow": ["coder", "researcher", "ops", "architect", "reviewer", "worker"],
+      "provider_ref": "auth profile anthropic:manual (shared store; plaintext, see secrets audit)",
+      "bindings": 0
+    },
+    {
+      "id": "architect",
+      "role": "architect",
+      "workspace": "workspace-architect",
+      "agent_dir": "agents/architect/agent",
+      "model": "anthropic/claude-opus-5-5",
+      "fallbacks": ["anthropic/claude-sonnet-5-5"],
+      "model_policy_allow": ["anthropic/*"],
+      "tools": {"profile": "minimal", "also_allow": ["read"]},
+      "skills": ["architecture-decision-records", "security-review", "c4-context"],
+      "subagents_allow": [],
+      "provider_ref": "auth profile anthropic:manual (shared store; plaintext, see secrets audit)",
+      "bindings": 0
+    },
+    {
+      "id": "ops",
+      "role": "release manager",
+      "workspace": "workspace-ops",
+      "agent_dir": "agents/ops/agent",
+      "model": "anthropic/claude-opus-5-5",
+      "fallbacks": ["anthropic/claude-haiku-4-5"],
+      "model_policy_allow": ["anthropic/*"],
+      "tools": {"profile": "coding", "also_allow": []},
+      "skills": ["diagnose-gateway", "healthcheck", "node-connect", "add-model-provider", "configure-channel"],
+      "subagents_allow": [],
+      "provider_ref": "Claude Code sign-in (claude-cli runtime)",
+      "github_writes": "bot App only",
+      "bindings": 3,
+      "binding_kinds": ["slack channel", "slack channel", "slack channel"]
+    },
+    {
+      "id": "reviewer",
+      "role": "reviewer (different model family from the authors)",
+      "workspace": "workspace-reviewer",
+      "agent_dir": "agents/reviewer/agent",
+      "model": "google/gemini-3.1-pro-preview",
+      "fallbacks": ["google/gemini-2.5-pro"],
+      "model_policy_allow": ["google/*"],
+      "tools": {"profile": "minimal", "also_allow": ["read"]},
+      "skills": ["security-review"],
+      "subagents_allow": [],
+      "provider_ref": "keychain_gemini",
+      "bindings": 0
+    },
+    {
+      "id": "worker",
+      "role": "economical worker pool",
+      "workspace": "workspace-worker",
+      "agent_dir": "agents/worker/agent",
+      "model": "google/gemini-3.5-flash-lite",
+      "fallbacks": ["google/gemini-3.5-flash"],
+      "model_policy_allow": ["google/*"],
+      "tools": {"profile": "minimal", "also_allow": ["read", "group:web"]},
+      "skills": [],
+      "subagents_allow": [],
+      "provider_ref": "keychain_gemini",
+      "bindings": 0
+    },
+    {
+      "id": "coder",
+      "role": "existing coding agent (not in the approved roster; implementers run in the orchestrator)",
+      "workspace": "workspace-coder",
+      "agent_dir": "agents/coder/agent",
+      "model": "openai/gpt-6-astra",
+      "fallbacks": ["openai/gpt-6.1-sol"],
+      "model_policy_allow": ["openai/*"],
+      "tools": {"profile": "coding", "also_allow": []},
+      "skills": ["coding-agent", "tdd-workflow", "python-debugpy", "tmux", "verification-loop"],
+      "subagents_allow": ["architect"],
+      "provider_ref": "OpenAI OAuth profile",
+      "bindings": 0
+    },
+    {
+      "id": "researcher",
+      "role": "existing research agent (not in the approved roster)",
+      "workspace": "workspace-researcher",
+      "agent_dir": "agents/researcher/agent",
+      "model": "anthropic/claude-opus-5-5",
+      "fallbacks": ["anthropic/claude-sonnet-5-5"],
+      "model_policy_allow": ["anthropic/*"],
+      "tools": {"profile": "minimal", "also_allow": ["group:web", "browser"]},
+      "skills": ["deep-research", "exa-search", "browser-automation", "context7-auto-research"],
+      "subagents_allow": [],
+      "provider_ref": "Claude Code sign-in (claude-cli runtime)",
+      "bindings": 0
+    }
+  ]
+}
