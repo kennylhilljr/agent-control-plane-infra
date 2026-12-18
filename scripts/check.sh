@@ -42,6 +42,13 @@ else
     echo "scripts/check_inventories.py not present; skipping"
 fi
 
+echo "==> spec lint"
+if [ -f scripts/check_specs.py ]; then
+    python3 scripts/check_specs.py || fail "spec lint"
+else
+    echo "scripts/check_specs.py not present; skipping"
+fi
+
 echo "==> secret scan"
 if command -v gitleaks >/dev/null 2>&1; then
     gitleaks dir . --no-banner --redact --exit-code 1 || fail "secret scan"

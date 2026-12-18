@@ -1,8 +1,10 @@
 # TEAM-DELIVERY v8
 
-- **Status:** Approved by the owner on 2026-10-29 (revision: blob `f25f665b1e4d` at `a09a637`)
+- **Status:** Approved by the owner on 2026-10-29. Supersedes [v7](specs/TEAM-DELIVERY-v7.md).
+- **Approval pin:** commit `a09a637`, normalized sha256 `3f82d4b195d276bac87acdbbabc25b7662f953646d64cf57ffd147de949ce9e0` (the revision the owner approved; blob `f25f665b1e4d`)
+- **Approval pin, current:** normalized sha256 `a143a5d203cc0518e16ff6d5eb2708948f387cc74704453cd9f5b827a68ede1e` (this text, with the wording corrections made after approval; the Status and pin lines are left out of the hash, see `scripts/check_specs.py --print-hash`)
 - **Applies to:** Milestone-based delivery coordinated by `openclaw-ecc-orchestrator`
-- **Authority:** This document specializes `MIGRATION_SPEC.md`. The migration specification and repository `AGENTS.md` files take precedence if their rules conflict with this draft.
+- **Authority:** This document specializes `MIGRATION_SPEC.md`. The migration specification and repository `AGENTS.md` files take precedence if their rules conflict with this document.
 
 TEAM-DELIVERY v8 defines the records and gates needed to turn an approved low-level design (LLD) into an auditable delivery run. It does not define platform architecture, routing policy, or general Git safety; those remain in `MIGRATION_SPEC.md`.
 
@@ -12,7 +14,7 @@ The workflow labels `create-run`, `trace-check`, and `test-plan gate` name requi
 
 | Role | Accountable work | Approval boundary |
 | --- | --- | --- |
-| Owner | Approves the LLD and final delivery plan, performs the target-branch checks, accepts product review, and makes the final target-branch push. | The owner is the only role in this workflow that can grant owner approval. This draft grants none. |
+| Owner | Approves the LLD and final delivery plan, performs the target-branch checks, accepts product review, and makes the final target-branch push. | The owner is the only role in this workflow that can grant owner approval. This document grants none. |
 | Delivery lead | Builds the delivery plan and run guide, maintains unit status, enforces the gate order, owns milestone close, and prepares the evidence handoff. | May stop or reopen work, but cannot substitute for the architect check or owner approval. |
 | Architect | Performs the standalone plan check after deterministic lint passes. | Records a pass or findings. An architect pass is not owner approval. |
 | Work-unit owner | Works only on the assigned unit branch and scope, runs declared unit checks, and writes the unit handoff. | Cannot move the target branch or approve the overall plan. |
@@ -86,7 +88,7 @@ The architect records either `pass` or `findings`. Findings must be resolved in 
 
 ### Require explicit owner approval
 
-Owner approval must identify the owner, plan hash, approved target base, timestamp, and any conditions. Missing, stale, or conditional approval whose conditions have not been met blocks run creation. The status of this document is `Draft`; it is not owner-approved by publication or by its presence in the repository.
+Owner approval must identify the owner, plan hash, approved target base, timestamp, and any conditions. Missing, stale, or conditional approval whose conditions have not been met blocks run creation. Approval of a plan is separate from approval of this document. The owner approved this document on 2026-10-29 (see the Status and Approval pin lines at the top); publication or presence in the repository is not owner approval of any plan.
 
 ## Declare cross-unit contracts with Provides and Requires
 
@@ -223,6 +225,6 @@ Create each run guide from [`templates/TEAM-DELIVERY-v8-run-guide.md`](templates
 
 | Issue | Documentation status | Remaining boundary |
 | --- | --- | --- |
-| #4 | The draft defines plan readiness, deterministic lint, a standalone architect check, Provides/Requires, contract-first milestone units, and composition ownership. | Owner review and approval remain pending. Orchestrator enforcement belongs in linked runtime work. |
-| #5 | The draft defines active-run hygiene, delivery-lead milestone close, owner target checks and final push, plus a reusable run-guide template. | Runtime support and adoption must be verified in their own issues. |
+| #4 | The document defines plan readiness, deterministic lint, a standalone architect check, Provides/Requires, contract-first milestone units, and composition ownership. | The owner approved the document on 2026-10-29. Orchestrator enforcement belongs in linked runtime work. |
+| #5 | The document defines active-run hygiene, delivery-lead milestone close, owner target checks and final push, plus a reusable run-guide template. | Runtime support and adoption must be verified in their own issues. |
 | #6 | Tracking reference only. | It does not make linked infrastructure, runtime, or application issues complete. Each linked issue retains its own evidence and acceptance decision. |

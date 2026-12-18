@@ -30,7 +30,7 @@ python3 --version
 sh scripts/check.sh
 ```
 
-It stops at the first failing stage: the unit tests, a `sh -n` syntax check of `bin/agent-platform` and `scripts/*.sh` (plus ShellCheck when it is installed), the inventory validator `scripts/check_inventories.py`, and a gitleaks secret scan. The scan fails when gitleaks is not installed unless `ALLOW_NO_GITLEAKS=1` is set. An opt-in pre-push hook runs the same script; enable it in a clone with `git config core.hooksPath githooks`. `docs/ci.md` describes the stages and has a copyable GitHub Actions workflow that calls the same script.
+It stops at the first failing stage: the unit tests, a `sh -n` syntax check of `bin/agent-platform` and `scripts/*.sh` (plus ShellCheck when it is installed), the inventory validator `scripts/check_inventories.py`, the spec lint `scripts/check_specs.py` (TODO grammar and ids, evidence files, the spec layout and ids, the delivery spec Supersedes chain and approval pins, and the spec YAML examples), and a gitleaks secret scan. The scan fails when gitleaks is not installed unless `ALLOW_NO_GITLEAKS=1` is set. An opt-in pre-push hook runs the same script; enable it in a clone with `git config core.hooksPath githooks`. `docs/ci.md` describes the stages and has a copyable GitHub Actions workflow that calls the same script.
 
 To run only the unit tests, from the repository root:
 

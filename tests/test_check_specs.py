@@ -485,6 +485,17 @@ class ExampleTests(Base):
         self.assertEqual(check_specs.check_examples(REPO_ROOT, spec), [])
 
 
+class RepositoryTests(unittest.TestCase):
+    def test_repository_specs_have_no_findings(self) -> None:
+        """The committed TODO ledger and specs satisfy their own lint."""
+        self.assertEqual(check_specs.run(REPO_ROOT), [])
+
+    def test_check_script_runs_the_lint_after_the_inventory_validator(self) -> None:
+        text = (REPO_ROOT / "scripts" / "check.sh").read_text()
+        self.assertLess(text.index("check_inventories.py"), text.index("check_specs.py"))
+        self.assertLess(text.index("check_specs.py"), text.index("==> secret scan"))
+
+
 class CliTests(Base):
     def test_print_hash_matches_function(self) -> None:
         path = self.write("a.md", "- **Status:** x\nbody\n")

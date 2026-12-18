@@ -1,6 +1,6 @@
 # Agent Team Delivery Loop: Specification (v7)
 
-- **Status:** Approved by the owner on 2026-10-19. v7 adds the learning loop: every persona records lessons and the practice files evolve during a milestone (owner decision, 2026-10-20). Supersedes [v6](TEAM-DELIVERY-v6.md).
+- **Status:** Approved by the owner on 2026-10-19. v7 adds the learning loop: every persona records lessons and the practice files evolve during a milestone (owner decision, 2026-10-20). Supersedes [v6](TEAM-DELIVERY-v6.md). Superseded by [v8](../TEAM-DELIVERY-v8.md).
 - **Owner:** Kenny Hill Jr.
 - **Date:** 2026-10-19
 - **Extends:** [MIGRATION_SPEC.md](../../MIGRATION_SPEC.md) sections 6, 7, 8 and 9 (deltas in section 10 below)
