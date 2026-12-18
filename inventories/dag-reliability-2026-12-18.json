@@ -51,14 +51,14 @@
   },
   "notes": [
     "All milestone fields are integer counts; null means not recorded, not zero.",
-    "Cost is out of scope for this target; the pilot export records it as not recorded (defect #6).",
-    "Swarm stays off (#96) until assessment.status is met."
+    "Cost is out of scope for this target; the pilot export records it as not recorded (pilot export defect 6).",
+    "Swarm stays off (#96) until assessment.met is true."
   ],
   "schema_version": "1",
   "source": "MIGRATION_SPEC.md section 13 initial targets (escalation, verification bypass, lost work); issue #95 (orchestrator-defect restarts); issue #96 (two consecutive milestones)",
   "target": {
     "consecutive_milestones_required": 2,
-    "definition": "A milestone meets the target when units_completed_without_escalation / units_total >= min_fraction_completed_without_escalation and merges_bypassing_verification, lost_unique_work and orchestrator_defect_restarts (all counts) are each at or below their max_ value. The target is met when consecutive_milestones_required consecutive milestones meet it; assessment.met is null while assessment.status is pending.",
+    "definition": "A milestone meets the target when units_completed_without_escalation / units_total >= min_fraction_completed_without_escalation and merges_bypassing_verification, lost_unique_work and orchestrator_defect_restarts (all counts) are each at or below their max_ value; a milestone with units_total null or 0 does not count. The target is met when consecutive_milestones_required consecutive milestones meet it; assessment.met is null while assessment.status is pending. assessment.status is one of pending, met, not_met.",
     "measured_from": "run logs (unit outcomes, escalation events, verification and merge records, cleanup outcomes, restarts) of the research-mcp pilot, then the next repository (#92)",
     "per_milestone": {
       "max_lost_unique_work": 0,

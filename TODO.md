@@ -365,8 +365,8 @@ Recorded 2026-10-18. Each item has value but none blocks the pilot;
   bypasses required verification and no unique work is lost during cleanup
   (`MIGRATION_SPEC.md` section 13), and no run is restarted because of an
   orchestrator defect (added by #95; not in section 13). The target is met
-  when two consecutive milestones meet it (#96), measured from the run logs of the research-mcp pilot and then the next
-  repository (#92). Measurement in
+  when two consecutive milestones meet it (#96), measured from the run logs
+  of the research-mcp pilot and then the next repository (#92). Measurement in
   `inventories/dag-reliability-2026-12-18.json`: incomplete, 0 of 2 milestones
   measured, because no pilot run records are committed yet (#70, #106);
   the final assessment waits for #92.
