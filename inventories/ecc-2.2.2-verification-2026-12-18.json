@@ -1,0 +1,58 @@
+{
+  "cache_version_directories": [
+    "2.2.2"
+  ],
+  "chosen_action": "explain_without_removal",
+  "claude_version": "2.1.345 (Claude Code)",
+  "collected_on": "2026-12-18",
+  "distinct_install_path_count": 1,
+  "explanation": "Per the ops report: the project registration's projectPath is the home directory, so that project's settings file (~/.claude/settings.json) is the same file as the user settings file. The project record is the original 2026-09-24 install made while working from ~, and the user record is the 2026-10-24 reinstall. Both share one install path, one commit and one enablement entry. The report infers that Claude Code, which keys plugins by id, loads ECC once; the runtime load count was not observed.",
+  "registration_count": 2,
+  "registration_source": "~/.claude/plugins/installed_plugins.json",
+  "registrations": [
+    {
+      "enabled": true,
+      "gitCommitSha": "bf70150e",
+      "id": "ecc@ecc",
+      "installPath": "~/.claude/plugins/cache/ecc/ecc/2.2.2",
+      "installedAt": "2026-09-24T07:16:28Z",
+      "lastUpdated": "2026-10-24T02:04:32Z",
+      "projectPath": "~",
+      "scope": "project",
+      "version": "2.2.2"
+    },
+    {
+      "enabled": true,
+      "gitCommitSha": "bf70150e",
+      "id": "ecc@ecc",
+      "installPath": "~/.claude/plugins/cache/ecc/ecc/2.2.2",
+      "installedAt": "2026-10-24T02:10:33Z",
+      "lastUpdated": "2026-10-24T02:10:33Z",
+      "projectPath": null,
+      "scope": "user",
+      "version": "2.2.2"
+    }
+  ],
+  "runtime_load_count": null,
+  "runtime_load_count_observed": false,
+  "schema_version": "1.0",
+  "settings": [
+    {
+      "ecc_enabled_plugins": {
+        "ecc@ecc": true
+      },
+      "path": "~/.claude/settings.json"
+    },
+    {
+      "ecc_enabled_plugins": {},
+      "path": "~/.claude/settings.local.json"
+    }
+  ],
+  "source": {
+    "author": "openclaw-ops-assist[bot]",
+    "comment_created_at": "2026-12-18T14:41:28Z",
+    "issue": "kennylhilljr/agent-control-plane-infra#118",
+    "method": "read-only claude plugin list --json and settings inspection, sanitized"
+  },
+  "working_directory": "~"
+}

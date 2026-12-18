@@ -96,9 +96,14 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
 - [x] **MANUAL** Choose Claude ECC scope and hook profile.
   Chosen 2026-09-24: `user` scope, `standard` hook profile.
 - [x] **APPROVAL** Install ECC once in Claude Code.
-  Native `ecc@ecc` 2.2.2, user scope, enabled; the only installed Claude plugin.
+  2026-09-24: native `ecc@ecc` 2.2.2, user scope, enabled; the only installed
+  Claude plugin. 2026-12-18 re-check (issue #118,
+  `inventories/ecc-2.2.2-verification-2026-12-18.json`): `claude plugin list`
+  shows `ecc@ecc` 2.2.2 at both `project` scope (projectPath `~`, the original
+  2026-09-24 install) and `user` scope (the 2026-10-24 reinstall), sharing one
+  install path, one commit and one `enabledPlugins` entry.
 - [x] **AUTO** Verify Claude plugin inventory and ECC doctor.
-  Evidence: `inventories/ecc-2.2.2-verification.json`. Plugin list and
+  Evidence (2026-09-24): `inventories/ecc-2.2.2-verification.json`. Plugin list and
   `claude plugin validate` pass; ECC doctor finds no install-state because it
   does not cover native plugins, so no doctor pass is claimed.
 - [x] **APPROVAL** Install ECC once in Codex.
@@ -122,8 +127,12 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   `/Users/bkh223/AgentPlatformBackups/skillfish-ecc-per-skill-20260924T115032Z`
   (checksummed tarballs, MANIFEST.md with rollback). `claude-api` was kept
   because native ECC does not provide it, so it is not a duplicate.
-  2026-12-18: under re-check: `claude plugin list` shows `ecc@ecc` 2.2.2 at
-  both `user` and `project` scope. Issue #118.
+  2026-12-18 re-check (issue #118,
+  `inventories/ecc-2.2.2-verification-2026-12-18.json`): the `project` and
+  `user` registrations of `ecc@ecc` 2.2.2 are one installation listed twice.
+  The project is rooted at `~`, so its settings file is the user settings
+  file. Kept as is, no removal. The ops report infers ECC loads once (plugins
+  are keyed by id); the runtime load count was not observed.
 
 ## Phase 3 — Runner certification
 
