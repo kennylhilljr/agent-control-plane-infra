@@ -253,15 +253,35 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   runbook `.orchestration/PILOT-M0.md`. Authors: Claude and Codex (API
   runners cannot author yet; see Backlog).
   2026-10-19: pilot changed back by the operator to the research MCP
-  rebuild: Research MCP v2 milestone M0 (16 units), in
+  rebuild: Research MCP v2 milestone M0 (16 units), first drafted in
   `~/Documents/GitHub/my-research-mcp/.orchestration/` (plan validated
   with the orchestrator's schemas and classifier; runbook
   `.orchestration/PILOT-M0.md`). HomeSentinel v2 M0 stays ready to run next.
-  Not yet committed in the new repository.
-- [ ] **APPROVAL** Dispatch three independent pilot work units. Issue #70.
-- [ ] **AUTO** Verify isolated worktrees and non-overlapping scope. Issue #70.
-- [ ] **AUTO** Run required tests and independent reviews. Issue #70.
-- [ ] **APPROVAL** Merge pilot units sequentially. Issue #70.
+  2026-12-18: the pilot repository is `research-mcp`
+  (`~/Documents/GitHub/research-mcp`). Its committed
+  `.orchestration/plan-m0.json` (M0 plan v4, research-mcp commit `79a1416`)
+  and `.orchestration/plan-m1.json` (M1 plan v6, commit `935b6ba`) are on
+  `main`, and every `rm-m0*`/`rm-m1*` run's plan hash matches a committed
+  revision. Evidence: `inventories/pilot-gate-research-mcp-2026-12-18.json`.
+- [x] **APPROVAL** Dispatch three independent pilot work units. Issue #70.
+  Run `rm-m0f` (owner-approved M0 plan v4) dispatched and merged five units
+  with no dependencies among them: M0-08, M0-17, M0-18, M0-19, M0-20. They ran
+  one at a time, not concurrently. Evidence: `assessments` id
+  `dispatch-three-independent-units`.
+- [x] **AUTO** Verify isolated worktrees and non-overlapping scope. Issue #70.
+  In `rm-m0b`, `rm-m0f` and `rm-m1f` every dispatched unit had its own
+  worktree and branch, no unordered units shared a scope path, and no unit
+  changed a file outside its scope. Evidence: `assessments` id
+  `isolated-worktrees-and-scope`.
+- [!] **AUTO** Run required tests and independent reviews. Issue #70.
+  Required tests passed for every merged unit, but only `rm-m0b` had
+  different-family reviews. `rm-m0f` and `rm-m1f` used Claude-only persona
+  reviews of Claude-authored code. Follow-up: #125.
+- [!] **APPROVAL** Merge pilot units sequentially. Issue #70.
+  The merge queue merged one unit at a time with linear history
+  (`rm-m0b`, `rm-m0f`, `rm-m1f`), but agents decided every merge approval,
+  with no owner approval record, and `main` took commits outside the queue
+  during `rm-m0b` (1) and `rm-m0f` (6). Follow-up: #126.
 - [ ] **AUTO** Publish time, cost, quality, escalation, and intervention report. Issue #71.
 - [ ] **APPROVAL** Approve platform corrections and wider rollout. Issue #72.
 
