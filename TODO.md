@@ -308,7 +308,16 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 - [ ] **APPROVAL** Tag and archive Agent-Engineers. Issues #75, #76.
 - [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations. Issues #77, #78.
 - [ ] **MANUAL** Rotate migrated credentials. Issue #79.
-- [ ] **AUTO** Verify revoked credentials and absence of active consumers. Issue #80.
+- [~] **AUTO** Verify revoked credentials and absence of active consumers. Issue #80.
+  `./bin/agent-platform retire-agent-engineers verify` reads a names-only
+  manifest copied from the #79 checklist, probes each old value once (only
+  401/403 counts as rejected; timeouts, 429 and 5xx are recorded as
+  `unknown`), certifies each replacement with an authenticated read (plus
+  fresh runner certification for runners), reruns
+  `scripts/scan_agent_engineers_deps.py` and checks shell startup files for
+  `Agent-Engineers`. Waiting on #78 and #79; the operator runs it on the host
+  under `bin/with-keychain-secrets` and commits
+  `inventories/agent-engineers-retirement-<date>.json` (#107).
 - [ ] **AUTO** Remove Agent-Engineers from routing and documentation. Issue #81.
 - [x] **APPROVAL** Decide archival retention and eventual deletion date. Issue #82.
   2026-12-17: keep the archived repository and the local backup read-only for

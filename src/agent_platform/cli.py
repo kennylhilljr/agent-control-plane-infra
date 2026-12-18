@@ -7,10 +7,11 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 from .backup import BackupManager, SourceChangedDuringBackup
 from .inventory import InventoryCollector
+from .retirement import REFUSED_PREFIX, RetirementDeps, default_deps, default_output, run_verify
 
 DEFAULT_REPOSITORIES = (
     "~/Documents/GitHub/agent-engineers",
@@ -36,6 +37,7 @@ KNOWN_VALUE_ERROR_PREFIXES = (
     "Encryption staging folder must not overlap ",
     "Encryption staging folder must not look synchronized: ",
     "Archive compressed stream is corrupt",
+    REFUSED_PREFIX,
 )
 # OSError messages raised by this package with a path and fixed text.
 KNOWN_OS_ERROR_PREFIXES = (
@@ -71,6 +73,21 @@ def parser() -> argparse.ArgumentParser:
         help="Allow an unencrypted archive in a folder that looks synchronized or is not on a local file system",
     )
     backup.add_argument("--json", action="store_true")
+    retire = commands.add_parser("retire-agent-engineers", help="Verify retired Agent-Engineers credentials (operator host only)")
+    actions = retire.add_subparsers(dest="action", required=True)
+    verify = actions.add_parser("verify", help="Probe old and replacement credentials and rerun the dependency scan")
+    verify.add_argument("--manifest", required=True, type=Path, help="Names-only JSON manifest from the #79 checklist")
+    verify.add_argument("--old-env-file", required=True, type=Path, help="The Agent-Engineers dotenv file with the old values")
+    verify.add_argument("--certification", type=Path, help="Orchestrator runner-certification JSON (needed for runners)")
+    verify.add_argument("--output", type=Path, help="Evidence path (default inventories/agent-engineers-retirement-<date>.json)")
+    verify.add_argument(
+        "--accept-permitted-gaps",
+        action="store_true",
+        help="Let the dependency scan pass with only its permitted root or admin gaps",
+    )
+    verify.add_argument("--dry-run", action="store_true", help="Run the preflight only: no network call, scan or write")
+    verify.add_argument("--json", action="store_true")
+    verify.add_argument("--verbose", action="store_true", help="Print one stderr line per stage (credential names only)")
     return root
 
 
@@ -288,9 +305,19 @@ def _run_backup(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, retirement_deps: RetirementDeps | None = None) -> int:
     args = parser().parse_args(argv)
-    if args.command == "inventory":
+    if args.command == "retire-agent-engineers":
+        deps = retirement_deps or default_deps()
+        tracker = _Tracker.for_output(args.output or default_output(deps.now))
+
+        def _run_retirement(arguments: argparse.Namespace) -> int:
+            envelope, code = run_verify(arguments, deps)
+            _print_json(envelope)
+            return code
+
+        run: Callable[[argparse.Namespace], int] = _run_retirement
+    elif args.command == "inventory":
         tracker = _Tracker.for_output(args.output or DEFAULT_INVENTORY_OUTPUT)
         run = _run_inventory
     elif args.command == "backup":
