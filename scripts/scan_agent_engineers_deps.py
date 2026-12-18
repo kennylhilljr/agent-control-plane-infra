@@ -368,7 +368,6 @@ class DependencyScanner:
         self.reported_labels: set[str] = set()
         self.repo_skips: dict[str, int] = {}
         self.walked_real: set[str] = set()
-        self.linked_dependency_real: set[str] = set()
 
     # ------------------------------------------------------------------ helpers
 
@@ -1060,9 +1059,6 @@ class DependencyScanner:
             return
         if not os.path.isdir(real):
             return
-        if real in self.linked_dependency_real:
-            return
-        self.linked_dependency_real.add(real)
         self._dependency_links(Path(real), shown, src, visit, layout=link.name)
 
     def _dependency_links(
@@ -1672,7 +1668,10 @@ def write_report(report: dict[str, Any], path: Path) -> int:
 
 
 def main(argv: list[str] | None = None, *, scanner: DependencyScanner | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Read-only scan for active consumers of Agent-Engineers.")
+    parser = argparse.ArgumentParser(
+        description="Read-only scan for active consumers of Agent-Engineers.",
+        allow_abbrev=False,
+    )
     parser.add_argument("--output", required=True, type=Path, help="where to write the sanitized JSON report")
     parser.add_argument("--skip-github", action="store_true", help="run no gh command; coverage is then incomplete")
     parser.add_argument("--expect-none", action="store_true", help="exit nonzero unless the scan is complete and clean")

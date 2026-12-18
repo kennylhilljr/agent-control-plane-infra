@@ -160,7 +160,7 @@ class RepositoryTests(FileScanTestCase):
         self.assertIn("hoisted/node_modules/dep", found)
         self.assertIn("hoisted/.venv/lib/python3.11/site-packages/x.pth", found)
         self.assertNotIn("hoisted/node_modules", found)
-        self.assertNotIn("hoisted2/node_modules/dep", found)
+        self.assertIn("hoisted2/node_modules/dep", found)
 
     def test_unrelated_ancestor_output_argument_is_not_stripped(self) -> None:
         strip = self.module._strip_scanner_invocation
