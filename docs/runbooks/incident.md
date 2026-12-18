@@ -30,7 +30,10 @@ issue, log, transcript, inventory or model prompt.
   may already be cached. Then stores the replacement only in the macOS
   Keychain (loaded through `bin/with-keychain-secrets`) or the OpenClaw
   secret store, never in a file in Git. Anyone who finds a leak tells the
-  owner by naming the credential and the location, not the value.
+  owner by naming the credential and the location, not the value. A leak
+  overrides the usual order in `MIGRATION_SPEC.md` section 14 (revoke only
+  after replacement runners pass certification): revoke first, recertify
+  after.
 - **Who approves:** owner (secret access). Removing the value from Git
   history needs a force push, which is also owner only; a revoked credential
   makes the old copy useless, so history rewriting is optional.
@@ -51,8 +54,8 @@ retrying, or a model routed above its tier.
 - **First action:** stop the spending process without deleting anything.
   Interrupt the `ecc drive` (or `dispatch`) process that is running; its run
   state is durable and the same command continues it later. If the spend
-  comes from an OpenClaw agent rather than a run, stop that agent's session
-  in the Control UI. Then find the unit or agent with `bin/ecc status
+  comes from an OpenClaw agent rather than a run, stop that agent's work in
+  OpenClaw and tell the owner. Then find the unit or agent with `bin/ecc status
   --config <config> --run-id <run>`.
 - **Who approves:** any operator may stop a run or a session. Raising a
   budget, a spending limit or a unit's tier, or changing routing, is an owner
@@ -93,7 +96,8 @@ change landed that needed the owner.
 
 - **Detection:** the `check` status on `main` turns red; a later pull request
   fails on code it did not touch; a review bot or a person reports a
-  regression; a protected path changed without the owner.
+  regression; a change that `AGENTS.md` reserves to the owner merged
+  without the owner.
 - **First action:** open a revert pull request for the squash commit
   (`git revert <sha>` on a new branch). Do not force-push `main` and do not
   push to `main` directly. Pause further merges to the affected repository

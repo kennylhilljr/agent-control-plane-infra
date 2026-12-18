@@ -7,8 +7,9 @@ repositories the bots work in. Incidents are in [`incident.md`](incident.md).
 This repository is public: this runbook names roles, never people, handles or
 contact details. The people who hold each role are recorded in issue #63.
 
-Commands below run on the Gateway host. `bin/ecc`, `bin/ecc-decide` and
-`bin/recertify-weekly` are in the `openclaw-ecc-orchestrator` checkout;
+Commands below run on the Gateway host. `bin/ecc`, `bin/ecc-decide`,
+`bin/recertify-weekly` and `bin/with-keychain-secrets` are in the
+`openclaw-ecc-orchestrator` checkout;
 `<config>` is the repository's `.orchestration/ecc.json`. Every orchestrator
 subcommand that changes state accepts `--dry-run`; use it first.
 
@@ -42,10 +43,10 @@ Decided by the owner on 2026-12-17 (#64):
 | dependency installation | bot (or owner) |
 | any other merge, and anything not listed | owner |
 
-"Low risk" follows each repository's `AGENTS.md`; in this repository that is
-a documentation-only change or one covered by passing tests that does not
-touch `MIGRATION_SPEC.md`, the safety invariants, `USER_ACTIONS.md` or a
-protected path (workflows, secrets, hooks, install scripts).
+"Low risk" follows each repository's `AGENTS.md`. In this repository that is
+a documentation-only change or a low-risk change covered by passing tests;
+changes to `MIGRATION_SPEC.md`, the safety invariants or anything in
+`USER_ACTIONS.md` wait for the owner.
 
 How to decide an orchestrator approval:
 
@@ -80,8 +81,9 @@ when a check fails.
    `inbox_processor` lock held (the processor is running).
 7. Approvals: `bin/ecc-decide list`. Decide or reject; do not let requests
    expire unnoticed.
-8. GitHub: open issues labelled `bot:needs-kenny` are owner decisions; open
-   issues labelled `bot:blocked` and red `check` runs on `main` need triage.
+8. GitHub: open issues with the owner-decision label named in `TODO.md` are
+   owner decisions; open issues labelled `bot:blocked` and red `check` runs
+   on `main` need triage.
 9. Cost: compare the day's provider spend with each agent's spending limit
    (Phase 5 roster: last month's actual spend plus 100 percent). Spend above
    the limit is "Runaway cost".
@@ -118,8 +120,8 @@ checkout; it exits 0 when the gate is met and 1 otherwise.
 | weekly recertification outcome | macOS notification on the Gateway host, plus `cert-latest.json` | owner or operator |
 | pending orchestrator approvals | ECC tab in the OpenClaw Control UI, `bin/ecc-decide list` | role in "Approvals by role" |
 | run attention (`needs_user`, `long_running`, `hung` cancellations, `unit.health`) | ECC tab, `bin/ecc status`, `bin/ecc events tail` | operator triages, owner decides |
-| owner decisions from bots | GitHub issues labelled `bot:needs-kenny` (notifications from the repository) | owner |
-| failed checks and secret scans | the `check` status on the pull request or `main` | bot fixes, owner for protected paths |
+| owner decisions from bots | GitHub issues with the owner-decision label named in `TODO.md` (notifications from the repository) | owner |
+| failed checks and secret scans | the `check` status on the pull request or `main` | bot fixes; owner for what `AGENTS.md` reserves to the operator |
 | Gateway and channel problems | `openclaw status`, `openclaw logs`, a Control UI that stops connecting | operator triages, owner restarts |
 
 No alert goes to email, chat or phone outside these surfaces. Adding one is a
