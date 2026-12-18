@@ -159,28 +159,87 @@ class InventoryTests(unittest.TestCase):
         secret = fake_secret()
         sensitive = [
             # Existing names.
-            "api_key", "apikey", "api-key", "OPENAI_API_KEY", "token", "TOKEN", "github_token",
-            "x-auth-token", "secret", "client_secret", "password", "db_password", "credential",
-            "aws_credential", "authorization", "Authorization",
+            "api_key",
+            "apikey",
+            "api-key",
+            "OPENAI_API_KEY",
+            "token",
+            "TOKEN",
+            "github_token",
+            "x-auth-token",
+            "secret",
+            "client_secret",
+            "password",
+            "db_password",
+            "credential",
+            "aws_credential",
+            "authorization",
+            "Authorization",
             # Requested names and their case/separator variants.
-            "private_key", "PRIVATE_KEY", "private-key", "privateKey", "PrivateKey", "privatekey",
-            "accessToken", "access_token", "ACCESS_TOKEN", "accesstoken",
-            "refreshToken", "refresh_token", "REFRESH-TOKEN", "refreshtoken",
-            "clientSecret", "ClientSecret", "clientsecret",
-            "passphrase", "PASSPHRASE", "key_passphrase", "keyPassphrase",
-            "cookie", "Cookie", "session_cookie", "cookies",
-            "bearer", "BEARER", "bearer_value",
-            "api_keys", "apiKeys", "API_KEYS",
-            "tokens", "TOKENS", "Tokens",
-            "secrets", "SECRETS", "client_secrets",
-            "passwords", "PASSWORDS", "user_passwords",
+            "private_key",
+            "PRIVATE_KEY",
+            "private-key",
+            "privateKey",
+            "PrivateKey",
+            "privatekey",
+            "accessToken",
+            "access_token",
+            "ACCESS_TOKEN",
+            "accesstoken",
+            "refreshToken",
+            "refresh_token",
+            "REFRESH-TOKEN",
+            "refreshtoken",
+            "clientSecret",
+            "ClientSecret",
+            "clientsecret",
+            "passphrase",
+            "PASSPHRASE",
+            "key_passphrase",
+            "keyPassphrase",
+            "cookie",
+            "Cookie",
+            "session_cookie",
+            "cookies",
+            "bearer",
+            "BEARER",
+            "bearer_value",
+            "api_keys",
+            "apiKeys",
+            "API_KEYS",
+            "tokens",
+            "TOKENS",
+            "Tokens",
+            "secrets",
+            "SECRETS",
+            "client_secrets",
+            "passwords",
+            "PASSWORDS",
+            "user_passwords",
             # Irregular casing that a camelCase split alone would break apart.
-            "PaSsWoRd", "tOkEn", "pRiVaTe_KeY", "aPi_kEy", "SeCrEtS", "cLiEnTsEcReT", "pAsSpHrAsE",
+            "PaSsWoRd",
+            "tOkEn",
+            "pRiVaTe_KeY",
+            "aPi_kEy",
+            "SeCrEtS",
+            "cLiEnTsEcReT",
+            "pAsSpHrAsE",
             # Compact and dotted names fail closed after normalization.
-            "PRIVATEKEYPRESENT", "PrivateKEYValue", "OPENAIAPIKEY", "x.auth.TOKEN", "Api.Key",
-            "private.key", "AUTHORIZATIONHEADER", "SESSIONCOOKIEJAR", "DBPASSWORDHASH",
+            "PRIVATEKEYPRESENT",
+            "PrivateKEYValue",
+            "OPENAIAPIKEY",
+            "x.auth.TOKEN",
+            "Api.Key",
+            "private.key",
+            "AUTHORIZATIONHEADER",
+            "SESSIONCOOKIEJAR",
+            "DBPASSWORDHASH",
             # Words that merely contain a token are redacted too (fail closed).
-            "tokenizer", "Tokenizer", "secretary", "credentials", "credentials_method",
+            "tokenizer",
+            "Tokenizer",
+            "secretary",
+            "credentials",
+            "credentials_method",
         ]
         for key in sensitive:
             with self.subTest(key=key):
@@ -190,9 +249,23 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(redact({key: {"inner": secret}}), {key: REDACTED})
 
         unrelated = [
-            "monkey", "keyboard", "key", "public_key_id", "name", "status", "passage",
-            "cookbook", "auth_policy", "auth_status", "path", "turnkey", "private", "api",
-            "apiversion", "keyprivate", "task-list",
+            "monkey",
+            "keyboard",
+            "key",
+            "public_key_id",
+            "name",
+            "status",
+            "passage",
+            "cookbook",
+            "auth_policy",
+            "auth_status",
+            "path",
+            "turnkey",
+            "private",
+            "api",
+            "apiversion",
+            "keyprivate",
+            "task-list",
         ]
         for key in unrelated:
             with self.subTest(key=key):
@@ -208,9 +281,18 @@ class InventoryTests(unittest.TestCase):
 
     def test_secret_metadata_matrix(self) -> None:
         numeric_keys = [
-            "plaintext_secret_count", "unresolved_secret_ref_count", "token_count", "api_key_count",
-            "input_tokens", "output_tokens", "projected_always_on_tokens", "secretCount",
-            "SECRETCOUNT", "apikeycount", "sEcReTcOuNt", "Secret_TOKENS",
+            "plaintext_secret_count",
+            "unresolved_secret_ref_count",
+            "token_count",
+            "api_key_count",
+            "input_tokens",
+            "output_tokens",
+            "projected_always_on_tokens",
+            "secretCount",
+            "SECRETCOUNT",
+            "apikeycount",
+            "sEcReTcOuNt",
+            "Secret_TOKENS",
         ]
         for key in numeric_keys:
             for value in (0, 7, 1.5):
@@ -229,9 +311,18 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(redact({"PRIVATEKEYPRESENT": "yes"}), {"PRIVATEKEYPRESENT": REDACTED})
 
         status_keys = [
-            "token_status", "secret_configured", "credential_configured", "api_key_present",
-            "private_key_present", "password-status", "cookieConfigured", "PRIVATEKEYPRESENT",
-            "secretconfigured", "Private.Key.Status", "privateKEYPRESENT", "pRiVaTeKeYpReSeNt",
+            "token_status",
+            "secret_configured",
+            "credential_configured",
+            "api_key_present",
+            "private_key_present",
+            "password-status",
+            "cookieConfigured",
+            "PRIVATEKEYPRESENT",
+            "secretconfigured",
+            "Private.Key.Status",
+            "privateKEYPRESENT",
+            "pRiVaTeKeYpReSeNt",
         ]
         for key in status_keys:
             for value in (True, False, None):
@@ -256,8 +347,20 @@ class InventoryTests(unittest.TestCase):
         for value in ("clean", True, False, None):
             with self.subTest(value=value):
                 self.assertEqual(redact({key: value}), {key: value})
-        for value in ("dirty", "clean ", " clean", "CLEAN", "Clean", "", fake_secret(), fake_secret("ghp_"),
-                      ["clean"], {"clean": True}, 0, 1.0):
+        for value in (
+            "dirty",
+            "clean ",
+            " clean",
+            "CLEAN",
+            "Clean",
+            "",
+            fake_secret(),
+            fake_secret("ghp_"),
+            ["clean"],
+            {"clean": True},
+            0,
+            1.0,
+        ):
             with self.subTest(value=value):
                 self.assertEqual(redact({key: value}), {key: REDACTED})
         # The exception is exact: normalized or neighbouring keys get no allowance.
@@ -332,9 +435,7 @@ class InventoryTests(unittest.TestCase):
         self.assertNotIn(str(home) + "/", text)
         self.assertNotIn(resolved + "/", text)
         self.assertEqual(inventory["installations"]["claude_config"]["path"], "~/.claude")
-        self.assertEqual(
-            inventory["ecc"]["claude"]["path"], "~/.claude/skills/everything-claude-code"
-        )
+        self.assertEqual(inventory["ecc"]["claude"]["path"], "~/.claude/skills/everything-claude-code")
         self.assertEqual(inventory["runners"]["codex"]["executable"], "~/.local/bin/codex")
         self.assertEqual(inventory["runners"]["codex"]["version"], "codex 1.0 (~/.nvm/codex)")
         # A file:// URL under home is still redacted as a URL before it is

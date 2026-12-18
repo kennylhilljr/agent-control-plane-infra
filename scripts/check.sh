@@ -12,8 +12,8 @@ fail() {
     exit 1
 }
 
-# The lint, type check, coverage and sbom stages use the ruff, mypy, coverage
-# and cyclonedx_py modules of the same python3 (install them with: pip install -e ".[dev]").
+# The lint, format, type check, coverage and sbom stages use the ruff, mypy,
+# coverage and cyclonedx_py modules of the same python3 (install them with: pip install -e ".[dev]").
 # A missing module fails its stage unless ALLOW_NO_DEV_TOOLS=1 is set, which
 # skips it instead.
 have_module() {
@@ -54,6 +54,14 @@ if have_module ruff; then
     python3 -m ruff check . || fail "lint"
 else
     missing_tool ruff lint
+fi
+
+echo "==> format"
+if have_module ruff; then
+    # Run "python3 -m ruff format ." to fix a failure.
+    python3 -m ruff format --check . || fail "format"
+else
+    missing_tool ruff format
 fi
 
 echo "==> type check"

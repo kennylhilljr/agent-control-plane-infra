@@ -83,11 +83,7 @@ _KEY_BODY_MIN = 20
 CREDENTIAL_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(?<![^\W_])sk-[A-Za-z0-9_-]{%d,}" % _KEY_BODY_MIN),
     re.compile(r"(?<![^\W_])ghp_[A-Za-z0-9_-]{%d,}" % _KEY_BODY_MIN),
-    re.compile(
-        _PEM_DASHES
-        + r"BEGIN (?:(?:RSA|EC|DSA|ENCRYPTED|OPENSSH) )?PRIVATE KEY"
-        + _PEM_DASHES
-    ),
+    re.compile(_PEM_DASHES + r"BEGIN (?:(?:RSA|EC|DSA|ENCRYPTED|OPENSSH) )?PRIVATE KEY" + _PEM_DASHES),
     re.compile(r"bearer\s+\S+", re.IGNORECASE),
 )
 

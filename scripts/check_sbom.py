@@ -116,14 +116,10 @@ def check_sbom(sbom: Any, project: str, extras: list[str]) -> list[str]:
     if not isinstance(components, list):
         problems.append("SBOM has no components list")
         return problems
-    listed = {
-        normalize(item["name"]) for item in components if isinstance(item, dict) and isinstance(item.get("name"), str)
-    }
+    listed = {normalize(item["name"]) for item in components if isinstance(item, dict) and isinstance(item.get("name"), str)}
     for name in [project, *extras]:
         if normalize(name) not in listed:
-            problems.append(
-                'SBOM components do not list %s; install it with python3 -m pip install -e ".[dev]"' % name
-            )
+            problems.append('SBOM components do not list %s; install it with python3 -m pip install -e ".[dev]"' % name)
     return problems
 
 

@@ -28,8 +28,7 @@ class FakeMount:
     """Stands in for run_command running `mount`: returns fixed output and
     records each call. Any other command fails the test."""
 
-    def __init__(self, stdout: str = "", *, returncode: int | None = 0,
-                 timed_out: bool = False) -> None:
+    def __init__(self, stdout: str = "", *, returncode: int | None = 0, timed_out: bool = False) -> None:
         self.stdout = stdout
         self.returncode = returncode
         self.timed_out = timed_out
@@ -65,37 +64,51 @@ def linux_line(point: Path, fstype: str) -> str:
 
 class LocalMountPointsTests(unittest.TestCase):
     def test_darwin_uses_the_local_flag(self) -> None:
-        output = "\n".join([
-            "/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)",
-            "/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse)",
-            "//user@nas.example/share on /Volumes/share (smbfs, nodev, nosuid, mounted by u)",
-            "server.example:/export on /Volumes/nfs (nfs, asynchronous)",
-            "map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)",
-            "/Applications/A B.app/Wrapper on /private/var/x y (nullfs, local, read-only)",
-            "not a mount line",
-        ])
-        self.assertEqual(local_mount_points(output, "darwin"), [
-            Path("/"), Path("/System/Volumes/Data"), Path("/private/var/x y"),
-        ])
+        output = "\n".join(
+            [
+                "/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)",
+                "/dev/disk3s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse)",
+                "//user@nas.example/share on /Volumes/share (smbfs, nodev, nosuid, mounted by u)",
+                "server.example:/export on /Volumes/nfs (nfs, asynchronous)",
+                "map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)",
+                "/Applications/A B.app/Wrapper on /private/var/x y (nullfs, local, read-only)",
+                "not a mount line",
+            ]
+        )
+        self.assertEqual(
+            local_mount_points(output, "darwin"),
+            [
+                Path("/"),
+                Path("/System/Volumes/Data"),
+                Path("/private/var/x y"),
+            ],
+        )
 
     def test_local_flag_must_be_a_whole_option(self) -> None:
         output = "//u@h/s on /Volumes/s (smbfs, nolocal, localhost)"
         self.assertEqual(local_mount_points(output, "darwin"), [])
 
     def test_linux_allows_only_listed_local_types(self) -> None:
-        output = "\n".join([
-            "/dev/sda1 on / type ext4 (rw,relatime)",
-            "tmpfs on /tmp type tmpfs (rw,nosuid)",
-            "overlay on /var/lib/x type overlay (rw)",
-            "server:/export on /mnt/nfs type nfs4 (rw)",
-            "//nas/share on /mnt/smb type cifs (rw)",
-            "u@h:/ on /mnt/ssh dir type fuse.sshfs (rw)",
-            "drvfs on /mnt/c type 9p (rw)",
-            "x on /mnt/unknown type somethingnew (rw)",
-        ])
-        self.assertEqual(local_mount_points(output, "linux"), [
-            Path("/"), Path("/tmp"), Path("/var/lib/x"),
-        ])
+        output = "\n".join(
+            [
+                "/dev/sda1 on / type ext4 (rw,relatime)",
+                "tmpfs on /tmp type tmpfs (rw,nosuid)",
+                "overlay on /var/lib/x type overlay (rw)",
+                "server:/export on /mnt/nfs type nfs4 (rw)",
+                "//nas/share on /mnt/smb type cifs (rw)",
+                "u@h:/ on /mnt/ssh dir type fuse.sshfs (rw)",
+                "drvfs on /mnt/c type 9p (rw)",
+                "x on /mnt/unknown type somethingnew (rw)",
+            ]
+        )
+        self.assertEqual(
+            local_mount_points(output, "linux"),
+            [
+                Path("/"),
+                Path("/tmp"),
+                Path("/var/lib/x"),
+            ],
+        )
 
     def test_linux_octal_escapes_are_decoded(self) -> None:
         output = r"/dev/sdb1 on /mnt/back\040up\134x type ext4 (rw)"
@@ -115,8 +128,7 @@ class IsOnLocalFilesystemTests(unittest.TestCase):
 
     def test_linux_local_destination_is_confirmed(self) -> None:
         with fixture_root() as root:
-            self.assertTrue(is_on_local_filesystem(root, FakeMount(linux_line(root, "ext4")),
-                                                   "linux"))
+            self.assertTrue(is_on_local_filesystem(root, FakeMount(linux_line(root, "ext4")), "linux"))
 
     def test_network_mount_is_not_local(self) -> None:
         with fixture_root() as root:
@@ -128,8 +140,7 @@ class IsOnLocalFilesystemTests(unittest.TestCase):
                 ("linux", linux_line(root, "cifs")),
                 ("linux", linux_line(root, "fuse.sshfs")),
             ):
-                self.assertFalse(is_on_local_filesystem(root, FakeMount(output), platform),
-                                 output)
+                self.assertFalse(is_on_local_filesystem(root, FakeMount(output), platform), output)
 
     def test_missing_destination_uses_nearest_existing_ancestor(self) -> None:
         with fixture_root() as root:
@@ -153,8 +164,12 @@ class IsOnLocalFilesystemTests(unittest.TestCase):
     def test_failures_are_not_local(self) -> None:
         with fixture_root() as root:
             line = darwin_line(root, "apfs, local")
-            for fake in (FakeMount(line, returncode=1), FakeMount(line, returncode=None),
-                         FakeMount(line, returncode=None, timed_out=True), FakeMount("")):
+            for fake in (
+                FakeMount(line, returncode=1),
+                FakeMount(line, returncode=None),
+                FakeMount(line, returncode=None, timed_out=True),
+                FakeMount(""),
+            ):
                 self.assertFalse(is_on_local_filesystem(root, fake, "darwin"))
 
     def test_runner_oserror_is_not_local(self) -> None:
@@ -187,8 +202,7 @@ class BackupMountRefusalTests(unittest.TestCase):
     def test_unencrypted_backup_with_unknown_mount_is_refused(self) -> None:
         with fixture_root() as root:
             source = make_source(root)
-            manager = BackupManager(source, root / "backups", run=FakeMount(returncode=1),
-                                    platform="darwin")
+            manager = BackupManager(source, root / "backups", run=FakeMount(returncode=1), platform="darwin")
             with self.assertRaisesRegex(ValueError, REFUSED):
                 manager.create(dry_run=True)
 
@@ -196,8 +210,7 @@ class BackupMountRefusalTests(unittest.TestCase):
         with fixture_root() as root:
             source = make_source(root)
             fake = FakeMount(darwin_line(root, "apfs, local"))
-            result = BackupManager(source, root / "backups", run=fake,
-                                   platform="darwin").create()
+            result = BackupManager(source, root / "backups", run=fake, platform="darwin").create()
             self.assertTrue(result.verified)
             self.assertFalse(result.encrypted)
             self.assertEqual(len(fake.calls), 1)
@@ -206,8 +219,7 @@ class BackupMountRefusalTests(unittest.TestCase):
         with fixture_root() as root:
             source = make_source(root)
             fake = FakeMount(darwin_line(root, "smbfs"))
-            result = BackupManager(source, root / "backups", run=fake, platform="darwin",
-                                   allow_unencrypted=True).create()
+            result = BackupManager(source, root / "backups", run=fake, platform="darwin", allow_unencrypted=True).create()
             self.assertTrue(result.verified)
             self.assertEqual(fake.calls, [])
 
@@ -216,11 +228,12 @@ class BackupMountRefusalTests(unittest.TestCase):
             source = make_source(root)
             destination = root / "backups"
             stdout, stderr = io.StringIO(), io.StringIO()
-            with mock.patch("agent_platform.backup.is_on_local_filesystem",
-                            return_value=False), \
-                    redirect_stdout(stdout), redirect_stderr(stderr):
-                code = cli.main(["backup", "--source", str(source), "--backup-dir",
-                                 str(destination), "--dry-run", "--json"])
+            with (
+                mock.patch("agent_platform.backup.is_on_local_filesystem", return_value=False),
+                redirect_stdout(stdout),
+                redirect_stderr(stderr),
+            ):
+                code = cli.main(["backup", "--source", str(source), "--backup-dir", str(destination), "--dry-run", "--json"])
             self.assertEqual(code, 1)
             envelope = json.loads(stdout.getvalue())
             self.assertFalse(envelope["ok"])

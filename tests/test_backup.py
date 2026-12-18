@@ -28,8 +28,7 @@ TARGET = "cron/jobs.json"
 # Unencrypted backups ask `mount` whether the destination is local. These
 # tests are not about that check (tests/test_backup_mounts.py is), so a fake
 # answers "local" instead of running the real tool.
-_LOCAL_MOUNT_PATCH = mock.patch("agent_platform.backup.is_on_local_filesystem",
-                                return_value=True)
+_LOCAL_MOUNT_PATCH = mock.patch("agent_platform.backup.is_on_local_filesystem", return_value=True)
 
 
 def setUpModule() -> None:
@@ -117,10 +116,13 @@ class BackupTests(unittest.TestCase):
             self.assertTrue(result.verified)
             self.assertEqual((result.file_count, result.link_count), (1, 2))
             manifest = json.loads(result.manifest.read_text())
-            self.assertEqual(manifest["symlinks"], {
-                "link-file": str(outside / "elsewhere.txt"),
-                "plugin-skills/canvas": str(outside),
-            })
+            self.assertEqual(
+                manifest["symlinks"],
+                {
+                    "link-file": str(outside / "elsewhere.txt"),
+                    "plugin-skills/canvas": str(outside),
+                },
+            )
             self.assertEqual(sorted(manifest["files"]), ["openclaw.json"])
             with tarfile.open(result.archive, "r:gz") as archive:
                 members = archive.getmembers()
@@ -269,6 +271,7 @@ class BackupTests(unittest.TestCase):
                         _rewrite(target)
                     raise error("injected")
                 return real_sha256(path)
+
             return mock.patch.object(backup, "_sha256", side_effect=side_effect)
 
         self._run_race(factory, state)
@@ -314,8 +317,7 @@ class BackupTests(unittest.TestCase):
                     state["ran"] = True
                     make(source)
 
-            with mock.patch.object(backup.BackupManager, "_after_tarfile_add",
-                                   autospec=True, side_effect=hook):
+            with mock.patch.object(backup.BackupManager, "_after_tarfile_add", autospec=True, side_effect=hook):
                 with self.assertRaises(exc_cls) as raised:
                     BackupManager(source, root / "backups").create()
         self.assertTrue(state["ran"])
@@ -323,12 +325,10 @@ class BackupTests(unittest.TestCase):
         self.assertIn("Stop the Gateway and retry.", str(raised.exception))
 
     def test_file_created_after_enumeration_raises(self) -> None:
-        self._created_after_enumeration(
-            lambda source: (source / "cron" / "new-job.json").write_text("{}"))
+        self._created_after_enumeration(lambda source: (source / "cron" / "new-job.json").write_text("{}"))
 
     def test_symlink_created_after_enumeration_raises(self) -> None:
-        self._created_after_enumeration(
-            lambda source: (source / "cron" / "new-link").symlink_to("jobs.json"))
+        self._created_after_enumeration(lambda source: (source / "cron" / "new-link").symlink_to("jobs.json"))
 
     def test_file_changed_after_enumeration_before_hashing_raises(self) -> None:
         """test_file_changed_after_enumeration_before_hashing_raises: a
@@ -339,8 +339,8 @@ class BackupTests(unittest.TestCase):
             def side_effect(manager: BackupManager) -> None:
                 state["ran"] = True
                 _rewrite(target)
-            return mock.patch.object(backup.BackupManager, "_after_enumeration",
-                                     autospec=True, side_effect=side_effect)
+
+            return mock.patch.object(backup.BackupManager, "_after_enumeration", autospec=True, side_effect=side_effect)
 
         self._run_race(factory, state)
 
@@ -351,8 +351,8 @@ class BackupTests(unittest.TestCase):
             def side_effect(manager: BackupManager, archive: tarfile.TarFile) -> None:
                 state["ran"] = True
                 action(target)
-            return mock.patch.object(backup.BackupManager, "_after_archive_opened",
-                                     autospec=True, side_effect=side_effect)
+
+            return mock.patch.object(backup.BackupManager, "_after_archive_opened", autospec=True, side_effect=side_effect)
 
         self._run_race(factory, state)
 
@@ -368,18 +368,16 @@ class BackupTests(unittest.TestCase):
         error is translated."""
         self._archive_opened_hook(lambda target: target.unlink())
 
-    def _tarfile_add_hook(self, action: Callable[[Path], None],
-                          trigger: str = TARGET) -> None:
+    def _tarfile_add_hook(self, action: Callable[[Path], None], trigger: str = TARGET) -> None:
         state = {"ran": False}
 
         def factory(target: Path) -> AbstractContextManager[object]:
-            def side_effect(manager: BackupManager, path: Path,
-                            relative: PurePosixPath) -> None:
+            def side_effect(manager: BackupManager, path: Path, relative: PurePosixPath) -> None:
                 if str(relative) == trigger:
                     state["ran"] = True
                     action(target)
-            return mock.patch.object(backup.BackupManager, "_after_tarfile_add",
-                                     autospec=True, side_effect=side_effect)
+
+            return mock.patch.object(backup.BackupManager, "_after_tarfile_add", autospec=True, side_effect=side_effect)
 
         self._run_race(factory, state)
 
@@ -396,12 +394,12 @@ class BackupTests(unittest.TestCase):
     def test_file_mode_changed_after_tarfile_add_raises(self) -> None:
         """test_file_mode_changed_after_tarfile_add_raises: a mode-only
         change after tarfile.add fails the four-field post-add check."""
+
         def chmod_only(target: Path) -> None:
             before = target.stat()
             os.chmod(target, (before.st_mode & 0o777) ^ 0o100)
             after = target.stat()
-            self.assertEqual((before.st_size, before.st_mtime_ns),
-                             (after.st_size, after.st_mtime_ns))
+            self.assertEqual((before.st_size, before.st_mtime_ns), (after.st_size, after.st_mtime_ns))
             self.assertNotEqual(before.st_mode, after.st_mode)
 
         self._tarfile_add_hook(chmod_only)
@@ -422,8 +420,7 @@ class BackupTests(unittest.TestCase):
         """test_earlier_file_deleted_while_later_file_added_raises: deleting
         an already archived file while a later file is added fails the final
         check, and the lstat error is translated."""
-        self._tarfile_add_hook(lambda target: target.unlink(),
-                               trigger="openclaw.json")
+        self._tarfile_add_hook(lambda target: target.unlink(), trigger="openclaw.json")
 
     def test_archive_write_enospc_is_not_reported_as_source_change(self) -> None:
         """test_archive_write_enospc_is_not_reported_as_source_change: a full
@@ -463,6 +460,7 @@ class BackupTests(unittest.TestCase):
                     _rewrite(target)
                     raise OSError("injected read failure")
                 real_add(archive, name, *args, **kwargs)
+
             return mock.patch.object(tarfile.TarFile, "add", autospec=True, side_effect=add)
 
         self._run_race(factory, state)
@@ -529,10 +527,8 @@ class _CheckpointAssertions:
             BackupManager.verify_archive(result.archive, {"openclaw.json": "0" * 64})
         with self.assertRaises(ValueError):
             BackupManager.verify_archive(result.archive, {}, restore_root=self.root)
-        leftovers = [path.name for path in result.checkpoint_dir.iterdir()
-                     if path.name.startswith(".restore-check-")]
-        leftovers += [path.name for path in self.root.iterdir()
-                      if path.name.startswith(".restore-check-")]
+        leftovers = [path.name for path in result.checkpoint_dir.iterdir() if path.name.startswith(".restore-check-")]
+        leftovers += [path.name for path in self.root.iterdir() if path.name.startswith(".restore-check-")]
         self.assertEqual(leftovers, [])
         self.assertEqual(self._watched_entries(), [])
 
@@ -556,13 +552,10 @@ class _CheckpointAssertions:
         data = bytearray(result.archive.read_bytes())
         data[len(data) // 2] ^= 0xFF
         result.archive.write_bytes(bytes(data))
-        self.assertNotEqual(hashlib.sha256(bytes(data)).hexdigest(),
-                            manifest["archive_sha256"])
+        self.assertNotEqual(hashlib.sha256(bytes(data)).hexdigest(), manifest["archive_sha256"])
         with self.assertRaisesRegex(ValueError, "Archive compressed stream is corrupt"):
             BackupManager.verify_archive(result.archive, manifest["files"])
-        self.assertEqual(
-            [path.name for path in result.checkpoint_dir.iterdir()
-             if path.name.startswith(".restore-check-")], [])
+        self.assertEqual([path.name for path in result.checkpoint_dir.iterdir() if path.name.startswith(".restore-check-")], [])
 
     def test_corrupted_gzip_trailer_fails_verification(self) -> None:
         """test_corrupted_gzip_trailer_fails_verification: a flipped byte in
@@ -579,9 +572,7 @@ class _CheckpointAssertions:
                 result.archive.write_bytes(bytes(data))
                 with self.assertRaisesRegex(ValueError, "Archive compressed stream is corrupt"):
                     BackupManager.verify_archive(result.archive, manifest["files"])
-        self.assertEqual(
-            [path.name for path in result.checkpoint_dir.iterdir()
-             if path.name.startswith(".restore-check-")], [])
+        self.assertEqual([path.name for path in result.checkpoint_dir.iterdir() if path.name.startswith(".restore-check-")], [])
 
     def test_malformed_gzip_header_fails_verification(self) -> None:
         """test_malformed_gzip_header_fails_verification: a reserved FLG bit,
@@ -608,28 +599,31 @@ class _CheckpointAssertions:
             result.archive.write_bytes(original + b"\x00")
             with self.assertRaisesRegex(ValueError, "Archive compressed stream is corrupt"):
                 BackupManager.verify_archive(result.archive, manifest["files"])
-        self.assertEqual(
-            [path.name for path in result.checkpoint_dir.iterdir()
-             if path.name.startswith(".restore-check-")], [])
+        self.assertEqual([path.name for path in result.checkpoint_dir.iterdir() if path.name.startswith(".restore-check-")], [])
         result.archive.write_bytes(original)
         BackupManager.verify_archive(result.archive, manifest["files"])
 
     @staticmethod
-    def _rebuild_gzip(original: bytes, *, extra: bytes, name: bytes,
-                      comment: bytes, header_crc_delta: int = 0) -> bytes:
+    def _rebuild_gzip(original: bytes, *, extra: bytes, name: bytes, comment: bytes, header_crc_delta: int = 0) -> bytes:
         """Rewrap the archive's tar payload in a gzip member that sets FEXTRA,
         FNAME, FCOMMENT and FHCRC. header_crc_delta is XORed into the stored
         header CRC."""
         payload = gzip.decompress(original)
         compressor = zlib.compressobj(9, zlib.DEFLATED, -zlib.MAX_WBITS)
         body = compressor.compress(payload) + compressor.flush()
-        header = (b"\x1f\x8b\x08" + bytes([0x02 | 0x04 | 0x08 | 0x10])
-                  + b"\x00\x00\x00\x00\x00\xff"
-                  + len(extra).to_bytes(2, "little") + extra
-                  + name + b"\x00" + comment + b"\x00")
+        header = (
+            b"\x1f\x8b\x08"
+            + bytes([0x02 | 0x04 | 0x08 | 0x10])
+            + b"\x00\x00\x00\x00\x00\xff"
+            + len(extra).to_bytes(2, "little")
+            + extra
+            + name
+            + b"\x00"
+            + comment
+            + b"\x00"
+        )
         header_crc = (zlib.crc32(header) & 0xFFFF) ^ header_crc_delta
-        trailer = (zlib.crc32(payload).to_bytes(4, "little")
-                   + (len(payload) & 0xFFFFFFFF).to_bytes(4, "little"))
+        trailer = zlib.crc32(payload).to_bytes(4, "little") + (len(payload) & 0xFFFFFFFF).to_bytes(4, "little")
         return header + header_crc.to_bytes(2, "little") + body + trailer
 
     def test_gzip_header_crc_is_checked(self) -> None:
@@ -648,8 +642,7 @@ class _CheckpointAssertions:
         BackupManager.verify_archive(result.archive, manifest["files"])
 
         cases = {
-            "stored header CRC": self._rebuild_gzip(original, **fields,
-                                                    header_crc_delta=0x0001),
+            "stored header CRC": self._rebuild_gzip(original, **fields, header_crc_delta=0x0001),
             "FEXTRA byte": valid.replace(b"xy", b"xz", 1),
             "FNAME byte": valid.replace(b"state.tar", b"state.taR", 1),
             "FCOMMENT byte": valid.replace(b"note\x00", b"nOte\x00", 1),
@@ -661,9 +654,7 @@ class _CheckpointAssertions:
                 result.archive.write_bytes(data)
                 with self.assertRaisesRegex(ValueError, "Archive compressed stream is corrupt"):
                     BackupManager.verify_archive(result.archive, manifest["files"])
-        self.assertEqual(
-            [path.name for path in result.checkpoint_dir.iterdir()
-             if path.name.startswith(".restore-check-")], [])
+        self.assertEqual([path.name for path in result.checkpoint_dir.iterdir() if path.name.startswith(".restore-check-")], [])
 
     def test_unterminated_gzip_name_uses_bounded_memory(self) -> None:
         """test_unterminated_gzip_name_uses_bounded_memory: a 16 MiB FNAME
@@ -673,8 +664,7 @@ class _CheckpointAssertions:
         # Before the fix the whole field was kept in memory before rejection.
         result = BackupManager(self.source, self.destination).create()
         field_size = 16 * 1024 * 1024
-        result.archive.write_bytes(
-            b"\x1f\x8b\x08\x08\x00\x00\x00\x00\x00\xff" + b"A" * field_size)
+        result.archive.write_bytes(b"\x1f\x8b\x08\x08\x00\x00\x00\x00\x00\xff" + b"A" * field_size)
         tracemalloc.start()
         try:
             with self.assertRaisesRegex(ValueError, "Archive compressed stream is corrupt"):
@@ -716,8 +706,7 @@ class _CheckpointAssertions:
             def __getattr__(self, name: str) -> object:
                 return getattr(self._inner, name)
 
-        with mock.patch.object(backup, "_CHUNK", chunk), \
-                mock.patch.object(backup.zlib, "decompressobj", Recorder):
+        with mock.patch.object(backup, "_CHUNK", chunk), mock.patch.object(backup.zlib, "decompressobj", Recorder):
             backup._check_gzip_stream(result.archive)
         self.assertGreater(sum(outputs), 4 * 1024 * 1024)
         self.assertLessEqual(max(outputs), chunk)
@@ -727,10 +716,13 @@ class _CheckpointAssertions:
         result = BackupManager(self.source, self.destination).create()
         manifest = json.loads(result.manifest.read_text())
         self.assertEqual(manifest["schema_version"], "1.2")
-        self.assertEqual(manifest["file_metadata"], {
-            "cron/jobs.json": {"size": len('{"jobs":[]}'), "mode": "0640"},
-            "openclaw.json": {"size": len('{"mode":"test"}'), "mode": "0600"},
-        })
+        self.assertEqual(
+            manifest["file_metadata"],
+            {
+                "cron/jobs.json": {"size": len('{"jobs":[]}'), "mode": "0640"},
+                "openclaw.json": {"size": len('{"mode":"test"}'), "mode": "0600"},
+            },
+        )
         self.assertEqual(sorted(manifest["files"]), sorted(manifest["file_metadata"]))
 
 

@@ -34,16 +34,11 @@ _INVENTORY_SNAPSHOT: dict[str, bytes] = {}
 # Unencrypted backups ask `mount` whether the destination is local. These
 # tests are not about that check (tests/test_backup_mounts.py is), so a fake
 # answers "local" instead of running the real tool.
-_LOCAL_MOUNT_PATCH = mock.patch("agent_platform.backup.is_on_local_filesystem",
-                                return_value=True)
+_LOCAL_MOUNT_PATCH = mock.patch("agent_platform.backup.is_on_local_filesystem", return_value=True)
 
 
 def _snapshot_inventories() -> dict[str, bytes]:
-    return {
-        str(path.relative_to(INVENTORIES)): path.read_bytes()
-        for path in sorted(INVENTORIES.rglob("*"))
-        if path.is_file()
-    }
+    return {str(path.relative_to(INVENTORIES)): path.read_bytes() for path in sorted(INVENTORIES.rglob("*")) if path.is_file()}
 
 
 def setUpModule() -> None:
@@ -57,7 +52,11 @@ def tearDownModule() -> None:
         raise AssertionError("CLI tests changed files under inventories/")
     status = subprocess.run(
         ("git", "status", "--porcelain", "inventories/"),
-        cwd=REPO_ROOT, capture_output=True, text=True, timeout=30, check=False,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
     )
     if status.returncode != 0 or status.stdout:
         raise AssertionError("git status --porcelain inventories/ is not clean")
@@ -114,8 +113,7 @@ class CliTestCase(unittest.TestCase):
         self.assertIsInstance(envelope["warnings"], list)
         self.assertEqual(envelope["required_user_actions"], [])
 
-    def assert_json_failure(self, result: tuple[int, str, str], operation: str, *,
-                            changed: bool) -> dict[str, Any]:
+    def assert_json_failure(self, result: tuple[int, str, str], operation: str, *, changed: bool) -> dict[str, Any]:
         code, stdout, stderr = result
         self.assertEqual(code, 1)
         self.assertEqual(stderr, "")
@@ -144,15 +142,15 @@ class BackupCliTests(CliTestCase):
     def test_corrupt_archive_message_is_shown(self) -> None:
         """test_corrupt_archive_message_is_shown: safe_error_message passes
         the corrupt compressed stream message through unchanged."""
-        self.assertEqual(cli.safe_error_message(ValueError(CORRUPT_ARCHIVE_MESSAGE)),
-                         CORRUPT_ARCHIVE_MESSAGE)
+        self.assertEqual(cli.safe_error_message(ValueError(CORRUPT_ARCHIVE_MESSAGE)), CORRUPT_ARCHIVE_MESSAGE)
 
     def test_dry_run_json_success_has_all_envelope_keys(self) -> None:
         with fixture_root() as root:
             source = make_source(root)
             destination = root / "backups"
-            code, stdout, stderr = run_cli(["backup", "--source", str(source), "--backup-dir",
-                                            str(destination), "--dry-run", "--json"])
+            code, stdout, stderr = run_cli(
+                ["backup", "--source", str(source), "--backup-dir", str(destination), "--dry-run", "--json"]
+            )
             self.assertEqual(code, 0)
             self.assertEqual(stderr, "")
             envelope = json.loads(stdout)
@@ -166,9 +164,9 @@ class BackupCliTests(CliTestCase):
             missing = root / "does-not-exist"
             destination = root / "backups"
             envelope = self.assert_json_failure(
-                run_cli(["backup", "--source", str(missing), "--backup-dir", str(destination),
-                         "--dry-run", "--json"]),
-                "backup", changed=False,
+                run_cli(["backup", "--source", str(missing), "--backup-dir", str(destination), "--dry-run", "--json"]),
+                "backup",
+                changed=False,
             )
             self.assertIn("OpenClaw state directory not found", envelope["error"])
             self.assertIn(str(missing), envelope["error"])
@@ -179,8 +177,7 @@ class BackupCliTests(CliTestCase):
         with fixture_root() as root:
             missing = root / "does-not-exist"
             stderr = self.assert_text_failure(
-                run_cli(["backup", "--source", str(missing), "--backup-dir",
-                         str(root / "backups")])
+                run_cli(["backup", "--source", str(missing), "--backup-dir", str(root / "backups")])
             )
             self.assertIn("OpenClaw state directory not found", stderr)
 
@@ -191,8 +188,7 @@ class BackupCliTests(CliTestCase):
             destination.mkdir()
             destination.chmod(0o755)
             argv = ["backup", "--source", str(source), "--backup-dir", str(destination)]
-            envelope = self.assert_json_failure(run_cli([*argv, "--json"]), "backup",
-                                                changed=False)
+            envelope = self.assert_json_failure(run_cli([*argv, "--json"]), "backup", changed=False)
             self.assertIn("Backup root must not grant group/other access", envelope["error"])
             self.assertEqual(list(destination.iterdir()), [])
             stderr = self.assert_text_failure(run_cli(argv))
@@ -204,47 +200,52 @@ class BackupCliTests(CliTestCase):
             destination = root / "backups"
             destination.write_text("not a directory")
             envelope = self.assert_json_failure(
-                run_cli(["backup", "--source", str(source), "--backup-dir", str(destination),
-                         "--json"]),
-                "backup", changed=False,
+                run_cli(["backup", "--source", str(source), "--backup-dir", str(destination), "--json"]),
+                "backup",
+                changed=False,
             )
             self.assertIn(str(destination), envelope["error"])
             self.assertIn("Not a directory", envelope["error"])
 
     def _controlled_result(self, root: Path) -> BackupResult:
         checkpoint = root / "backups" / "openclaw-20260101T000000.000000Z"
-        return BackupResult(True, True, 2, checkpoint, checkpoint / "openclaw-state.tar.gz",
-                            checkpoint / "manifest.json", 1)
+        return BackupResult(True, True, 2, checkpoint, checkpoint / "openclaw-state.tar.gz", checkpoint / "manifest.json", 1)
 
     def test_success_output_is_unchanged_in_both_modes(self) -> None:
         with fixture_root() as root:
             result = self._controlled_result(root)
-            expected = json.dumps({
-                "ok": True,
-                "operation": "backup",
-                "changed": True,
-                "checks": [
-                    {"name": "file-enumeration", "status": "passed", "count": 2},
-                    {"name": "symlinks-recorded-not-followed", "status": "passed", "count": 1},
-                    {"name": "disposable-restore", "status": "passed"},
-                    {"name": "age-encryption", "status": "skipped"},
-                ],
-                "warnings": [
-                    "Live logs and the tmp/ scratch directory are intentionally excluded from rollback state.",
-                    "The archive is not encrypted; keep it on an encrypted, access-controlled "
-                    "volume that is not synchronized, or pass --encrypt-to.",
-                ],
-                "required_user_actions": [],
-                "rollback_checkpoint": str(result.checkpoint_dir),
-                "archive": str(result.archive),
-                "manifest": str(result.manifest),
-            }, indent=2, sort_keys=True) + "\n"
+            expected = (
+                json.dumps(
+                    {
+                        "ok": True,
+                        "operation": "backup",
+                        "changed": True,
+                        "checks": [
+                            {"name": "file-enumeration", "status": "passed", "count": 2},
+                            {"name": "symlinks-recorded-not-followed", "status": "passed", "count": 1},
+                            {"name": "disposable-restore", "status": "passed"},
+                            {"name": "age-encryption", "status": "skipped"},
+                        ],
+                        "warnings": [
+                            "Live logs and the tmp/ scratch directory are intentionally excluded from rollback state.",
+                            "The archive is not encrypted; keep it on an encrypted, access-controlled "
+                            "volume that is not synchronized, or pass --encrypt-to.",
+                        ],
+                        "required_user_actions": [],
+                        "rollback_checkpoint": str(result.checkpoint_dir),
+                        "archive": str(result.archive),
+                        "manifest": str(result.manifest),
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n"
+            )
             manager = mock.Mock()
             manager.return_value.create.return_value = result
             with mock.patch.object(cli, "BackupManager", manager):
                 for extra in ([], ["--json"]):
-                    code, stdout, stderr = run_cli(["backup", "--backup-dir",
-                                                    str(root / "backups"), *extra])
+                    code, stdout, stderr = run_cli(["backup", "--backup-dir", str(root / "backups"), *extra])
                     self.assertEqual((code, stdout, stderr), (0, expected, ""))
 
     def test_unexpected_exceptions_propagate(self) -> None:
@@ -259,9 +260,9 @@ class BackupCliTests(CliTestCase):
         with fixture_root() as root:
             source = make_source(root)
             envelope = self.assert_json_failure(
-                run_cli(["backup", "--source", str(source), "--backup-dir",
-                         str(source / "backups"), "--dry-run", "--json"]),
-                "backup", changed=False,
+                run_cli(["backup", "--source", str(source), "--backup-dir", str(source / "backups"), "--dry-run", "--json"]),
+                "backup",
+                changed=False,
             )
             self.assertIn("must not overlap the source", envelope["error"])
             self.assertIn(str(source), envelope["error"])
@@ -275,12 +276,11 @@ class BackupCliTests(CliTestCase):
             def hook(manager: BackupManager) -> None:
                 (source / "cron" / "new.json").write_text("{}")
 
-            with mock.patch.object(BackupManager, "_after_enumeration", autospec=True,
-                                   side_effect=hook):
+            with mock.patch.object(BackupManager, "_after_enumeration", autospec=True, side_effect=hook):
                 envelope = self.assert_json_failure(
-                    run_cli(["backup", "--source", str(source), "--backup-dir",
-                             str(destination), "--json"]),
-                    "backup", changed=True,
+                    run_cli(["backup", "--source", str(source), "--backup-dir", str(destination), "--json"]),
+                    "backup",
+                    changed=True,
                 )
             self.assertIn("cron/new.json", envelope["error"])
             self.assertIn("Stop the Gateway and retry.", envelope["error"])
@@ -290,8 +290,7 @@ class BackupCliTests(CliTestCase):
         argv = ["backup", "--source", str(source), "--backup-dir", str(destination), "--json"]
         preflight = run_cli([*argv, "--dry-run"])
         self.assertEqual(preflight[0], 0)
-        with mock.patch.object(BackupManager, "verify_archive",
-                               side_effect=ValueError(CHECKSUM_ERROR)):
+        with mock.patch.object(BackupManager, "verify_archive", side_effect=ValueError(CHECKSUM_ERROR)):
             envelope = self.assert_json_failure(run_cli(argv), "backup", changed=True)
         self.assertEqual(envelope["error"], CHECKSUM_ERROR)
         return envelope
@@ -329,12 +328,8 @@ class BackupCliTests(CliTestCase):
         with fixture_root() as root:
             source = make_source(root)
             destination = root / "backups"
-            with mock.patch.object(BackupManager, "verify_archive",
-                                   side_effect=ValueError(CHECKSUM_ERROR)):
-                stderr = self.assert_text_failure(
-                    run_cli(["backup", "--source", str(source), "--backup-dir",
-                             str(destination)])
-                )
+            with mock.patch.object(BackupManager, "verify_archive", side_effect=ValueError(CHECKSUM_ERROR)):
+                stderr = self.assert_text_failure(run_cli(["backup", "--source", str(source), "--backup-dir", str(destination)]))
             self.assertIn(CHECKSUM_ERROR, stderr)
             self.assertIn("not a verified rollback checkpoint", stderr)
 
@@ -344,9 +339,9 @@ class BackupCliTests(CliTestCase):
             error = ValueError("Unsafe archive member: openclaw/evil\nsecond line")
             with mock.patch.object(BackupManager, "verify_archive", side_effect=error):
                 envelope = self.assert_json_failure(
-                    run_cli(["backup", "--source", str(source), "--backup-dir",
-                             str(root / "backups"), "--json"]),
-                    "backup", changed=True,
+                    run_cli(["backup", "--source", str(source), "--backup-dir", str(root / "backups"), "--json"]),
+                    "backup",
+                    changed=True,
                 )
             self.assertEqual(envelope["error"], "Unsafe archive member: openclaw/evil second line")
 
@@ -380,8 +375,7 @@ class BackupCliTests(CliTestCase):
                 manager.return_value.create.side_effect = error
                 with mock.patch.object(cli, "BackupManager", manager):
                     argv = ["backup", "--backup-dir", str(root / "backups")]
-                    envelope = self.assert_json_failure(run_cli([*argv, "--json"]), "backup",
-                                                        changed=False)
+                    envelope = self.assert_json_failure(run_cli([*argv, "--json"]), "backup", changed=False)
                     self.assertNotIn(CONTENT_MARKER, json.dumps(envelope))
                     stderr = self.assert_text_failure(run_cli(argv))
                     self.assertNotIn(CONTENT_MARKER, stderr)
@@ -390,7 +384,8 @@ class BackupCliTests(CliTestCase):
             with mock.patch.object(cli, "BackupManager", manager):
                 envelope = self.assert_json_failure(
                     run_cli(["backup", "--backup-dir", str(root / "backups"), "--json"]),
-                    "backup", changed=False,
+                    "backup",
+                    changed=False,
                 )
             self.assertEqual(envelope["error"], f"{os.strerror(errno.EIO)}: /tmp/acp-file")
 
@@ -400,9 +395,9 @@ class BackupCliTests(CliTestCase):
             denied = PermissionError(errno.EACCES, "Permission denied", str(destination))
             with mock.patch.object(cli, "_missing_ancestors", side_effect=denied):
                 envelope = self.assert_json_failure(
-                    run_cli(["backup", "--source", str(root / "missing"), "--backup-dir",
-                             str(destination), "--json"]),
-                    "backup", changed=False,
+                    run_cli(["backup", "--source", str(root / "missing"), "--backup-dir", str(destination), "--json"]),
+                    "backup",
+                    changed=False,
                 )
             self.assertIn("OpenClaw state directory not found", envelope["error"])
             self.assertEqual(len(envelope["warnings"]), 1)
@@ -416,9 +411,11 @@ class BackupCliTests(CliTestCase):
         ):
             collector = mock.Mock()
             collector.return_value.collect.side_effect = gone
-            with mock.patch.object(Path, "resolve", side_effect=gone), \
-                    mock.patch.object(os.path, "abspath", side_effect=gone), \
-                    mock.patch.object(cli, "InventoryCollector", collector):
+            with (
+                mock.patch.object(Path, "resolve", side_effect=gone),
+                mock.patch.object(os.path, "abspath", side_effect=gone),
+                mock.patch.object(cli, "InventoryCollector", collector),
+            ):
                 envelope = self.assert_json_failure(run_cli(argv), argv[0], changed=False)
             self.assertEqual(envelope["error"], os.strerror(errno.ENOENT))
 
@@ -435,28 +432,29 @@ class InventoryCliTests(CliTestCase):
         self.repository.mkdir()
 
     def argv(self, output: Path, *extra: str) -> list[str]:
-        return ["inventory", "--output", str(output), "--repository", str(self.repository),
-                *extra]
+        return ["inventory", "--output", str(output), "--repository", str(self.repository), *extra]
 
     def test_json_success_writes_output_and_envelope(self) -> None:
         output = self.root / "out.json"
         code, stdout, stderr = run_cli(self.argv(output, "--json"))
         self.assertEqual((code, stderr), (0, ""))
         self.assertEqual(json.loads(output.read_text()), FakeCollector.data)
-        self.assertEqual(output.read_text(),
-                         json.dumps(FakeCollector.data, indent=2, sort_keys=True) + "\n")
+        self.assertEqual(output.read_text(), json.dumps(FakeCollector.data, indent=2, sort_keys=True) + "\n")
         envelope = json.loads(stdout)
         self.assert_envelope(envelope, "inventory")
-        self.assertEqual(envelope, {
-            "ok": True,
-            "operation": "inventory",
-            "changed": True,
-            "checks": [{"name": "sanitized-inventory", "status": "passed"}],
-            "warnings": [],
-            "required_user_actions": [],
-            "rollback_checkpoint": None,
-            "output": str(output.resolve()),
-        })
+        self.assertEqual(
+            envelope,
+            {
+                "ok": True,
+                "operation": "inventory",
+                "changed": True,
+                "checks": [{"name": "sanitized-inventory", "status": "passed"}],
+                "warnings": [],
+                "required_user_actions": [],
+                "rollback_checkpoint": None,
+                "output": str(output.resolve()),
+            },
+        )
         self.assertEqual(FakeCollector.calls, [[self.repository]])
 
     def test_text_success_prints_inventory_data(self) -> None:
@@ -468,10 +466,8 @@ class InventoryCliTests(CliTestCase):
 
     def test_failure_before_mutation(self) -> None:
         output = self.root / "nested" / "out.json"
-        FakeCollector.error = PermissionError(errno.EACCES, "Permission denied",
-                                              str(self.repository))
-        envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory",
-                                            changed=False)
+        FakeCollector.error = PermissionError(errno.EACCES, "Permission denied", str(self.repository))
+        envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory", changed=False)
         self.assertEqual(envelope["error"], f"Permission denied: {self.repository}")
         self.assertFalse(output.parent.exists())
         stderr = self.assert_text_failure(run_cli(self.argv(output)))
@@ -484,8 +480,7 @@ class InventoryCliTests(CliTestCase):
             raise PermissionError(errno.EACCES, "Permission denied", str(path))
 
         with mock.patch.object(Path, "write_text", refuse):
-            envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")),
-                                                "inventory", changed=True)
+            envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory", changed=True)
         self.assertEqual(envelope["error"], f"Permission denied: {output}")
         self.assertTrue(output.parent.is_dir())
         self.assertFalse(output.exists())
@@ -498,24 +493,21 @@ class InventoryCliTests(CliTestCase):
             raise PermissionError(errno.EACCES, "Permission denied", str(path))
 
         with mock.patch.object(Path, "mkdir", partial_mkdir):
-            self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory",
-                                     changed=True)
+            self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory", changed=True)
         self.assertTrue((self.root / "a").is_dir())
         self.assertFalse((self.root / "a" / "b").exists())
 
     def test_partial_write_to_new_file(self) -> None:
         output = self.root / "out.json"
         with mock.patch.object(Path, "write_text", partial_write):
-            envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")),
-                                                "inventory", changed=True)
+            envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory", changed=True)
         self.assertEqual(envelope["error"], f"No space left on device: {output}")
 
     def test_partial_write_to_existing_file(self) -> None:
         output = self.root / "out.json"
         output.write_text("previous inventory\n")
         with mock.patch.object(Path, "write_text", partial_write):
-            envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")),
-                                                "inventory", changed=True)
+            envelope = self.assert_json_failure(run_cli(self.argv(output, "--json")), "inventory", changed=True)
             stderr = self.assert_text_failure(run_cli(self.argv(output)))
         self.assertNotIn("previous inventory", json.dumps(envelope) + stderr)
         self.assertIn("No space left on device", stderr)
@@ -542,23 +534,21 @@ class TemporaryDirectoryVariantTests(CliTestCase):
     @contextmanager
     def tmpdir(self, path: Path) -> Iterator[None]:
         path.mkdir(parents=True, exist_ok=True)
-        with mock.patch.object(tempfile, "tempdir", str(path)), \
-                mock.patch.dict(os.environ, {"TMPDIR": str(path)}):
+        with mock.patch.object(tempfile, "tempdir", str(path)), mock.patch.dict(os.environ, {"TMPDIR": str(path)}):
             yield
 
     def _exercise(self, root: Path) -> None:
         source = make_source(root)
         destination = root / "backups"
-        code, stdout, stderr = run_cli(["backup", "--source", str(source), "--backup-dir",
-                                        str(destination), "--json"])
+        code, stdout, stderr = run_cli(["backup", "--source", str(source), "--backup-dir", str(destination), "--json"])
         self.assertEqual((code, stderr), (0, ""))
         envelope = json.loads(stdout)
         self.assertIs(envelope["ok"], True)
         self.assertEqual(envelope["checks"][2], {"name": "disposable-restore", "status": "passed"})
         self.assert_json_failure(
-            run_cli(["backup", "--source", str(root / "missing"), "--backup-dir",
-                     str(root / "other"), "--json"]),
-            "backup", changed=False,
+            run_cli(["backup", "--source", str(root / "missing"), "--backup-dir", str(root / "other"), "--json"]),
+            "backup",
+            changed=False,
         )
 
     def test_tmpdir_under_tmp(self) -> None:
@@ -570,8 +560,7 @@ class TemporaryDirectoryVariantTests(CliTestCase):
     def test_tmpdir_under_disposable_home_openclaw_tmp(self) -> None:
         with fixture_root() as root:
             home = root / "home"
-            with self.tmpdir(home / ".openclaw" / "tmp"), \
-                    mock.patch.dict(os.environ, {"HOME": str(home)}):
+            with self.tmpdir(home / ".openclaw" / "tmp"), mock.patch.dict(os.environ, {"HOME": str(home)}):
                 self._exercise(root)
                 self.assertEqual(tempfile.gettempdir(), str(home / ".openclaw" / "tmp"))
 

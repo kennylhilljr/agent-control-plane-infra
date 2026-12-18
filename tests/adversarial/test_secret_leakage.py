@@ -83,8 +83,14 @@ class RedactLeakageTests(unittest.TestCase):
 
     def test_documented_metadata_still_passes(self) -> None:
         """Control: the cases above fail on the value, not on the key alone."""
-        kept = {"secret_count": 3, "input_tokens": 1.5, "credential_configured": True,
-                "token_status": None, "secrets_audit_status": "clean", "monkey": SECRET}
+        kept = {
+            "secret_count": 3,
+            "input_tokens": 1.5,
+            "credential_configured": True,
+            "token_status": None,
+            "secrets_audit_status": "clean",
+            "monkey": SECRET,
+        }
         self.assertEqual(redact(kept), kept)
 
 
@@ -109,7 +115,11 @@ class CheckInventoriesLeakageTests(unittest.TestCase):
     def run_checker(self, *arguments: str) -> tuple[int, str]:
         completed = subprocess.run(
             [sys.executable, str(CHECKER), *arguments],
-            capture_output=True, text=True, timeout=60, check=False, cwd=str(self.dir),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+            cwd=str(self.dir),
         )
         return completed.returncode, completed.stdout + completed.stderr
 
@@ -139,8 +149,7 @@ class CheckInventoriesLeakageTests(unittest.TestCase):
                 "member-name": {value: True},
             }.items():
                 with self.subTest(credential=name, shape=shape):
-                    self.assert_flagged_without_leak(f"{name}-{shape}.json",
-                                                     json.dumps(document), value)
+                    self.assert_flagged_without_leak(f"{name}-{shape}.json", json.dumps(document), value)
 
     def test_duplicate_member_cannot_hide_a_credential(self) -> None:
         key = openai_key()

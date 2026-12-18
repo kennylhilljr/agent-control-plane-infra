@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import pathlib
@@ -57,12 +58,14 @@ def fixture_sbom(names: tuple[str, ...] = ("fixture-pkg", "ruff", "typing-extens
         }
     )
 
+
 # A stub package whose import fails, so check.sh sees the module as missing
 # whatever the interpreter running this suite has installed.
 MISSING_MODULE = "raise ImportError('stubbed out by test_check_script')\n"
 
 # A stub "python3 -m <module>" that records its cwd and argv, then exits with
-# the code named in STUB_<MODULE>_EXIT (default 0). The coverage stub's "run"
+# the code named in STUB_<MODULE>_EXIT (default 0); "ruff format" uses
+# STUB_RUFF_FORMAT_EXIT instead. The coverage stub's "run"
 # subcommand really runs the module after "-m", so the fixture tests execute,
 # and only its "report" subcommand uses STUB_COVERAGE_EXIT. The cyclonedx_py
 # stub writes STUB_SBOM_CONTENT to the "-o" path unless STUB_SBOM_SKIP is set.
@@ -79,6 +82,8 @@ STUB_MAIN = (
     "    raise SystemExit(0)\n"
     "if name == 'coverage' and args[:1] != ['report']:\n"
     "    raise SystemExit(0)\n"
+    "if name == 'ruff' and args[:1] == ['format']:\n"
+    "    raise SystemExit(int(os.environ.get('STUB_RUFF_FORMAT_EXIT', '0')))\n"
     "if name == 'cyclonedx_py' and not os.environ.get('STUB_SBOM_SKIP'):\n"
     "    with open(args[args.index('-o') + 1], 'w') as handle:\n"
     "        handle.write(os.environ.get('STUB_SBOM_CONTENT', ''))\n"
@@ -140,7 +145,7 @@ class CheckScriptTests(unittest.TestCase):
     def add_shim(self, name: str, exit_code: int = 0, record: bool = False) -> None:
         lines = ["#!/bin/sh"]
         if record:
-            lines.append("printf '%s\\n%s\\n' \"$PWD\" \"$*\" >> \"$SHIM_RECORD\"")
+            lines.append('printf \'%s\\n%s\\n\' "$PWD" "$*" >> "$SHIM_RECORD"')
         lines.append("exit %d" % exit_code)
         _write_exec(self.tools / name, "\n".join(lines) + "\n")
 
@@ -373,6 +378,7 @@ class CheckScriptTests(unittest.TestCase):
                 "coverage not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> lint",
                 "ruff not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
+                "==> format\nruff not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> type check",
                 "mypy not installed; skipped by ALLOW_NO_DEV_TOOLS=1",
                 "==> sbom",
@@ -411,6 +417,7 @@ class CheckScriptTests(unittest.TestCase):
                 "coverage combine -q",
                 "coverage report",
                 "ruff check .",
+                "ruff format --check .",
                 "mypy",
                 SBOM_ARGV,
                 "dir . --no-banner --redact --exit-code 1",
@@ -429,7 +436,8 @@ class CheckScriptTests(unittest.TestCase):
     def test_dev_tool_failures_stop_later_stages(self) -> None:
         cases = (
             ("coverage", "STUB_COVERAGE_EXIT", "coverage failed", "==> lint"),
-            ("ruff", "STUB_RUFF_EXIT", "lint failed", "==> type check"),
+            ("ruff", "STUB_RUFF_EXIT", "lint failed", "==> format"),
+            ("ruff", "STUB_RUFF_FORMAT_EXIT", "format failed", "==> type check"),
             ("mypy", "STUB_MYPY_EXIT", "type check failed", "==> sbom"),
             ("cyclonedx_py", "STUB_CYCLONEDX_PY_EXIT", "sbom failed", "==> shell syntax"),
         )
@@ -437,11 +445,56 @@ class CheckScriptTests(unittest.TestCase):
         for name in DEV_MODULES:
             self.install_module(name)
         for name, variable, message, later in cases:
-            with self.subTest(tool=name):
+            with self.subTest(tool=name, variable=variable):
                 result = self.run_check({variable: "1"})
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
                 self.assertNotIn(later, result.stdout)
+
+    def test_missing_ruff_fails_format_stage_when_lint_is_skipped(self) -> None:
+        # Both ruff stages use missing_tool, so neither silently passes.
+        self.add_shim("gitleaks")
+        self.install_module("coverage")
+        script = self.fixture / "scripts" / "check.sh"
+        text = script.read_text()
+        self.assertIn("missing_tool ruff lint", text)
+        self.assertIn("missing_tool ruff format", text)
+        script.write_text(text.replace("missing_tool ruff lint", "echo 'lint skipped by test'"))
+        result = self.run_check({"ALLOW_NO_DEV_TOOLS": ""})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("format failed", result.stderr)
+        self.assertIn("ALLOW_NO_DEV_TOOLS=1", result.stderr)
+        self.assertNotIn("==> type check", result.stdout)
+
+    @unittest.skipUnless(importlib.util.find_spec("ruff"), "ruff not installed")
+    def test_real_ruff_format_rejects_unformatted_file(self) -> None:
+        # Use the real ruff of this interpreter: drop its stub and put its
+        # site-packages after the stubs (the python3 symlink does not see a
+        # virtual environment's packages). The other dev tools stay missing.
+        self.add_shim("gitleaks")
+        shutil.rmtree(self.modules / "ruff")
+        # copyfile drops the mode, and real ruff flags a shebang on a
+        # non-executable file.
+        os.chmod(self.fixture / "scripts" / "check_sbom.py", 0o755)
+        # The repository's ruff settings, so the copied scripts lint clean.
+        ruff_settings = (REPO / "pyproject.toml").read_text().split("[tool.ruff]", 1)[1].split("[tool.mypy]", 1)[0]
+        with (self.fixture / "pyproject.toml").open("a") as handle:
+            handle.write("\n[tool.ruff]" + ruff_settings)
+        spec = importlib.util.find_spec("ruff")
+        assert spec is not None and spec.submodule_search_locations is not None
+        site = str(pathlib.Path(list(spec.submodule_search_locations)[0]).parent)
+        env = {"PYTHONPATH": os.pathsep.join([str(self.modules), site])}
+        result = self.run_check(env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("ruff not installed", result.stdout)
+        self.assert_in_order(result.stdout, ["==> lint", "==> format", "==> type check"])
+
+        (self.fixture / "src" / "fixmod" / "extra.py").write_text("x  =  {'a':1}\n")
+        result = self.run_check(env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("format failed", result.stderr)
+        self.assertIn("extra.py", result.stdout + result.stderr)
+        self.assertNotIn("==> type check", result.stdout)
 
     def test_sbom_is_written_and_validated(self) -> None:
         self.add_shim("gitleaks")

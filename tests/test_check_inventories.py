@@ -33,8 +33,7 @@ def shown(path: object) -> str:
     """
     parts = Path(str(path)).parts
     masked = [
-        REDACTED if index > 0 and parts[index - 1].lower() in ("users", "home") else part
-        for index, part in enumerate(parts)
+        REDACTED if index > 0 and parts[index - 1].lower() in ("users", "home") else part for index, part in enumerate(parts)
     ]
     return masked[0] + "/".join(masked[1:])
 
@@ -143,8 +142,14 @@ class CheckInventoriesTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(
             self.locations(findings),
-            {("/a/0/header", CREDENTIAL), ("/b/c/d", CREDENTIAL), ("/e", CREDENTIAL), ("/f", CREDENTIAL),
-             ("/g", CREDENTIAL), ("/h", CREDENTIAL)},
+            {
+                ("/a/0/header", CREDENTIAL),
+                ("/b/c/d", CREDENTIAL),
+                ("/e", CREDENTIAL),
+                ("/f", CREDENTIAL),
+                ("/g", CREDENTIAL),
+                ("/h", CREDENTIAL),
+            },
         )
         self.assertNoLeak(secrets["bearer"].split()[1], stdout, stderr)
         self.assertNoLeak(secrets["openai"], stdout, stderr)
@@ -422,18 +427,19 @@ class CheckInventoriesTests(unittest.TestCase):
 
     def test_default_discovery_in_disposable_repository(self) -> None:
         repo = self.dir / "repo"
-        shutil.copytree(REPO_ROOT / "src" / "agent_platform", repo / "src" / "agent_platform",
-                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(
+            REPO_ROOT / "src" / "agent_platform", repo / "src" / "agent_platform", ignore=shutil.ignore_patterns("__pycache__")
+        )
         (repo / "scripts").mkdir(parents=True)
         shutil.copy2(CHECKER, repo / "scripts" / "check_inventories.py")
         shutil.copytree(REPO_ROOT / "schemas", repo / "schemas")
         inventories = repo / "inventories"
         (inventories / "deep" / "deeper").mkdir(parents=True)
         (inventories / "a.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "ok": True}), encoding="utf-8")
-        (inventories / "deep" / "deeper" / "b.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "token": "v"}),
-                                                                encoding="utf-8")
-        (inventories / "deep" / "c.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "tokens": [openai_key()]}),
-                                                     encoding="utf-8")
+        (inventories / "deep" / "deeper" / "b.json").write_text(json.dumps({**EVIDENCE_ENVELOPE, "token": "v"}), encoding="utf-8")
+        (inventories / "deep" / "c.json").write_text(
+            json.dumps({**EVIDENCE_ENVELOPE, "tokens": [openai_key()]}), encoding="utf-8"
+        )
         (inventories / "notes.txt").write_text("sk-ignored", encoding="utf-8")
         (repo / "outside.json").write_text(json.dumps({"token": "v"}), encoding="utf-8")
         before = {path: path.read_bytes() for path in repo.rglob("*") if path.is_file()}
