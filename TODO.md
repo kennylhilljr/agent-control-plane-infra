@@ -19,7 +19,8 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
 - [x] **AUTO** Capture OpenClaw agents, bindings, jobs, plugins, devices, and version.
 - [x] **AUTO** Capture ECC installation state for Claude, Codex, and Kimi.
 - [x] **AUTO** Capture Git state for Agent-Engineers and pilot repositories.
-- [ ] **APPROVAL** Checkpoint partial `my-research-mcp-server` modernization work. Issues #55, #56.
+- [~] **APPROVAL** Checkpoint partial `my-research-mcp-server` modernization work. Issues #55, #56.
+  2026-12-17: approved (#55). The checkpoint itself is #56.
 - [x] **AUTO** Back up OpenClaw configuration, state databases, and job definitions.
   Verified checkpoint: `/Users/bkh223/AgentPlatformBackups/openclaw-20260924T052012.596577Z`.
 - [x] **AUTO** Validate backup checksums and disposable restore.
@@ -116,8 +117,10 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   Resolved by operator decision 2026-10-18: OpenRouter is parked, not certified. The adapter stays in the code, gated off by policy (`policy_not_approved`); the key was removed from the Keychain. Reopen by approving pinned models and a data policy.
 - [x] **MANUAL** Configure Kimi credential.
   Stored in the macOS Keychain 2026-10-18 (account recharged by the operator). Certified on `kimi-k2.7-code`; the probe sends no temperature (`kimi-k3` accepts only 1).
-- [ ] **AUTO** Benchmark Kimi against Gemini on long-context tasks. Issue #58.
-- [ ] **APPROVAL** Retain or retire Kimi based on benchmark. Issues #59, #60.
+- [x] **AUTO** Benchmark Kimi against Gemini on long-context tasks. Issue #58.
+  2026-12-17: not run and no longer needed; Kimi was retired without a benchmark (#59), so #58 closed as not planned. Marked complete because nothing remains to do.
+- [~] **APPROVAL** Retain or retire Kimi based on benchmark. Issues #59, #60.
+  2026-12-17: decided, retire Kimi (#59). Applying it (routing, config, certification, credential rotation) is #60.
 - [x] **AUTO** Remove Windsurf and Pi from all active inventories and routes.
   Runtime registry, adapters, catalog and certified-record filter reject both in any case; this repo has no routes and its inventory runner list excludes them (Agent-Engineers is legacy, not edited).
 - [x] **AUTO** Disable routine direct OpenAI API coding route.
@@ -211,7 +214,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 
 ## Phase 5 — OpenClaw agents and multiplayer
 
-- [ ] **APPROVAL** Create conductor and specialist agent roster. Issue #62.
+- [~] **APPROVAL** Create conductor and specialist agent roster. Issue #62.
+  2026-12-17: roster approved as recommended (#62), with each agent's spending
+  limit set to last month's actual spend plus 100 percent, reviewed after a
+  month. Implementation is #66 and #67.
 - [ ] **AUTO** Assign isolated state, workspaces, models, and tool scopes. Issue #66.
 - [ ] **AUTO** Configure model fallbacks and spending limits. Issue #67.
 - [ ] **MANUAL** Define human operator identities and roles. Issue #63.
@@ -251,7 +257,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 - [ ] **MANUAL** Rotate migrated credentials. Issue #79.
 - [ ] **AUTO** Verify revoked credentials and absence of active consumers. Issue #80.
 - [ ] **AUTO** Remove Agent-Engineers from routing and documentation. Issue #81.
-- [ ] **APPROVAL** Decide archival retention and eventual deletion date. Issue #82.
+- [x] **APPROVAL** Decide archival retention and eventual deletion date. Issue #82.
+  2026-12-17: keep the archived repository and the local backup read-only for
+  12 months, never delete them automatically; after 12 months the operator
+  decides.
 
 ## Phase 8 — Production readiness
 
@@ -263,9 +272,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   percent, a ruff lint and a strict mypy type check (a missing tool fails
   unless `ALLOW_NO_DEV_TOOLS=1`), and `.github/dependabot.yml` covers GitHub Actions
   and pip. 2026-11-24: `.github/workflows/check.yml` runs that script on
-  pushes and pull requests to `main`. Still open (see `docs/ci.md`): making
-  `check` a required status check on `main`, formatter, diff coverage,
-  dependency vulnerability and SBOM gates.
+  pushes and pull requests to `main`. 2026-12-17: a repository ruleset makes
+  both `check` jobs required status checks on `main` (#89). Still open (see
+  `docs/ci.md`): formatter, diff coverage, dependency vulnerability and SBOM
+  gates.
 - [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
   2026-10-18: launchd agent `local.openclaw-ecc-orchestrator.recertify` runs
@@ -276,7 +286,12 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   protection blocks launchd jobs from `~/Documents`.
 - [ ] **AUTO** Add one application repository at a time. Issue #92.
 - [ ] **APPROVAL** Enable remote/cloud workers after security review. Issues #93, #94.
+  2026-12-17: decided to keep remote/cloud workers off (#94); revisit together
+  with Swarm, under the same conditions as the next item.
 - [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met. Issues #95, #96.
+  2026-12-17: decided to keep Swarm off (#96); revisit only after the
+  reliability target holds for two consecutive milestones, starting with one
+  repository.
 - [ ] **AUTO** Verify all definition-of-done conditions. Issue #97.
 
 ## Backlog (useful, not blocking)
