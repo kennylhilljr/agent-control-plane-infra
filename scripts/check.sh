@@ -49,6 +49,29 @@ else
     missing_tool coverage coverage
 fi
 
+echo "==> coverage gates"
+# Diff coverage (80 percent of changed lines against DIFF_COVERAGE_BASE,
+# default origin/main) and full-suite coverage against coverage-baseline.json.
+if [ ! -f scripts/coverage_gate.py ]; then
+    echo "scripts/coverage_gate.py not present; skipping"
+elif have_module coverage; then
+    report=$(mktemp "${TMPDIR:-/tmp}/coverage-gate.XXXXXX") || fail "coverage gates"
+    # Remove the report on any exit, including an interrupt.
+    trap 'rm -f "$report"' EXIT
+    trap 'exit 1' HUP INT TERM
+    if ! python3 -m coverage json -q -o "$report"; then
+        rm -f "$report"
+        fail "coverage gates"
+    fi
+    status=0
+    python3 scripts/coverage_gate.py "$report" --base "${DIFF_COVERAGE_BASE:-origin/main}" || status=$?
+    rm -f "$report"
+    trap - EXIT HUP INT TERM
+    [ "$status" -eq 0 ] || fail "coverage gates"
+else
+    missing_tool coverage "coverage gates"
+fi
+
 echo "==> lint"
 if have_module ruff; then
     python3 -m ruff check . || fail "lint"
