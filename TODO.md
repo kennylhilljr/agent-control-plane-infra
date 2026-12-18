@@ -10,13 +10,16 @@ Legend:
 - **APPROVAL** automated after an operator confirmation
 - **MANUAL** requires operator action
 
+Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
+#98. Issues labelled `bot:needs-kenny` are operator decisions or actions.
+
 ## Phase 0 — Preserve and inventory
 
 - [x] **AUTO** Create sanitized host, runner, provider, plugin, and model inventory.
 - [x] **AUTO** Capture OpenClaw agents, bindings, jobs, plugins, devices, and version.
 - [x] **AUTO** Capture ECC installation state for Claude, Codex, and Kimi.
 - [x] **AUTO** Capture Git state for Agent-Engineers and pilot repositories.
-- [ ] **APPROVAL** Checkpoint partial `my-research-mcp-server` modernization work.
+- [ ] **APPROVAL** Checkpoint partial `my-research-mcp-server` modernization work. Issues #55, #56.
 - [x] **AUTO** Back up OpenClaw configuration, state databases, and job definitions.
   Verified checkpoint: `/Users/bkh223/AgentPlatformBackups/openclaw-20260924T052012.596577Z`.
 - [x] **AUTO** Validate backup checksums and disposable restore.
@@ -34,7 +37,7 @@ Legend:
   passphrases, cookies, bearer values and plural/camelCase secret names while
   keeping secret counts and token usage. Does not resolve the Agent-Engineers
   credential triage below.
-- [!] **AUTO** Scan reports and repositories for committed secrets.
+- [!] **AUTO** Scan reports and repositories for committed secrets. Issue #57.
   Blocked on credential triage: the three new/current repositories pass, but
   Agent-Engineers contains 23 findings. Its ignored `.env`, generated `.env`,
   and generated private key are not Git-tracked but may be live credentials;
@@ -73,7 +76,9 @@ Legend:
 - [x] **AUTO** Verify Codex plugin inventory and ECC audit.
   Plugin list shows exactly one enabled `ecc@ecc` 2.2.2. Codex has no plugin
   audit command and ECC doctor does not cover native plugins; no audit pass claimed.
-- [ ] **MANUAL** Add Kimi credential to approved secret storage.
+- [x] **MANUAL** Add Kimi credential to approved secret storage.
+  Done 2026-10-18 under Phase 3 ("Configure Kimi credential"): stored in the
+  macOS Keychain and loaded only through `bin/with-keychain-secrets`.
 - [x] **APPROVAL** Install ECC project surface for Kimi if retained.
   `openclaw-ecc-orchestrator/.kimi-code`, `ecc-universal` 2.2.1, profile `core`;
   hooks skipped by the adapter. ECC doctor for the kimi target: 1 ok, 0 issues.
@@ -99,20 +104,20 @@ Legend:
 - [x] **AUTO** Repair global Codex CLI or install stable wrapper.
   Installed official `@openai/codex@alpha` (`0.158.0-alpha.7`) in the default
   Node 24 prefix; ChatGPT login and native plugin discovery verified.
-- [~] **AUTO** Certify Codex read/edit/test/commit/review/cancel workflow.
+- [~] **AUTO** Certify Codex read/edit/test/commit/review/cancel workflow. Issue #61.
   Certified 2026-09-24 (expires 2026-10-01): codex-cli 0.158.0-alpha.7, `gpt-6-luna` from the live catalog, all 7 checks pass incl. failing-unittest fix, commit and process-group cancel; the review role is not yet exercised. Recertified 2026-09-25 (expires 2026-10-02) with the event triggered cancel check (`inventories/runner-certification-2026-09-25.json`). Recertified 2026-10-18 (expires 2026-10-25), `inventories/runner-certification-2026-10-18.json`.
 - [x] **AUTO** Certify Gemini API worker; decide whether CLI auth adds value.
   Certified 2026-10-18 on `gemini-3.5-flash-lite` (live catalog, 46 models), `inventories/runner-certification-2026-10-18.json`. Needed a log inspection fix: Gemini's opaque `thoughtSignature` no longer counts as a leaked secret. CLI auth not pursued; the API worker is sufficient.
 - [x] **AUTO** Replace retired Groq model with dynamic discovery.
   2026-10-18: live selection picked `openai/gpt-oss-20b` from 11 listed models by pattern (patterns updated; the old `instant`/8b models are gone). Groq's edge required a named User-Agent (HTTP 403, error 1010, before the fix).
-- [~] **AUTO** Certify Groq low-cost task and review roles.
+- [~] **AUTO** Certify Groq low-cost task and review roles. Issue #61.
   Low-cost task certified 2026-10-18 on `openai/gpt-oss-20b` (free tier; probe budget raised to 512 tokens for this reasoning model), `inventories/runner-certification-2026-10-18.json`. Review role not yet exercised.
 - [x] **AUTO** Certify OpenRouter approved fallback models and data policy.
   Resolved by operator decision 2026-10-18: OpenRouter is parked, not certified. The adapter stays in the code, gated off by policy (`policy_not_approved`); the key was removed from the Keychain. Reopen by approving pinned models and a data policy.
 - [x] **MANUAL** Configure Kimi credential.
   Stored in the macOS Keychain 2026-10-18 (account recharged by the operator). Certified on `kimi-k2.7-code`; the probe sends no temperature (`kimi-k3` accepts only 1).
-- [ ] **AUTO** Benchmark Kimi against Gemini on long-context tasks.
-- [ ] **APPROVAL** Retain or retire Kimi based on benchmark.
+- [ ] **AUTO** Benchmark Kimi against Gemini on long-context tasks. Issue #58.
+- [ ] **APPROVAL** Retain or retire Kimi based on benchmark. Issues #59, #60.
 - [x] **AUTO** Remove Windsurf and Pi from all active inventories and routes.
   Runtime registry, adapters, catalog and certified-record filter reject both in any case; this repo has no routes and its inventory runner list excludes them (Agent-Engineers is legacy, not edited).
 - [x] **AUTO** Disable routine direct OpenAI API coding route.
@@ -206,14 +211,14 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 
 ## Phase 5 — OpenClaw agents and multiplayer
 
-- [ ] **APPROVAL** Create conductor and specialist agent roster.
-- [ ] **AUTO** Assign isolated state, workspaces, models, and tool scopes.
-- [ ] **AUTO** Configure model fallbacks and spending limits.
-- [ ] **MANUAL** Define human operator identities and roles.
-- [ ] **MANUAL** Assign approval rights for secrets, destructive operations, and merges.
-- [ ] **AUTO** Verify ownership, presence, assignment, and audit events.
-- [ ] **AUTO** Verify users cannot access unintended agents or credentials.
-- [ ] **APPROVAL** Configure secure remote access if needed.
+- [ ] **APPROVAL** Create conductor and specialist agent roster. Issue #62.
+- [ ] **AUTO** Assign isolated state, workspaces, models, and tool scopes. Issue #66.
+- [ ] **AUTO** Configure model fallbacks and spending limits. Issue #67.
+- [ ] **MANUAL** Define human operator identities and roles. Issue #63.
+- [ ] **MANUAL** Assign approval rights for secrets, destructive operations, and merges. Issue #64.
+- [ ] **AUTO** Verify ownership, presence, assignment, and audit events. Issue #68.
+- [ ] **AUTO** Verify users cannot access unintended agents or credentials. Issue #69.
+- [ ] **APPROVAL** Configure secure remote access if needed. Issue #65.
 
 ## Phase 6 — Pilot
 
@@ -230,27 +235,27 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   with the orchestrator's schemas and classifier; runbook
   `.orchestration/PILOT-M0.md`). HomeSentinel v2 M0 stays ready to run next.
   Not yet committed in the new repository.
-- [ ] **APPROVAL** Dispatch three independent pilot work units.
-- [ ] **AUTO** Verify isolated worktrees and non-overlapping scope.
-- [ ] **AUTO** Run required tests and independent reviews.
-- [ ] **APPROVAL** Merge pilot units sequentially.
-- [ ] **AUTO** Publish time, cost, quality, escalation, and intervention report.
-- [ ] **APPROVAL** Approve platform corrections and wider rollout.
+- [ ] **APPROVAL** Dispatch three independent pilot work units. Issue #70.
+- [ ] **AUTO** Verify isolated worktrees and non-overlapping scope. Issue #70.
+- [ ] **AUTO** Run required tests and independent reviews. Issue #70.
+- [ ] **APPROVAL** Merge pilot units sequentially. Issue #70.
+- [ ] **AUTO** Publish time, cost, quality, escalation, and intervention report. Issue #71.
+- [ ] **APPROVAL** Approve platform corrections and wider rollout. Issue #72.
 
 ## Phase 7 — Retire Agent-Engineers
 
-- [ ] **AUTO** Export routing, audit, budget, and useful prompt concepts.
-- [ ] **AUTO** Produce active-dependency report.
-- [ ] **APPROVAL** Tag and archive Agent-Engineers.
-- [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations.
-- [ ] **MANUAL** Rotate migrated credentials.
-- [ ] **AUTO** Verify revoked credentials and absence of active consumers.
-- [ ] **AUTO** Remove Agent-Engineers from routing and documentation.
-- [ ] **APPROVAL** Decide archival retention and eventual deletion date.
+- [ ] **AUTO** Export routing, audit, budget, and useful prompt concepts. Issue #73.
+- [ ] **AUTO** Produce active-dependency report. Issue #74.
+- [ ] **APPROVAL** Tag and archive Agent-Engineers. Issues #75, #76.
+- [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations. Issues #77, #78.
+- [ ] **MANUAL** Rotate migrated credentials. Issue #79.
+- [ ] **AUTO** Verify revoked credentials and absence of active consumers. Issue #80.
+- [ ] **AUTO** Remove Agent-Engineers from routing and documentation. Issue #81.
+- [ ] **APPROVAL** Decide archival retention and eventual deletion date. Issue #82.
 
 ## Phase 8 — Production readiness
 
-- [ ] **AUTO** Add CI, coverage, lint, type, security, secret, and SBOM gates.
+- [ ] **AUTO** Add CI, coverage, lint, type, security, secret, and SBOM gates. Issues #83, #84, #85, #86, #87, #88, #89.
   2026-11-12: the local check script `scripts/check.sh` (unit tests, shell
   syntax, inventory validator, gitleaks) and the opt-in pre-push hook in
   `githooks/` landed, and `AGENTS.md` names the script as the single check
@@ -261,7 +266,7 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   pushes and pull requests to `main`. Still open (see `docs/ci.md`): making
   `check` a required status check on `main`, formatter, diff coverage,
   dependency vulnerability and SBOM gates.
-- [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks.
+- [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
   2026-10-18: launchd agent `local.openclaw-ecc-orchestrator.recertify` runs
   `bin/recertify-weekly` Sundays 09:00 (certification lasts 7 days; each run
@@ -269,10 +274,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   run passed with the gate met. Jobs run from a git worktree at
   `~/.local/share/openclaw-ecc-orchestrator/runtime`, because macOS privacy
   protection blocks launchd jobs from `~/Documents`.
-- [ ] **AUTO** Add one application repository at a time.
-- [ ] **APPROVAL** Enable remote/cloud workers after security review.
-- [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met.
-- [ ] **AUTO** Verify all definition-of-done conditions.
+- [ ] **AUTO** Add one application repository at a time. Issue #92.
+- [ ] **APPROVAL** Enable remote/cloud workers after security review. Issues #93, #94.
+- [ ] **APPROVAL** Enable experimental Swarm only after DAG reliability target is met. Issues #95, #96.
+- [ ] **AUTO** Verify all definition-of-done conditions. Issue #97.
 
 ## Backlog (useful, not blocking)
 
