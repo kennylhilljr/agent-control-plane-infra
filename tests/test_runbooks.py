@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNBOOKS = ROOT / "docs" / "runbooks"
 OPERATOR = RUNBOOKS / "operator.md"
 INCIDENT = RUNBOOKS / "incident.md"
+PROCEDURES = tuple(RUNBOOKS / name for name in ("backup.md", "restore.md", "upgrade.md"))
+ALL_RUNBOOKS = (OPERATOR, INCIDENT, *PROCEDURES)
 INCIDENTS = (
     "Leaked secret",
     "Runaway cost",
@@ -50,6 +52,20 @@ class RunbookTests(unittest.TestCase):
         self.assertIn("(docs/runbooks/operator.md)", readme)
         self.assertIn("(docs/runbooks/incident.md)", readme)
 
+    def test_readme_links_procedure_runbooks(self) -> None:
+        """RUNBOOK-07: README.md links the backup, restore and upgrade runbooks."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for doc in PROCEDURES:
+            self.assertIn(f"(docs/runbooks/{doc.name})", readme)
+
+    def test_procedure_runbooks_have_dry_run_checks_and_rollback(self) -> None:
+        """RUNBOOK-08: each procedure runbook names prerequisites, a dry run, checks and a rollback."""
+        for doc in PROCEDURES:
+            headings = re.findall(r"^#{2,3} (.+)$", doc.read_text(encoding="utf-8"), flags=re.M)
+            text = " ".join(headings).lower()
+            for word in ("prerequisites", "dry run", "check", "rollback"):
+                self.assertIn(word, text, f"{doc.name}: {word}")
+
     def test_operator_runbook_sections(self) -> None:
         """RUNBOOK-02: the operator runbook covers roles, approvals, daily checks, recertification and alerts."""
         self.assertEqual(tuple(h2_sections(self.operator)), OPERATOR_SECTIONS)
@@ -81,13 +97,13 @@ class RunbookTests(unittest.TestCase):
 
     def test_relative_links_resolve(self) -> None:
         """RUNBOOK-05: relative Markdown links in the runbooks point at files that exist."""
-        for doc in (OPERATOR, INCIDENT):
+        for doc in ALL_RUNBOOKS:
             for target in re.findall(r"\]\(([^)#:]+)\)", doc.read_text(encoding="utf-8")):
                 self.assertTrue((doc.parent / target).exists(), f"{doc.name}: {target}")
 
     def test_no_personal_details(self) -> None:
         """RUNBOOK-06: the public runbooks name roles only: no home paths, emails or @handles."""
-        for doc in (OPERATOR, INCIDENT):
+        for doc in ALL_RUNBOOKS:
             text = doc.read_text(encoding="utf-8")
             self.assertIsNone(re.search(r"/(?:Users|home)/\w", text), doc.name)
             self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.\w", text), doc.name)

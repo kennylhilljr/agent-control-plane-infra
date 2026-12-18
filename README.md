@@ -201,7 +201,7 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 - [`docs/runbooks/incident.md`](docs/runbooks/incident.md): leaked secret, runaway cost, Gateway down, bad merge and stuck run, each with detection, first action, who approves and rollback.
 - [`docs/runbooks/backup.md`](docs/runbooks/backup.md): quiesce the Gateway, create and check a checkpoint, and record it.
 - [`docs/runbooks/restore.md`](docs/runbooks/restore.md): verify a checkpoint, restore it into a new empty folder, check it with an isolated Gateway, and promote it with operator approval.
-- [`docs/runbooks/upgrade.md`](docs/runbooks/upgrade.md): OpenClaw upgrade with preflight, backup, upgrade to an approved version, verify the Phase 1 gate, record evidence, and roll back.
+- [`docs/runbooks/upgrade.md`](docs/runbooks/upgrade.md): OpenClaw upgrade: preflight, backup, upgrade to an approved version, Phase 1 gate checks, evidence and rollback.
 
 ## Repository layout
 

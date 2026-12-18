@@ -232,7 +232,7 @@ Only with the operator's explicit approval for this checkpoint, and only after s
 
 OpenClaw's restore notes apply here too: a restore is time travel. Channels with ratchet state (WhatsApp in particular) may need relinking, pending approvals and delivery state roll back, and plugin `node_modules` trees may need `openclaw plugins update <id>`.
 
-### Rolling back a promotion
+### Rollback: undo a promotion
 
 If step 7.5 fails, stop the Gateway, move the restored tree aside and the original back, and start again:
 
