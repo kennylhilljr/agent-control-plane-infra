@@ -12,7 +12,7 @@ Before changing code, the CLI, `MIGRATION_SPEC.md` or the safety rules below, re
 - `src/agent_platform/backup.py` holds `BackupManager`.
 - `src/agent_platform/schema.py` is a standard-library validator for the JSON Schema subset used by `schemas/`.
 - `schemas/` holds the JSON Schemas for inventory output, backup manifests and other committed evidence.
-- `tests/` has `unittest` test cases for inventory and backup.
+- `tests/` has `unittest` test cases for inventory and backup; `tests/adversarial/` holds the table-driven dry-run no-mutation and adversarial tests (MIGRATION_SPEC section 12).
 - `inventories/` stores sanitized evidence JSON that is committed to Git.
 
 ## Setup

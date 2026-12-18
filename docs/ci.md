@@ -14,6 +14,17 @@ git config core.hooksPath githooks
 
 `.github/dependabot.yml` asks Dependabot for weekly update PRs for the pinned GitHub Actions and for the pip extras in `pyproject.toml`.
 
+## Dry-run and adversarial tests
+
+The unit test stage also runs the MIGRATION_SPEC section 12 safety tests in `tests/adversarial/`, so `python3 -m unittest discover -s tests` and `scripts/check.sh` include them. They are table-driven and work only in temporary folders:
+
+- `test_dry_run_no_mutation.py` hashes a temporary source tree, destination, staging folder and `TMPDIR` before and after `backup --dry-run` (through `BackupManager` and through the CLI, encrypted and unencrypted, including refused runs) and asserts that no entry was created, deleted, written, chmodded or touched.
+- `test_archive_members.py` feeds `verify_archive` archives with absolute and `..` member names and with symlink, hard link, device and FIFO members, and asserts each is rejected before anything is extracted.
+- `test_command_injection.py` passes shell metacharacters, substitutions, redirects and option-shaped strings through `run_command` and asserts they reach the child verbatim and never reach a shell.
+- `test_secret_leakage.py` asserts that credential values under sensitive keys, metadata-suffix bypass attempts and URL userinfo or query values do not survive `redact`, and that `scripts/check_inventories.py` flags credential values and masks credential-shaped file, folder and member names without printing them.
+
+Section 12 also asks for property-based generation of these inputs; that is not added yet.
+
 ## Workflow
 
 `.github/workflows/check.yml` runs `sh scripts/check.sh` on every push to `main` and every pull request against `main`, on Ubuntu with Python 3.11 and 3.13. It installs the dev tools with `python -m pip install -e ".[dev]"` so the coverage, lint and type stages run instead of failing on a missing module. The workflow token is read-only (`permissions: contents: read`), checkout does not keep the token in the clone (`persist-credentials: false`), and each action is pinned to a full commit SHA with the release tag in a comment. The workflow downloads gitleaks v8.21.2, checks the archive's SHA-256 before extracting it, and deletes the archive before the scan. `tests/test_docs_ci.py` checks these properties, so a change to the workflow that drops one fails the unit tests.
@@ -38,6 +49,4 @@ This issue defers the following gates from MIGRATION_SPEC section 12. Each one n
 - non-decreasing full-suite coverage
 - formatter (lint and type checking now run in `scripts/check.sh`)
 - schema validation for handoffs and task files (in `openclaw-ecc-orchestrator`; inventory output and backup manifests are validated here, see above)
-- dry-run no-mutation tests that prove a dry run leaves state untouched
-- adversarial tests under `tests/adversarial/`
 - secret scanning of CI logs and artifacts

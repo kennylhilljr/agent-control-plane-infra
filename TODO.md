@@ -278,7 +278,9 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   `build/sbom.cdx.json` and checks it lists the package and its extras (#85).
   `scripts/check_inventories.py` validates committed evidence against JSON
   Schemas in `schemas/` for inventory output, backup manifests and other
-  evidence (#88). Still open (see `docs/ci.md`): formatter, diff coverage,
+  evidence (#88). 2026-12-18: dry-run no-mutation and adversarial tests under
+  `tests/adversarial/` run in the unit test stage (#87). Still open (see
+  `docs/ci.md`): property-based input generation, formatter, diff coverage,
   dependency vulnerability gates and uploading the SBOM as a CI artifact.
 - [ ] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
 - [x] **AUTO** Schedule recurring runner doctor and model-catalog refresh.
