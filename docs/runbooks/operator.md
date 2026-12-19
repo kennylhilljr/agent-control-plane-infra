@@ -59,8 +59,9 @@ Orchestrator merge-queue merges follow this same table (owner decision of
 `merge_approval: agents`, agents may approve only a low-risk merge whose CI
 is green. Every other merge needs an owner approval. Where the per-repository
 setting in `docs/specs/TEAM-DELIVERY-v7.md` would allow more, this table
-takes precedence. Agent approvals of the Phase 6 pilot merges count under
-this rule.
+takes precedence. For a milestone gate, agent merge approval counts only
+with the owner's plan approval and milestone acceptance. Agent approvals of
+the Phase 6 pilot merges count under this rule.
 
 How to decide an orchestrator approval:
 

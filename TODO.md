@@ -322,8 +322,9 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   (`rm-m0b`, `rm-m0f`, `rm-m1f`), but agents decided every merge approval,
   with no owner approval record, and `main` took commits outside the queue
   during `rm-m0b` (1) and `rm-m0f` (6). Follow-up: #126.
-  2026-12-19, owner decision (#126): agent merge approval meets this gate
-  for low-risk merges with green CI, as #64 allows, and the decision
+  2026-12-19, owner decision (#126): agent merge approval, together with
+  owner plan approval and milestone acceptance, meets this gate for
+  low-risk merges with green CI, as #64 allows, and the decision
   counts retroactively for `rm-m0b`, `rm-m0f` and `rm-m1f`. None of the
   out-of-queue commits is a pilot unit (one `AGENTS.md` edit in `rm-m0b`;
   README, license and merge commits in `rm-m0f`). Before `[x]`, still to do:
