@@ -103,6 +103,16 @@ class RunnerReviewCertificationTests(unittest.TestCase):
                 self.assertIn("discount", findings[0]["description"].lower())
                 self.assertIn("price", findings[0]["description"].lower())
 
+    def test_definition_of_done_rows_3_and_4(self) -> None:
+        text = (REPO_ROOT / "docs" / "definition-of-done.md").read_text(encoding="utf-8")
+        for number in ("3", "4"):
+            rows = [line for line in text.splitlines() if line.startswith(f"| {number} |")]
+            self.assertEqual(len(rows), 1)
+            self.assertIn("| met |", rows[0])
+            self.assertIn(REPORT, rows[0])
+            self.assertNotIn("unexercised", rows[0])
+            self.assertTrue(rows[0].endswith("| none |"), rows[0])
+
 
 if __name__ == "__main__":
     unittest.main()
