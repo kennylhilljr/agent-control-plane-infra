@@ -73,9 +73,13 @@ Required decisions/actions:
    2026-10-02), all 7 checks pass; evidence
    `inventories/runner-certification-2026-09-25.json`. No action left.
 7. Done 2026-10-18: `GEMINI_API_KEY`, `GROQ_API_KEY` (free tier) and
-   `MOONSHOT_API_KEY` are stored in the macOS login Keychain and loaded only
+   `MOONSHOT_API_KEY` were stored in the macOS login Keychain and loaded only
    into the orchestrator command by `bin/with-keychain-secrets`. Phase 3 gate
-   met; evidence `inventories/runner-certification-2026-10-18.json`.
+   met; evidence `inventories/runner-certification-2026-10-18.json`. Since
+   Kimi's retirement (#60) the wrapper no longer loads `MOONSHOT_API_KEY`
+   (of these three it loads `GEMINI_API_KEY` and `GROQ_API_KEY`); the
+   `MOONSHOT_API_KEY` Keychain item remains until Kenny revokes it (Provider
+   retention decisions item 3).
 8. Certifications expire after 7 days; the weekly launchd job reruns them
    (Claude Code 2.1.281 or newer must be first on PATH). To run by hand:
    `PYTHONPATH=src bin/with-keychain-secrets python3 -m openclaw_ecc_orchestrator.runners.certify --runners claude,codex,gemini,groq --out <dir>`
