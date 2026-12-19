@@ -12,7 +12,7 @@ Status values: **met** (evidence exists and still holds today), **partly**
 (some of the condition holds, the rest has an open issue), **not met** (the
 work has not been done or cannot be shown).
 
-| # | Condition (section 16) | Status | Evidence checked on 2026-12-18 | Blocking issues |
+| # | Condition (section 16) | Status | Evidence checked on 2026-12-18 (row 5 on 2026-12-19) | Blocking issues |
 |---|---|---|---|---|
 | 1 | OpenClaw runs a verified OpenClaw 2.0+ release with tested rollback | partly | The Gateway reports `OpenClaw 2026.11.3`. Its validation (`inventories/openclaw-2026.11.3-validation.json`, 2026-12-18) records result `fail`: the native rollback rehearsal passed (1747 entries restored to a fresh staging directory), but the CLI and service layouts differ, `openclaw doctor --lint` exits 1, security audit warnings grew from 1 to 6, and some step 5 checks were not run. The last passing validation is for `2026.9.6` (`inventories/openclaw-2026.9.6-validation.json`). | #117 |
 | 2 | ECC is installed exactly once in each selected native harness | partly | `inventories/ecc-2.2.2-verification.json`: Codex has one enabled `ecc@ecc` 2.2.2; Kimi was retired (#59). Today `claude plugin list` shows `ecc@ecc` 2.2.2 enabled at both `user` and `project` scope, which contradicts the Phase 2 record in `TODO.md` (one install, `user` scope) and needs a check that it is one install and not two. | #118 |

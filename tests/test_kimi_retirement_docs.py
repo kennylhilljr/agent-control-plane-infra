@@ -99,6 +99,10 @@ class KimiRetirementDocsTests(unittest.TestCase):
         self.assertIn("runner-certification-2026-12-19.json", rows[0])
         self.assertTrue(rows[0].endswith("| none |"), rows[0])
         self.assertIn("4 of 15 conditions are\nmet, 3 are partly met", text)
+        ledger = item(
+            section(self.todo, "Phase 8 — Production readiness"), "- [~] **AUTO** Verify all definition-of-done conditions."
+        )
+        self.assertIn("now 4 met, 3 partly, 8 not met", ledger)
 
     def test_evidence_matches_runner_set(self) -> None:
         data = json.loads(EVIDENCE.read_text(encoding="utf-8"))
