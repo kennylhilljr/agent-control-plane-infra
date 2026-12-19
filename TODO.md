@@ -159,8 +159,13 @@ Open items in phases 0-8 link their GitHub issues; the roadmap tracker is
   Stored in the macOS Keychain 2026-10-18 (account recharged by the operator). Certified on `kimi-k2.7-code`; the probe sends no temperature (`kimi-k3` accepts only 1).
 - [x] **AUTO** Benchmark Kimi against Gemini on long-context tasks. Issue #58.
   2026-12-17: not run and no longer needed; Kimi was retired without a benchmark (#59), so #58 closed as not planned. Marked complete because nothing remains to do.
-- [~] **APPROVAL** Retain or retire Kimi based on benchmark. Issues #59, #60.
-  2026-12-17: decided, retire Kimi (#59). Applying it (routing, config, certification, credential rotation) is #60.
+- [x] **APPROVAL** Retain or retire Kimi based on benchmark. Issues #59, #60.
+  2026-12-17: decided, retire Kimi without waiting for the benchmark (https://github.com/kennylhilljr/agent-control-plane-infra/issues/59#issuecomment-7825985082).
+  Applied 2026-12-19 (#60): the orchestrator rejects `kimi` in routing, author and reviewer sets, certification and
+  probes, and `bin/with-keychain-secrets` no longer loads `MOONSHOT_API_KEY` (https://github.com/kennylhilljr/openclaw-ecc-orchestrator/pull/91, `bee4298`, closes
+  openclaw-ecc-orchestrator#84); `.kimi-code` was moved, not deleted, to the backup root (https://github.com/kennylhilljr/agent-control-plane-infra/issues/60#issuecomment-7861361704, #101); the first
+  recertification without Kimi met the gate on claude, codex, gemini and groq (https://github.com/kennylhilljr/agent-control-plane-infra/issues/60#issuecomment-7861363732, #102,
+  `inventories/runner-certification-2026-12-19.json`). Kenny still revokes the key (USER_ACTIONS.md).
 - [x] **AUTO** Remove Windsurf and Pi from all active inventories and routes.
   Runtime registry, adapters, catalog and certified-record filter reject both in any case; this repo has no routes and its inventory runner list excludes them (Agent-Engineers is legacy, not edited).
 - [x] **AUTO** Disable routine direct OpenAI API coding route.
@@ -180,7 +185,7 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 - [x] **AUTO** Implement worktree creation, ownership, and safe cleanup.
   `worktrees/`: refuses unique work unless bundled; shared git state guard.
 - [~] **AUTO** Implement native runner adapters.
-  Probe adapters exist for Claude, Codex, Gemini, Groq, OpenRouter, Kimi;
+  Probe adapters exist for Claude, Codex, Gemini, Groq, OpenRouter (Kimi's was removed when it was retired, #60);
   live invocation flags are unconfirmed until Phase 3 certification runs.
 - [~] **AUTO** Implement dynamic model discovery and readiness probes.
   Implemented and tested with fakes; no live catalog refresh has run yet.
@@ -401,7 +406,7 @@ Recorded 2026-10-18. Each item has value but none blocks the pilot;
   failing closed; update the isolated gateway test, which expects the refusal.
 - [ ] **AUTO** ECC tab: a Runners section showing certification status,
   expiry and model per runner from the latest recertification summary.
-- [ ] **AUTO** API worker so Gemini, Groq and Kimi can author units: turn the
+- [ ] **AUTO** API worker so Gemini and Groq can author units: turn the
   model's output into a scoped commit in the unit worktree (today dispatch
   launches only the Claude and Codex coding CLIs).
 - [x] **AUTO** Agent team delivery loop, built 2026-10-19 in openclaw-ecc-orchestrator
