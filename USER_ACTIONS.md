@@ -47,8 +47,9 @@ the Kimi adapter does not support them). Evidence:
 `inventories/ecc-2.2.2-verification.json`. The standard Claude hook profile may
 modify source files, manage processes, send transcript-derived text to an
 external LLM, probe MCP services, enforce operation policy, and persist
-governance/cost records. The Kimi credential is still required; see
-Credentials below.
+governance/cost records. Kimi was retired (#59, #60): `.kimi-code` was moved to
+the backup root on 2026-12-19, and revoking its key is Kenny's pending action
+under Provider retention decisions item 3.
 
 ## Credentials
 
@@ -72,12 +73,17 @@ Required decisions/actions:
    2026-10-02), all 7 checks pass; evidence
    `inventories/runner-certification-2026-09-25.json`. No action left.
 7. Done 2026-10-18: `GEMINI_API_KEY`, `GROQ_API_KEY` (free tier) and
-   `MOONSHOT_API_KEY` are stored in the macOS login Keychain and loaded only
+   `MOONSHOT_API_KEY` were stored in the macOS login Keychain and loaded only
    into the orchestrator command by `bin/with-keychain-secrets`. Phase 3 gate
-   met; evidence `inventories/runner-certification-2026-10-18.json`.
-8. Certifications expire after 7 days. Rerun before 2026-10-25 (Claude Code
-   2.1.281 or newer must be first on PATH):
-   `PYTHONPATH=src bin/with-keychain-secrets python3 -m openclaw_ecc_orchestrator.runners.certify --runners claude,codex,gemini,groq,kimi --out <dir>`
+   met; evidence `inventories/runner-certification-2026-10-18.json`. Since
+   Kimi's retirement (#60) the wrapper no longer loads `MOONSHOT_API_KEY`
+   (of these three it loads `GEMINI_API_KEY` and `GROQ_API_KEY`); the
+   `MOONSHOT_API_KEY` Keychain item remains until Kenny revokes it (Provider
+   retention decisions item 3).
+8. Certifications expire after 7 days; the weekly launchd job reruns them
+   (Claude Code 2.1.281 or newer must be first on PATH). To run by hand:
+   `PYTHONPATH=src bin/with-keychain-secrets python3 -m openclaw_ecc_orchestrator.runners.certify --runners claude,codex,gemini,groq --out <dir>`
+   Since #60 `bin/with-keychain-secrets` no longer loads `MOONSHOT_API_KEY`.
 9. Three Claude Code installs exist: `~/.local/bin/claude` (2.1.112, first on
    PATH), the nvm copy (2.1.281, certified) and a broken `/usr/local/bin/claude`
    (native binary missing). Keep one, current, first on PATH.
@@ -121,8 +127,13 @@ Required decisions/actions:
 
 1. Retain Claude and Codex as primary coding harnesses.
 2. Retain Gemini and Groq as economical workers.
-3. Done 2026-12-17: retire Kimi, without the benchmark (#59). Applying it is
-   #60.
+3. Done 2026-12-17: retire Kimi, without the benchmark (#59). Applied
+   2026-12-19 (#60): removed from routing, author and reviewer sets,
+   certification and credential loading (https://github.com/kennylhilljr/openclaw-ecc-orchestrator/pull/91); `.kimi-code` archived to the
+   backup root; recertification without Kimi met the gate. **Pending, Kenny
+   only:** revoke `MOONSHOT_API_KEY` at Moonshot and delete its Keychain item.
+   The orchestrator only stopped loading it; the key itself is still valid and
+   no bot touches it.
 4. Approve OpenRouter only as a pinned-model fallback/reviewer with an explicit
    data policy.
 5. Confirm retirement of Windsurf and Pi.
