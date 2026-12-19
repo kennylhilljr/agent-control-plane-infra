@@ -381,8 +381,10 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   `tests/adversarial/` run in the unit test stage (#87). `scripts/check.sh`
   runs `ruff format --check` (#83). `scripts/check.sh` runs a pip-audit
   dependency vulnerability scan of the installed dev and test extras (#84).
-  Still open (see `docs/ci.md`): property-based input generation, diff
-  coverage and uploading the SBOM as a CI artifact.
+  `scripts/check.sh` gained an 80 percent diff coverage gate against
+  `origin/main` and a non-decreasing full-suite coverage gate against
+  `coverage-baseline.json` (#86). Still open (see `docs/ci.md`):
+  property-based input generation and uploading the SBOM as a CI artifact.
 - [x] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
   2026-12-18: all five are in `docs/runbooks/` and linked from `README.md`.
   Operator and incident (#91); backup, restore and upgrade (#90), where the

@@ -68,6 +68,7 @@ MISSING_MODULE = "raise ImportError('stubbed out by test_check_script')\n"
 # the code named in STUB_<MODULE>_EXIT (default 0); "ruff format" uses
 # STUB_RUFF_FORMAT_EXIT instead. The coverage stub's "run"
 # subcommand really runs the module after "-m", so the fixture tests execute,
+# its "json" subcommand writes STUB_COVERAGE_JSON to the "-o" file when set,
 # and only its "report" subcommand uses STUB_COVERAGE_EXIT. The cyclonedx_py
 # stub writes STUB_SBOM_CONTENT to the "-o" path unless STUB_SBOM_SKIP is set.
 STUB_MAIN = (
@@ -81,6 +82,9 @@ STUB_MAIN = (
     "    sys.argv = target\n"
     "    runpy.run_module(target[0], run_name='__main__', alter_sys=True)\n"
     "    raise SystemExit(0)\n"
+    "if name == 'coverage' and args[:1] == ['json'] and os.environ.get('STUB_COVERAGE_JSON'):\n"
+    "    with open(args[args.index('-o') + 1], 'w') as out:\n"
+    "        out.write(os.environ['STUB_COVERAGE_JSON'])\n"
     "if name == 'coverage' and args[:1] != ['report']:\n"
     "    raise SystemExit(0)\n"
     "if name == 'ruff' and args[:1] == ['format']:\n"
@@ -91,6 +95,13 @@ STUB_MAIN = (
     "raise SystemExit(int(os.environ.get('STUB_' + name.upper() + '_EXIT', '0')))\n"
 )
 INVENTORY_SKIP = "scripts/check_inventories.py not present; skipping"
+GIT_ENV = {
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@example.invalid",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@example.invalid",
+    "GIT_CONFIG_NOSYSTEM": "1",
+}
 
 
 def _write_exec(path: pathlib.Path, content: str) -> None:
@@ -588,6 +599,111 @@ class CheckScriptTests(unittest.TestCase):
         lines = (REPO / ".gitignore").read_text().splitlines()
         self.assertIn("build/", lines)
         self.assertNotIn("!" + SBOM_PATH, lines)
+
+    def add_coverage_gate(self, percent: float = 95.0, baseline: float = 90.0) -> dict[str, str]:
+        shutil.copyfile(REPO / "scripts" / "coverage_gate.py", self.fixture / "scripts" / "coverage_gate.py")
+        (self.fixture / "coverage-baseline.json").write_text('{"percent_covered": %s}\n' % baseline)
+        env = {**GIT_ENV, "HOME": str(self.home), "PATH": os.environ.get("PATH", os.defpath)}
+        # check.sh runs with a minimal PATH; give it the same git this suite
+        # found (a /usr/bin/git shim may not run under another architecture).
+        git = shutil.which("git")
+        assert git is not None
+        os.symlink(git, self.tools / "git")
+        for argv in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "base"]):
+            subprocess.run(["git", *argv], cwd=self.fixture, env=env, check=True, capture_output=True, timeout=30)
+        self.install_module("coverage")
+        report = {"files": {}, "totals": {"percent_covered": percent}}
+        return {"STUB_COVERAGE_JSON": json.dumps(report), "DIFF_COVERAGE_BASE": "HEAD"}
+
+    def test_coverage_gate_absent_skipped(self) -> None:
+        self.add_shim("gitleaks")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("scripts/coverage_gate.py not present; skipping", result.stdout)
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_coverage_gate_runs_after_coverage_report(self) -> None:
+        self.add_shim("gitleaks")
+        env = self.add_coverage_gate()
+        result = self.run_check(env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_in_order(
+            result.stdout,
+            [
+                "==> coverage",
+                "==> coverage gates",
+                "full-suite coverage 95.00% (baseline 90.00%)",
+                "diff coverage: no changed executable lines against HEAD",
+                "==> lint",
+            ],
+        )
+        argv = [line.rstrip() for _, line in self.record_entries()]
+        json_calls = [line for line in argv if line.startswith("coverage json")]
+        self.assertEqual(len(json_calls), 1, argv)
+        self.assertRegex(json_calls[0], r"^coverage json -q -o \S+coverage-gate\.\w+$")
+        self.assertEqual(list(self.tmpdir.iterdir()), [])
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_coverage_gate_failure_stops_later_stages(self) -> None:
+        self.add_shim("gitleaks")
+        env = self.add_coverage_gate(percent=89.0)
+        result = self.run_check(env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("below the baseline 90.00%", result.stderr)
+        self.assertIn("coverage gates failed", result.stderr)
+        self.assertNotIn("==> lint", result.stdout)
+        self.assertEqual(list(self.tmpdir.iterdir()), [])
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_coverage_gate_missing_base_fails(self) -> None:
+        self.add_shim("gitleaks")
+        env = self.add_coverage_gate()
+        env["DIFF_COVERAGE_BASE"] = "origin/main"
+        result = self.run_check(env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("base 'origin/main' not found", result.stderr)
+        self.assertIn("coverage gates failed", result.stderr)
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_coverage_gate_unshallows_a_shallow_clone(self) -> None:
+        self.add_shim("gitleaks")
+        env = self.add_coverage_gate()
+        env["DIFF_COVERAGE_BASE"] = "origin/main"
+        git_env = {**GIT_ENV, "HOME": str(self.home), "PATH": os.environ.get("PATH", os.defpath)}
+        upstream = self.fixture.parent / "upstream.git"
+
+        def git(*argv: str) -> str:
+            done = subprocess.run(
+                ["git", *argv], cwd=self.fixture, env=git_env, check=True, capture_output=True, text=True, timeout=30
+            )
+            return done.stdout.strip()
+
+        git("init", "-q", "--bare", str(upstream))
+        git("push", "-q", str(upstream), "HEAD:refs/heads/main")
+        git("remote", "add", "origin", str(upstream))
+        git("commit", "-q", "--allow-empty", "-m", "change")
+        # Mark the checkout shallow at HEAD, like actions/checkout's depth 1.
+        (self.fixture / ".git" / "shallow").write_text(git("rev-parse", "HEAD") + "\n")
+        self.assertEqual(git("rev-parse", "--is-shallow-repository"), "true")
+        result = self.run_check(env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_in_order(
+            result.stdout,
+            [
+                "==> coverage gates",
+                "shallow clone; fetching the history of main from origin",
+                "diff coverage: no changed executable lines against origin/main",
+                "==> lint",
+            ],
+        )
+        self.assertEqual(git("rev-parse", "--is-shallow-repository"), "false")
+
+    def test_coverage_gate_skipped_without_coverage_module(self) -> None:
+        self.add_shim("gitleaks")
+        shutil.copyfile(REPO / "scripts" / "coverage_gate.py", self.fixture / "scripts" / "coverage_gate.py")
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("==> coverage gates\ncoverage not installed; skipped by ALLOW_NO_DEV_TOOLS=1\n==> lint", result.stdout)
 
     def test_runs_from_non_root_cwd(self) -> None:
         self.add_shim("gitleaks")
