@@ -57,8 +57,11 @@ if [ ! -f scripts/coverage_gate.py ]; then
     echo "scripts/coverage_gate.py not present; skipping"
 elif have_module coverage; then
     # A shallow clone (the CI checkout) lacks origin/main and the merge base,
-    # so fetch the full history of main first.
-    if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || true)" = "true" ]; then
+    # so fetch the full history of main first. A shallow clone that already
+    # has the base and the merge base needs no network.
+    base=${DIFF_COVERAGE_BASE:-origin/main}
+    if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || true)" = "true" ] &&
+        ! git merge-base "$base" HEAD >/dev/null 2>&1; then
         echo "shallow clone; fetching the history of main from origin"
         git fetch --quiet --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main' || fail "coverage gates"
     fi
@@ -71,7 +74,7 @@ elif have_module coverage; then
         fail "coverage gates"
     fi
     status=0
-    python3 scripts/coverage_gate.py "$report" --base "${DIFF_COVERAGE_BASE:-origin/main}" || status=$?
+    python3 scripts/coverage_gate.py "$report" --base "$base" || status=$?
     rm -f "$report"
     trap - EXIT HUP INT TERM
     [ "$status" -eq 0 ] || fail "coverage gates"

@@ -6,14 +6,16 @@ Reads a ``coverage json`` report and checks two things:
 - diff coverage: at least 80 percent of the executable lines that the working
   tree adds or changes relative to the merge base with ``--base`` (default
   ``origin/main``) ran during the tests. Untracked, non-ignored files count as
-  wholly added. Comments, blank lines and files coverage does not measure are
-  not counted.
+  wholly added. A changed continuation line of a multi-line Python statement
+  counts as its statement. Comments, blank lines and files coverage does not
+  measure are not counted.
 - non-decreasing coverage: the full-suite ``percent_covered`` (rounded down to
   two decimals) is not below the committed baseline in
-  ``coverage-baseline.json``.
+  ``coverage-baseline.json``, nor below the baseline committed at the merge
+  base, so a change cannot lower the baseline to let a drop through.
 
 ``--update-baseline`` raises the baseline to the current total and never
-lowers it; lowering it is a manual, reviewed edit. Standard library only.
+lowers it. Standard library only.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import math
 import re
 import subprocess
 import sys
+import tokenize
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -110,6 +113,20 @@ def parse_diff(text: str) -> dict[str, set[int]]:
     return changed
 
 
+def _display(name: str) -> str:
+    """A path safe to print: control characters are escaped, so a file name cannot forge log lines."""
+    return name if name.isprintable() else ascii(name)
+
+
+def _percent(value: object) -> float | None:
+    """A finite percentage from 0 to 100, or None."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or not 0 <= value <= 100:
+        return None
+    return float(value)
+
+
 def _git(root: Path, *args: str) -> str:
     try:
         result = subprocess.run(
@@ -127,15 +144,35 @@ def _git(root: Path, *args: str) -> str:
     return result.stdout
 
 
-def changed_lines(root: Path, base: str) -> dict[str, set[int]]:
-    """Lines the working tree adds or changes relative to the merge base with ``base``."""
+def merge_base(root: Path, base: str) -> str:
+    """The merge base of ``base`` and HEAD."""
     try:
         _git(root, "rev-parse", "--verify", "--quiet", "--end-of-options", base + "^{commit}")
     except GateError:
         raise GateError(
-            "diff coverage base %r not found; fetch it (scripts/check.sh unshallows a shallow clone) or set DIFF_COVERAGE_BASE" % base
+            "diff coverage base %r not found; fetch it (scripts/check.sh unshallows a shallow clone) or set DIFF_COVERAGE_BASE"
+            % base
         ) from None
-    merge_base = _git(root, "merge-base", "--end-of-options", base, "HEAD").strip()
+    return _git(root, "merge-base", "--end-of-options", base, "HEAD").strip()
+
+
+def base_baseline(root: Path, commit: str, relpath: str) -> float | None:
+    """The baseline committed at ``commit``, or None when the file is not there."""
+    try:
+        text = _git(root, "show", "%s:./%s" % (commit, relpath))
+    except GateError:
+        return None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    return _percent(data.get("percent_covered") if isinstance(data, dict) else None)
+
+
+def changed_lines(root: Path, base: str, commit: str | None = None) -> dict[str, set[int]]:
+    """Lines the working tree adds or changes relative to the merge base with ``base``."""
+    if commit is None:
+        commit = merge_base(root, base)
     diff = _git(
         root,
         "diff",
@@ -148,7 +185,7 @@ def changed_lines(root: Path, base: str) -> dict[str, set[int]]:
         "--src-prefix=a/",
         "--dst-prefix=b/",
         "-U0",
-        merge_base,
+        commit,
         "--",
     )
     changed = parse_diff(diff)
@@ -159,7 +196,7 @@ def changed_lines(root: Path, base: str) -> dict[str, set[int]]:
             with (root / name).open("rb") as handle:
                 count = sum(1 for _ in handle)
         except OSError:
-            raise GateError("untracked file %s cannot be read" % name) from None
+            raise GateError("untracked file %s cannot be read" % _display(name)) from None
         changed[name] = set(range(1, count + 1))
     return changed
 
@@ -185,6 +222,32 @@ def _measured(report: dict[str, object], root: Path) -> dict[str, tuple[set[int]
     return measured
 
 
+def statement_starts(path: Path) -> dict[int, int]:
+    """Map each code line of a Python file to the first line of its logical line.
+
+    coverage.py reports a statement that spans several physical lines on the
+    first line of its logical line (the tokens up to the NEWLINE token), so a
+    changed continuation line counts as that line. Comment-only and blank
+    lines map nothing, and neither does an unreadable or untokenizable file.
+    """
+    skip = {tokenize.COMMENT, tokenize.NL, tokenize.INDENT, tokenize.DEDENT, tokenize.ENCODING}
+    starts: dict[int, int] = {}
+    first: int | None = None
+    try:
+        with path.open("rb") as handle:
+            for token in tokenize.tokenize(handle.readline):
+                if token.type == tokenize.NEWLINE or token.type == tokenize.ENDMARKER:
+                    first = None
+                elif token.type not in skip:
+                    if first is None:
+                        first = token.start[0]
+                    for n in range(token.start[0], token.end[0] + 1):
+                        starts[n] = first
+    except (OSError, SyntaxError, tokenize.TokenError):
+        return {}
+    return starts
+
+
 def diff_coverage(report: dict[str, object], changed: dict[str, set[int]], root: Path) -> DiffCoverage:
     measured = _measured(report, root)
     covered = total = 0
@@ -193,7 +256,12 @@ def diff_coverage(report: dict[str, object], changed: dict[str, set[int]], root:
         if name not in measured:
             continue
         executed, missing = measured[name]
-        lines = changed[name] & (executed | missing)
+        statements = executed | missing
+        lines = changed[name] & statements
+        rest = changed[name] - statements
+        if rest and name.endswith(".py"):
+            starts = statement_starts(root / name)
+            lines |= {starts[n] for n in rest if starts.get(n) in statements}
         hit = lines & executed
         covered += len(hit)
         total += len(lines)
@@ -204,10 +272,10 @@ def diff_coverage(report: dict[str, object], changed: dict[str, set[int]], root:
 
 def total_percent(report: dict[str, object]) -> float:
     totals = report.get("totals")
-    value = totals.get("percent_covered") if isinstance(totals, dict) else None
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise GateError("coverage report has no totals.percent_covered")
-    return float(value)
+    value = _percent(totals.get("percent_covered") if isinstance(totals, dict) else None)
+    if value is None:
+        raise GateError("coverage report has no totals.percent_covered from 0 to 100")
+    return value
 
 
 def read_baseline(path: Path) -> float:
@@ -215,10 +283,10 @@ def read_baseline(path: Path) -> float:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise GateError("coverage baseline %s is missing or not JSON" % path.name) from None
-    value = data.get("percent_covered") if isinstance(data, dict) else None
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise GateError("coverage baseline %s has no numeric percent_covered" % path.name)
-    return float(value)
+    value = _percent(data.get("percent_covered") if isinstance(data, dict) else None)
+    if value is None:
+        raise GateError("coverage baseline %s has no percent_covered from 0 to 100" % path.name)
+    return value
 
 
 def write_baseline(path: Path, percent: float) -> None:
@@ -268,7 +336,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         ok = True
+        commit = merge_base(root, args.base)
         baseline = read_baseline(baseline_path)
+        try:
+            relpath = baseline_path.relative_to(root).as_posix()
+        except ValueError:
+            relpath = None
+        committed = base_baseline(root, commit, relpath) if relpath else None
+        if committed is not None and committed > baseline:
+            print(
+                "coverage baseline lowered from %.2f%% at the merge base to %.2f%% in %s" % (committed, baseline, args.baseline),
+                file=sys.stderr,
+            )
+            baseline = committed
+            ok = False
         if current < baseline:
             print(
                 "full-suite coverage %.2f%% is below the baseline %.2f%% in %s" % (current, baseline, args.baseline),
@@ -278,7 +359,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             print("full-suite coverage %.2f%% (baseline %.2f%%)" % (current, baseline))
 
-        result = diff_coverage(report, changed_lines(root, args.base), root)
+        result = diff_coverage(report, changed_lines(root, args.base, commit), root)
         if result.total == 0:
             print("diff coverage: no changed executable lines against %s" % args.base)
         else:
@@ -290,7 +371,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 DIFF_FAIL_UNDER,
             )
             for name, lines in result.missing.items():
-                print("  not covered: %s: %s" % (name, _ranges(lines)))
+                print("  not covered: %s: %s" % (_display(name), _ranges(lines)))
             if result.percent < DIFF_FAIL_UNDER:
                 print(summary + " is below the minimum", file=sys.stderr)
                 ok = False

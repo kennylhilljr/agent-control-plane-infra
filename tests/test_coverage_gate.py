@@ -88,6 +88,35 @@ class DiffCoverageTests(unittest.TestCase):
         self.assertEqual(result.percent, 50.0)
         self.assertEqual(result.missing, {"scripts/s.py": [8], "src/m.py": [4]})
 
+    def test_continuation_line_counts_as_its_statement(self) -> None:
+        (self.root / "m.py").write_text("x = f(\n    1,\n    2,\n)\nif (\n    x\n):\n    y = 1\n# note\n")
+        data = report({"m.py": ([1, 5], [8])})
+        changed = {"m.py": {3, 6, 8, 9}}
+        result = coverage_gate.diff_coverage(data, changed, self.root)
+        self.assertEqual((result.covered, result.total), (2, 3))
+        self.assertEqual(result.missing, {"m.py": [8]})
+
+    def test_statement_starts(self) -> None:
+        path = self.root / "s.py"
+        path.write_text(
+            "def f(\n    a,\n):\n    return (\n        a\n    )\nif x: y = (\n  1)\n"
+            '@deco(\n    "a"\n    "b",\n)\n@(\n    deco\n)\ndef g(\n    # note\n\n    x,\n):\n'
+            '    s = """\n# not a comment\n"""\n'
+            "    try:\n        pass\n    except (\n        E\n    ):\n        pass\n"
+            "    match x:\n        case 1:\n            pass\n        case (\n            2\n        ):\n            pass\n"
+        )
+        starts = coverage_gate.statement_starts(path)
+        expected = [1, 1, 1, 4, 4, 4, 7, 7]  # def, return, one-line if
+        expected += [9, 9, 9, 9, 13, 13, 13]  # decorators, each on its own
+        expected += [16, None, None, 16, 16]  # def header with a comment and a blank line
+        expected += [21, 21, 21]  # a string whose line looks like a comment
+        expected += [24, 25, 26, 26, 26, 29]  # try and a multi-line except
+        expected += [30, 31, 32, 33, 33, 33, 36]  # match and a multi-line case
+        self.assertEqual([starts.get(n) for n in range(1, 37)], expected)
+        path.write_text("x = (\n")
+        self.assertEqual(coverage_gate.statement_starts(path), {})
+        self.assertEqual(coverage_gate.statement_starts(self.root / "missing.py"), {})
+
     def test_no_changed_lines_is_full(self) -> None:
         result = coverage_gate.diff_coverage(report({}), {}, self.root)
         self.assertEqual(result.percent, 100.0)
@@ -98,7 +127,8 @@ class DiffCoverageTests(unittest.TestCase):
 
     def test_total_percent(self) -> None:
         self.assertEqual(coverage_gate.total_percent(report({}, 91.5)), 91.5)
-        for bad in ({}, {"totals": {"percent_covered": True}}, {"totals": {"percent_covered": "90"}}):
+        bad_totals = (True, "90", float("nan"), float("inf"), -1, 100.5)
+        for bad in ({}, *({"totals": {"percent_covered": value}} for value in bad_totals)):
             with self.assertRaises(coverage_gate.GateError):
                 coverage_gate.total_percent(bad)
 
@@ -106,13 +136,15 @@ class DiffCoverageTests(unittest.TestCase):
         self.assertEqual(coverage_gate.floor2(93.4199), 93.41)
         self.assertEqual(coverage_gate.floor2(93.42), 93.42)
         self.assertEqual(coverage_gate._ranges([5, 1, 2, 3, 9, 10]), "1-3, 5, 9-10")
+        self.assertEqual(coverage_gate._display("src/m.py"), "src/m.py")
+        self.assertEqual(coverage_gate._display("a\nb\x1b.py"), "'a\\nb\\x1b.py'")
 
     def test_baseline_round_trip_and_errors(self) -> None:
         path = self.root / "b.json"
         coverage_gate.write_baseline(path, 92.5)
         self.assertEqual(json.loads(path.read_text()), {"percent_covered": 92.5})
         self.assertEqual(coverage_gate.read_baseline(path), 92.5)
-        for text in ("not json", "[]", '{"percent_covered": "x"}'):
+        for text in ("not json", "[]", '{"percent_covered": "x"}', '{"percent_covered": NaN}', '{"percent_covered": 101}'):
             path.write_text(text)
             with self.assertRaises(coverage_gate.GateError):
                 coverage_gate.read_baseline(path)
@@ -200,6 +232,37 @@ class GateMainTests(unittest.TestCase):
         code, out, err = self.run_main(report({"src/m.py": ([1, 2, 3, 4], [])}, 89.999))
         self.assertEqual(code, 1)
         self.assertIn("full-suite coverage 89.99% is below the baseline 90.00%", err)
+
+    def test_lowered_baseline_fails(self) -> None:
+        self.git("checkout", "-q", "main")
+        coverage_gate.write_baseline(self.root / "coverage-baseline.json", 95.0)
+        self.git("add", "coverage-baseline.json")
+        self.git("commit", "-q", "-m", "baseline")
+        self.git("checkout", "-q", "feature")
+        self.git("rebase", "-q", "main")
+        coverage_gate.write_baseline(self.root / "coverage-baseline.json", 90.0)
+        code, out, err = self.run_main(report({"src/m.py": ([1, 2, 3, 4], [])}, 92.0))
+        self.assertEqual(code, 1)
+        self.assertIn("coverage baseline lowered from 95.00% at the merge base to 90.00%", err)
+        self.assertIn("full-suite coverage 92.00% is below the baseline 95.00%", err)
+
+    def test_raised_or_unparsable_committed_baseline(self) -> None:
+        self.git("checkout", "-q", "main")
+        (self.root / "coverage-baseline.json").write_text("not json")
+        self.git("add", "coverage-baseline.json")
+        self.git("commit", "-q", "-m", "baseline")
+        self.git("checkout", "-q", "feature")
+        self.git("rebase", "-q", "main")
+        coverage_gate.write_baseline(self.root / "coverage-baseline.json", 90.0)
+        code, out, err = self.run_main(report({"src/m.py": ([1, 2, 3, 4], [])}, 92.0))
+        self.assertEqual(code, 0, err)
+        self.assertIn("full-suite coverage 92.00% (baseline 90.00%)", out)
+        for text in ("[]", '{"percent_covered": true}'):
+            self.assertIsNone(coverage_gate.base_baseline(self.root, "HEAD", "nope.json"))
+            (self.root / "b.json").write_text(text)
+            self.git("add", "b.json")
+            self.git("commit", "-q", "-m", "b")
+            self.assertIsNone(coverage_gate.base_baseline(self.root, "HEAD", "b.json"))
 
     def test_no_changes_passes(self) -> None:
         self.git("checkout", "-q", "main")

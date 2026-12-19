@@ -680,10 +680,19 @@ class CheckScriptTests(unittest.TestCase):
 
         git("init", "-q", "--bare", str(upstream))
         git("push", "-q", str(upstream), "HEAD:refs/heads/main")
-        git("remote", "add", "origin", str(upstream))
         git("commit", "-q", "--allow-empty", "-m", "change")
-        # Mark the checkout shallow at HEAD, like actions/checkout's depth 1.
-        (self.fixture / ".git" / "shallow").write_text(git("rev-parse", "HEAD") + "\n")
+        git("push", "-q", str(upstream), "HEAD:refs/heads/pr")
+        # A real depth-1 clone of the pull request branch, like actions/checkout.
+        clone = self.fixture.parent / "clone"
+        subprocess.run(
+            ["git", "clone", "-q", "--depth", "1", "--branch", "pr", upstream.as_uri(), str(clone)],
+            env=git_env,
+            check=True,
+            capture_output=True,
+            timeout=30,
+        )
+        shutil.rmtree(self.fixture / ".git")
+        shutil.move(str(clone / ".git"), str(self.fixture / ".git"))
         self.assertEqual(git("rev-parse", "--is-shallow-repository"), "true")
         result = self.run_check(env)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -697,6 +706,21 @@ class CheckScriptTests(unittest.TestCase):
             ],
         )
         self.assertEqual(git("rev-parse", "--is-shallow-repository"), "false")
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_coverage_gate_shallow_clone_with_base_does_not_fetch(self) -> None:
+        self.add_shim("gitleaks")
+        env = self.add_coverage_gate()
+        git_env = {**GIT_ENV, "HOME": str(self.home), "PATH": os.environ.get("PATH", os.defpath)}
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.fixture, env=git_env, check=True, capture_output=True, text=True
+        ).stdout
+        # Shallow, with no origin remote: a fetch would fail.
+        (self.fixture / ".git" / "shallow").write_text(head)
+        result = self.run_check(env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("shallow clone; fetching", result.stdout)
+        self.assertIn("diff coverage: no changed executable lines against HEAD", result.stdout)
 
     def test_coverage_gate_skipped_without_coverage_module(self) -> None:
         self.add_shim("gitleaks")
