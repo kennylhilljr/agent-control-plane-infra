@@ -87,6 +87,18 @@ class RunbookTests(unittest.TestCase):
         self.assertTrue(any("CI is green" in r for r in bot_rows))
         self.assertTrue(any(r == "dependency installation" for r in bot_rows))
 
+    def test_merge_queue_merges_follow_the_approvals_table(self) -> None:
+        """RUNBOOK-03: #126 binds team.json merge_approval: agents to the #64 low-risk, green-CI row."""
+        section = " ".join(h2_sections(self.operator)["Approvals by role"].split())
+        self.assertIn("#126", section)
+        self.assertIn("`merge_approval: agents`, agents may approve only a low-risk merge whose CI is green", section)
+        self.assertIn("Every other merge needs an owner approval", section)
+        self.assertIn(
+            "For the Phase 6 pilot merge gate, agent merge approval counts only "
+            "with the owner's plan approval and milestone acceptance",
+            section,
+        )
+
     def test_each_incident_has_the_four_fields(self) -> None:
         """RUNBOOK-04: every incident lists detection, first action, who approves and rollback, in order."""
         sections = h2_sections(self.incident)
