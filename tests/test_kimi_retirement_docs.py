@@ -37,10 +37,12 @@ def item(text: str, start: str) -> str:
 class KimiRetirementDocsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.todo = TODO.read_text(encoding="utf-8")
+        self.phase3 = section(self.todo, "Phase 3 — Runner certification")
+        self.backlog = section(self.todo, "Backlog (useful, not blocking)")
         self.actions = USER_ACTIONS.read_text(encoding="utf-8")
 
     def test_retire_item_complete_with_links(self) -> None:
-        text = item(self.todo, "- [x] **APPROVAL** Retain or retire Kimi based on benchmark.")
+        text = item(self.phase3, "- [x] **APPROVAL** Retain or retire Kimi based on benchmark.")
         self.assertNotIn("- [~] **APPROVAL** Retain or retire Kimi", self.todo)
         for url in (DECISION, IMPLEMENTATION, ARCHIVE, RECERT):
             self.assertIn(url, text)
@@ -48,12 +50,12 @@ class KimiRetirementDocsTests(unittest.TestCase):
         self.assertIn("runner-certification-2026-12-19.json", text)
 
     def test_benchmark_item_superseded_not_run(self) -> None:
-        text = item(self.todo, "- [x] **AUTO** Benchmark Kimi against Gemini on long-context tasks.")
+        text = item(self.phase3, "- [x] **AUTO** Benchmark Kimi against Gemini on long-context tasks.")
         self.assertIn("not run", text)
         self.assertIn("retired without a benchmark", text)
 
     def test_api_worker_item_drops_kimi(self) -> None:
-        text = item(self.todo, "- [ ] **AUTO** API worker so ")
+        text = item(self.backlog, "- [ ] **AUTO** API worker so ")
         self.assertIn("Gemini and Groq", text)
         self.assertNotIn("kimi", text.lower())
 
@@ -80,6 +82,27 @@ class KimiRetirementDocsTests(unittest.TestCase):
         self.assertEqual(set(runners), EXPECTED_RUNNERS)
         self.assertNotIn("Rerun before 2026-10-25", credentials)
         self.assertIn("expire after 7 days", credentials)
+
+    def test_items_appear_once(self) -> None:
+        for start in (
+            "Retain or retire Kimi based on benchmark.",
+            "Benchmark Kimi against Gemini on long-context tasks.",
+            "**AUTO** API worker so ",
+        ):
+            self.assertEqual(self.todo.count(start), 1, start)
+
+    def test_definition_of_done_row5(self) -> None:
+        text = (ROOT / "docs" / "definition-of-done.md").read_text(encoding="utf-8")
+        rows = [line for line in text.splitlines() if line.startswith("| 5 |")]
+        self.assertEqual(len(rows), 1)
+        self.assertIn("| met |", rows[0])
+        self.assertIn("runner-certification-2026-12-19.json", rows[0])
+        self.assertTrue(rows[0].endswith("| none |"), rows[0])
+        self.assertIn("4 of 15 conditions are\nmet, 3 are partly met", text)
+        ledger = item(
+            section(self.todo, "Phase 8 — Production readiness"), "- [~] **AUTO** Verify all definition-of-done conditions."
+        )
+        self.assertIn("now 4 met, 3 partly, 8 not met", ledger)
 
     def test_evidence_matches_runner_set(self) -> None:
         data = json.loads(EVIDENCE.read_text(encoding="utf-8"))

@@ -3,8 +3,8 @@
 This page checks each condition in `MIGRATION_SPEC.md` section 16 against its
 evidence and against the live system. It is the deliverable of issue #97.
 
-**Result on 2026-12-18: the migration is not done.** 3 of 15 conditions are
-met, 4 are partly met, and 8 are not met. The table names the open issue that
+**Result on 2026-12-18: the migration is not done.** 4 of 15 conditions are
+met, 3 are partly met, and 8 are not met (row 5 rechecked on 2026-12-19). The table names the open issue that
 blocks each unmet condition. Issue #97 stays open until every row reads met;
 rerun this check and update this page when a blocking issue closes.
 
@@ -12,13 +12,13 @@ Status values: **met** (evidence exists and still holds today), **partly**
 (some of the condition holds, the rest has an open issue), **not met** (the
 work has not been done or cannot be shown).
 
-| # | Condition (section 16) | Status | Evidence checked on 2026-12-18 | Blocking issues |
+| # | Condition (section 16) | Status | Evidence checked on 2026-12-18 (row 5 on 2026-12-19) | Blocking issues |
 |---|---|---|---|---|
 | 1 | OpenClaw runs a verified OpenClaw 2.0+ release with tested rollback | partly | The Gateway reports `OpenClaw 2026.11.3`. Its validation (`inventories/openclaw-2026.11.3-validation.json`, 2026-12-18) records result `fail`: the native rollback rehearsal passed (1747 entries restored to a fresh staging directory), but the CLI and service layouts differ, `openclaw doctor --lint` exits 1, security audit warnings grew from 1 to 6, and some step 5 checks were not run. The last passing validation is for `2026.9.6` (`inventories/openclaw-2026.9.6-validation.json`). | #117 |
 | 2 | ECC is installed exactly once in each selected native harness | partly | `inventories/ecc-2.2.2-verification.json`: Codex has one enabled `ecc@ecc` 2.2.2; Kimi was retired (#59). Today `claude plugin list` shows `ecc@ecc` 2.2.2 enabled at both `user` and `project` scope, which contradicts the Phase 2 record in `TODO.md` (one install, `user` scope) and needs a check that it is one install and not two. | #118 |
 | 3 | Claude and Codex pass coding-runner certification | met | The weekly launchd recertification (`local.openclaw-ecc-orchestrator.recertify`) passed on 2026-12-13: Claude (Claude Code 2.1.322, `claude-haiku-5-5`) and Codex certified, all checks pass, valid until 2026-12-20. The host's recertification log shows earlier runs failed on 2026-11-01, 2026-11-15, 2026-11-22 and 2026-12-06 and passed the following week, so the gate holds week to week but is not stable. Codex's review role is now exercised: the 2026-12-19 run (`inventories/runner-certification-2026-12-19.json`, orchestrator `bee4298`) certified Codex (codex-cli 0.169.1, `gpt-6-luna`) with all 8 checks passing, including the planted-defect `review` check (#61). | none |
 | 4 | At least Gemini and Groq pass economical-worker certification | met | The same 2026-12-13 run certified Gemini and Groq as economical workers (`gate_met: true`). Groq's review role passed the planted-defect `review` check on 2026-12-18 and 2026-12-19 within the free tier's 8K tokens per minute (`inventories/runner-certification-2026-12-18.json`, `inventories/runner-certification-2026-12-19.json`, #61). | none |
-| 5 | Kimi is either certified with a documented role or formally retired | partly | Retirement decided 2026-12-17 (#59). Kimi is still in the certification run and routing; applying the retirement is open. | #60 |
+| 5 | Kimi is either certified with a documented role or formally retired | met | Retirement decided 2026-12-17 (#59) and applied 2026-12-19 (#60): the orchestrator rejects `kimi` in routing, author and reviewer sets and certification, and no longer loads `MOONSHOT_API_KEY` (openclaw-ecc-orchestrator#91, `bee4298`); `.kimi-code` was moved to the backup root (#101); the first recertification without Kimi met the gate with `claude,codex,gemini,groq` (`inventories/runner-certification-2026-12-19.json`, #102). Revoking `MOONSHOT_API_KEY` at the provider is an operator action in `USER_ACTIONS.md` and does not block this condition. | none |
 | 6 | The orchestrator resumes runs after restart and after changing conductors | met | `openclaw-ecc-orchestrator` `tests/test_resume_integration.py` covers restart and conductor change (Phase 4 in `TODO.md`); the live OpenClaw round trip passed 2026-10-18 (`bin/roundtrip-smoke`). | none |
 | 7 | Every implementation unit uses an isolated branch/worktree | partly | The orchestrator's `worktrees/` module creates and owns one worktree per unit (Phase 4). The pilot check that real units ran in isolated, non-overlapping worktrees has not run. | #70 |
 | 8 | Cost-aware routing and evidence-based escalation occur automatically | not met | Implemented and unit-tested in the orchestrator (Phase 4). Not yet shown on real work: the pilot has not run, and per-agent fallbacks and spending limits are not configured. | #67, #70, #71 |

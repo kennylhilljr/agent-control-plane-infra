@@ -400,6 +400,7 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   2026-12-18: checked in `docs/definition-of-done.md`: 3 of 15 conditions
   met, 4 partly, 8 not met, each with its blocking issues. Recheck as those
   issues close; remote/cloud workers and Swarm moved to the Backlog.
+  2026-12-19: row 5 (Kimi) is met after #60; now 4 met, 3 partly, 8 not met.
 
 ## Backlog (useful, not blocking)
 
