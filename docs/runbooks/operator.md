@@ -54,6 +54,14 @@ a documentation-only change or a low-risk change covered by passing tests;
 changes to `MIGRATION_SPEC.md`, the safety invariants or anything in
 `USER_ACTIONS.md` wait for the owner.
 
+Orchestrator merge-queue merges follow this same table (owner decision of
+2026-12-19, #126). In a repository whose `team.json` sets
+`merge_approval: agents`, agents may approve only a low-risk merge whose CI
+is green. Every other merge needs an owner approval. Where the per-repository
+setting in `docs/specs/TEAM-DELIVERY-v7.md` would allow more, this table
+takes precedence. Agent approvals of the Phase 6 pilot merges count under
+this rule.
+
 How to decide an orchestrator approval:
 
 ```bash
