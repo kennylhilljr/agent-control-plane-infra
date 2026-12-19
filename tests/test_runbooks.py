@@ -94,7 +94,9 @@ class RunbookTests(unittest.TestCase):
         self.assertIn("`merge_approval: agents`, agents may approve only a low-risk merge whose CI is green", section)
         self.assertIn("Every other merge needs an owner approval", section)
         self.assertIn(
-            "For the Phase 6 pilot merge gate, agent merge approval counts only with the owner's plan approval", section
+            "For the Phase 6 pilot merge gate, agent merge approval counts only "
+            "with the owner's plan approval and milestone acceptance",
+            section,
         )
 
     def test_each_incident_has_the_four_fields(self) -> None:
