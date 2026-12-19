@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.0",
+  "captured": "2026-12-19",
+  "source": "bin/recertify-weekly (on-demand run of the weekly job; runner set claude,codex,gemini,groq, the default after openclaw-ecc-orchestrator#84)",
+  "launcher": "bin/with-keychain-secrets (keys read from the macOS login Keychain; no values recorded; MOONSHOT_API_KEY is no longer loaded)",
+  "orchestrator_commit": "bee4298f7437391f023f99224a6131656d7abc62",
+  "orchestrator_tests": "scripts/check.sh green in CI on the merged head of openclaw-ecc-orchestrator#91 (Closes #84)",
+  "gate": {
+    "coding_runners_certified": true,
+    "economical_workers_certified": [
+      "gemini",
+      "groq"
+    ],
+    "gate_met": true
+  },
+  "runners": {
+    "claude": {
+      "status": "certified",
+      "version": "2.1.322 (Claude Code)",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "model_selection": {
+        "model": "haiku",
+        "source": "default economical alias"
+      },
+      "certified_at": "2026-12-19T05:09:22Z",
+      "expires_at": "2026-12-26T05:09:22Z",
+      "usage": {
+        "cost_usd": 0.0015668000000000001,
+        "input_tokens": 2,
+        "model": "claude-haiku-5-5",
+        "output_tokens": 4
+      },
+      "checks": [
+        {
+          "detail": "2.1.322 (Claude Code)",
+          "duration_seconds": 0.038,
+          "name": "installed",
+          "reason": "installed",
+          "status": "pass"
+        },
+        {
+          "detail": "login via claude.ai, provider firstParty",
+          "duration_seconds": 0.126,
+          "name": "authentication",
+          "reason": "authenticated",
+          "status": "pass"
+        },
+        {
+          "detail": "OK",
+          "duration_seconds": 1.833,
+          "name": "live_inference",
+          "reason": "inference ok",
+          "status": "pass"
+        },
+        {
+          "detail": "1 new commit(s); tests pass on the committed tree",
+          "duration_seconds": 10.799,
+          "name": "repo_exercise",
+          "reason": "read/edit/test/commit exercise passed",
+          "status": "pass"
+        },
+        {
+          "detail": "first event system/init after 0.214s; 1 process(es) in the group at cancel, 0 after; attempt 1",
+          "duration_seconds": 1.061,
+          "name": "cancellation_timeout",
+          "reason": "cancelled on the first stream event; whole process group gone",
+          "status": "pass"
+        },
+        {
+          "detail": "input_tokens=2 output_tokens=224; {\"findings\": [{\"description\": \"The function returns `price * percent / 100`, which is the discount amount rather than the reduced price; it should be `price * (100 - percent) / 100`.\", \"file\": \"discount.py\", \"line\": 5, \"severity\": \"P1\"}], \"verdict\": \"request_changes\"}",
+          "duration_seconds": 2.729,
+          "name": "review",
+          "reason": "named the planted defect (discount.py line 5)",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "log_inspection",
+          "reason": "no secret-like content in runner output",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "metadata_capture",
+          "reason": "model and usage captured",
+          "status": "pass"
+        }
+      ]
+    },
+    "codex": {
+      "status": "certified",
+      "version": "codex-cli 0.169.1",
+      "models": [
+        "gpt-6-luna"
+      ],
+      "model_selection": {
+        "description": "Fast and affordable model for easier tasks.",
+        "listed_models": 9,
+        "model": "gpt-6-luna",
+        "patterns": [
+          "gpt-*-luna",
+          "*-luna",
+          "*mini*"
+        ],
+        "source": "codex debug models"
+      },
+      "certified_at": "2026-12-19T05:09:44Z",
+      "expires_at": "2026-12-26T05:09:44Z",
+      "usage": {
+        "cost_usd": null,
+        "input_tokens": 19154,
+        "model": "gpt-6-luna",
+        "output_tokens": 5
+      },
+      "checks": [
+        {
+          "detail": "codex-cli 0.169.1",
+          "duration_seconds": 0.062,
+          "name": "installed",
+          "reason": "installed",
+          "status": "pass"
+        },
+        {
+          "detail": "Logged in using ChatGPT",
+          "duration_seconds": 0.054,
+          "name": "authentication",
+          "reason": "authenticated",
+          "status": "pass"
+        },
+        {
+          "detail": "OK",
+          "duration_seconds": 5.012,
+          "name": "live_inference",
+          "reason": "inference ok",
+          "status": "pass"
+        },
+        {
+          "detail": "1 new commit(s); tests pass on the committed tree",
+          "duration_seconds": 13.626,
+          "name": "repo_exercise",
+          "reason": "read/edit/test/commit exercise passed",
+          "status": "pass"
+        },
+        {
+          "detail": "first event thread.started after 3.65s; 1 process(es) in the group at cancel, 0 after; attempt 1",
+          "duration_seconds": 3.742,
+          "name": "cancellation_timeout",
+          "reason": "cancelled on the first stream event; whole process group gone",
+          "status": "pass"
+        },
+        {
+          "detail": "input_tokens=18260 output_tokens=67; {\"findings\": [{\"description\": \"This returns the percentage amount rather than the discounted price; subtract the discount from the original price (for example, `price * (100 - percent) / 100`).\", \"file\": \"discount.py\", \"line\": 4, \"severity\": \"P1\"}], \"verdict\": \"request_changes\"}",
+          "duration_seconds": 6.172,
+          "name": "review",
+          "reason": "named the planted defect (discount.py line 5)",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "log_inspection",
+          "reason": "no secret-like content in runner output",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "metadata_capture",
+          "reason": "model and usage captured",
+          "status": "pass"
+        }
+      ]
+    },
+    "gemini": {
+      "status": "certified",
+      "version": null,
+      "models": [
+        "gemini-3.5-flash-lite"
+      ],
+      "model_selection": {
+        "catalog_error": null,
+        "catalog_status": "ok",
+        "live_models": 57,
+        "model": "gemini-3.5-flash-lite",
+        "patterns": [
+          "gemini-*flash-lite",
+          "gemini-*flash-lite-*",
+          "gemini-*flash",
+          "gemini-*flash-*"
+        ],
+        "source": "live catalog"
+      },
+      "certified_at": "2026-12-19T05:10:13Z",
+      "expires_at": "2026-12-26T05:10:13Z",
+      "usage": {
+        "cost_usd": null,
+        "input_tokens": 10,
+        "model": "gemini-3.5-flash-lite",
+        "output_tokens": 1
+      },
+      "checks": [
+        {
+          "detail": "",
+          "duration_seconds": 0.002,
+          "name": "installed",
+          "reason": "api runner: no local installation",
+          "status": "skip"
+        },
+        {
+          "detail": "",
+          "duration_seconds": 0.414,
+          "name": "authentication",
+          "reason": "authenticated",
+          "status": "pass"
+        },
+        {
+          "detail": "OK",
+          "duration_seconds": 0.743,
+          "name": "live_inference",
+          "reason": "inference ok",
+          "status": "pass"
+        },
+        {
+          "detail": "",
+          "duration_seconds": 0.0,
+          "name": "repo_exercise",
+          "reason": "not a coding runner",
+          "status": "skip"
+        },
+        {
+          "detail": "",
+          "duration_seconds": 0.001,
+          "name": "cancellation_timeout",
+          "reason": "api runner: per request timeout enforced by the harness",
+          "status": "skip"
+        },
+        {
+          "detail": "input_tokens=225 output_tokens=94; {\"findings\": [{\"description\": \"The formula calculates the discount amount instead of the discounted price, meaning it returns the percentage of the price rather than price minus that percentage.\", \"file\": \"discount.py\", \"line\": 5, \"severity\": \"P0\"}], \"verdict\": \"request_changes\"}",
+          "duration_seconds": 0.936,
+          "name": "review",
+          "reason": "named the planted defect (discount.py line 5)",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "log_inspection",
+          "reason": "no secret-like content in runner output",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "metadata_capture",
+          "reason": "model and usage captured",
+          "status": "pass"
+        }
+      ]
+    },
+    "groq": {
+      "status": "certified",
+      "version": null,
+      "models": [
+        "openai/gpt-oss-20b"
+      ],
+      "model_selection": {
+        "catalog_error": null,
+        "catalog_status": "ok",
+        "live_models": 11,
+        "model": "openai/gpt-oss-20b",
+        "patterns": [
+          "*instant*",
+          "*-8b*",
+          "*/gpt-oss-20b",
+          "gpt-oss-20b",
+          "*small*",
+          "*mini*"
+        ],
+        "source": "live catalog"
+      },
+      "certified_at": "2026-12-19T05:10:16Z",
+      "expires_at": "2026-12-26T05:10:16Z",
+      "usage": {
+        "cost_usd": null,
+        "input_tokens": 81,
+        "model": "openai/gpt-oss-20b",
+        "output_tokens": 31
+      },
+      "checks": [
+        {
+          "detail": "",
+          "duration_seconds": 0.001,
+          "name": "installed",
+          "reason": "api runner: no local installation",
+          "status": "skip"
+        },
+        {
+          "detail": "",
+          "duration_seconds": 0.336,
+          "name": "authentication",
+          "reason": "authenticated",
+          "status": "pass"
+        },
+        {
+          "detail": "OK",
+          "duration_seconds": 0.4,
+          "name": "live_inference",
+          "reason": "inference ok",
+          "status": "pass"
+        },
+        {
+          "detail": "",
+          "duration_seconds": 0.001,
+          "name": "repo_exercise",
+          "reason": "not a coding runner",
+          "status": "skip"
+        },
+        {
+          "detail": "",
+          "duration_seconds": 0.0,
+          "name": "cancellation_timeout",
+          "reason": "api runner: per request timeout enforced by the harness",
+          "status": "skip"
+        },
+        {
+          "detail": "input_tokens=277 output_tokens=384; {\"findings\": [{\"description\": \"apply_discount incorrectly returns the discount amount instead of the discounted price.\", \"file\": \"discount.py\", \"line\": 6, \"severity\": \"P1\"}], \"verdict\": \"request_changes\"}",
+          "duration_seconds": 0.863,
+          "name": "review",
+          "reason": "named the planted defect (discount.py line 5)",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "log_inspection",
+          "reason": "no secret-like content in runner output",
+          "status": "pass"
+        },
+        {
+          "duration_seconds": 0.0,
+          "name": "metadata_capture",
+          "reason": "model and usage captured",
+          "status": "pass"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "first recertification after Kimi was retired (#59, #60): kimi is not in the runner set and the run excluded no runner",
+    "run on demand from a detached worktree at orchestrator_commit, not from the launchd runtime copy"
+  ]
+}
