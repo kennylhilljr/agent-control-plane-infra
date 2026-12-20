@@ -356,7 +356,11 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   27 possibly active consumers. Agent-Engineers is archived with no tags; its final
   reference is `main` head `84b111e5957711f4988277f435f9f22d7c04b919`.
   Re-run after #78; absence is checked by #80.
-- [ ] **APPROVAL** Tag and archive Agent-Engineers. Issues #75, #76.
+- [x] **APPROVAL** Archive Agent-Engineers and record final head (tag waived). Issues #75, #76.
+  2026-12-19: Kenny archived the repository; ops verified `isArchived=true`.
+  Final `main` head: `84b111e5957711f4988277f435f9f22d7c04b919`. The planned
+  `final-pre-archive` tag was never created and the repository has no tags; per
+  the ops decision in #76 the frozen SHA replaces the tag, without unarchiving.
 - [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations. Issues #77, #78.
 - [ ] **MANUAL** Rotate migrated credentials. Issue #79.
 - [~] **AUTO** Verify revoked credentials and absence of active consumers. Issue #80.
