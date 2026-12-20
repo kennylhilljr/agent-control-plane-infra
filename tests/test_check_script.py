@@ -713,7 +713,13 @@ class CheckScriptTests(unittest.TestCase):
         env = self.add_coverage_gate()
         git_env = {**GIT_ENV, "HOME": str(self.home), "PATH": os.environ.get("PATH", os.defpath)}
         head = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=self.fixture, env=git_env, check=True, capture_output=True, text=True
+            ["git", "rev-parse", "HEAD"],
+            cwd=self.fixture,
+            env=git_env,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=30,
         ).stdout
         # Shallow, with no origin remote: a fetch would fail.
         (self.fixture / ".git" / "shallow").write_text(head)

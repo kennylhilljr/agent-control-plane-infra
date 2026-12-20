@@ -122,7 +122,8 @@ def _percent(value: object) -> float | None:
     """A finite percentage from 0 to 100, or None."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    if not math.isfinite(value) or not 0 <= value <= 100:
+    # The range check first: math.isfinite overflows on a huge int.
+    if not 0 <= value <= 100 or not math.isfinite(value):
         return None
     return float(value)
 

@@ -127,7 +127,7 @@ class DiffCoverageTests(unittest.TestCase):
 
     def test_total_percent(self) -> None:
         self.assertEqual(coverage_gate.total_percent(report({}, 91.5)), 91.5)
-        bad_totals = (True, "90", float("nan"), float("inf"), -1, 100.5)
+        bad_totals = (True, "90", float("nan"), float("inf"), -1, 100.5, 10**400)
         for bad in ({}, *({"totals": {"percent_covered": value}} for value in bad_totals)):
             with self.assertRaises(coverage_gate.GateError):
                 coverage_gate.total_percent(bad)
