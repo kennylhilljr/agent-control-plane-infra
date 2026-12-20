@@ -1,9 +1,10 @@
-![Agent Control Plane Infrastructure](docs/assets/readme-header-bots.webp)
+![Agent Control Plane Infrastructure, with claude-dev-gh, codex-dev-gh, claude-pr-gh, codex-pr-gh and openclaw-ops-assist](docs/assets/readme-header-bots.webp)
 
 <p align="center">
   <a href="pyproject.toml"><img alt="Python 3.11.4+" src="https://img.shields.io/badge/Python-3.11.4%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <img alt="Runtime dependencies: Python standard library" src="https://img.shields.io/badge/runtime%20dependencies-standard%20library-0F172A?style=flat-square">
   <img alt="Tests: unittest" src="https://img.shields.io/badge/tests-unittest-22C55E?style=flat-square">
+  <img alt="Bots: claude-dev-gh, codex-dev-gh, claude-pr-gh, codex-pr-gh and openclaw-ops-assist" src="https://img.shields.io/badge/bots-claude--dev--gh%20%C2%B7%20codex--dev--gh%20%C2%B7%20claude--pr--gh%20%C2%B7%20codex--pr--gh%20%C2%B7%20openclaw--ops--assist-5F72F6?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/kennylhilljr/agent-control-plane-infra?style=flat-square"></a>
 </p>
 
