@@ -350,7 +350,7 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 
 - [x] **AUTO** Export routing, audit, budget, and useful prompt concepts. Issue #73. Result: `docs/agent-engineers-extract.md`.
 - [x] **AUTO** Produce active-dependency report. Issue #74. Result:
-  `inventories/agent-engineers-dependencies-2026-12-19.json` from
+  `inventories/agent-engineers-dependencies-2026-12-20.json` from
   `python3 scripts/scan_agent_engineers_deps.py --output <file>`: coverage complete
   (permitted gaps: root crontab needs root, GitHub Apps needs admin), 25 active and
   27 possibly active consumers. Re-run after #78; absence is checked by #80.

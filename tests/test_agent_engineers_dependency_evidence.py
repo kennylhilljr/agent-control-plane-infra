@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -36,6 +37,8 @@ REQUIRED_SOURCES = [
 ]
 ROOT_GAPS = {"launchctl-system-domain", "root-crontab", "background-task-management"}
 ADMIN_GAPS = {"github-webhooks", "github-deploy-keys", "github-apps"}
+GAP_STATUSES = {"not scanned (needs root)": ROOT_GAPS, "not scanned (needs admin)": ADMIN_GAPS}
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.-]+")
 TOP_LEVEL = {
     "schema_version",
     "collected_at",
@@ -83,7 +86,7 @@ class DependencyEvidenceTests(unittest.TestCase):
         return {record["source"]: record["status"] for record in self.report["scanned_sources"]}
 
     def test_top_level_shape(self) -> None:
-        self.assertTrue(TOP_LEVEL <= set(self.report))
+        self.assertEqual(set(self.report), TOP_LEVEL)
         self.assertEqual(self.report["repository"], "kennylhilljr/Agent-Engineers")
         self.assertIn("agent-engineers", {entry["term"] for entry in self.report["search_terms"]})
         self.assertTrue(self.report["commands"])
@@ -92,18 +95,34 @@ class DependencyEvidenceTests(unittest.TestCase):
     def test_every_source_once_with_allowed_status(self) -> None:
         names = [record["source"] for record in self.report["scanned_sources"]]
         self.assertEqual(names, REQUIRED_SOURCES)
-        for name, status in self.statuses().items():
-            self.assertNotIn(status, ("partial", "not scanned (unavailable)", "not scanned (skipped by flag)"), name)
-            if status == "not scanned (needs root)":
-                self.assertIn(name, ROOT_GAPS)
-            if status == "not scanned (needs admin)":
-                self.assertIn(name, ADMIN_GAPS)
+        for record in self.report["scanned_sources"]:
+            name, status = record["source"], record["status"]
+            # Only a full scan or a permitted root/admin gap; any other status
+            # (partial, unavailable, timeout, skipped by flag) fails.
+            if status == "scanned":
+                self.assertEqual(record["skipped"], [], name)
+            else:
+                self.assertIn(status, GAP_STATUSES, name)
+                self.assertIn(name, GAP_STATUSES[status], name)
         self.assertEqual(self.statuses()["github-apps"], "not scanned (needs admin)")
         self.assertEqual(self.statuses()["orchestrator-checkout"], "scanned")
         self.assertEqual(self.statuses()["repositories"], "scanned")
         gaps = sorted(name for name, status in self.statuses().items() if status.startswith("not scanned"))
         self.assertEqual(self.report["permitted_gaps"], gaps)
         self.assertIs(self.report["coverage_complete"], True)
+
+    def test_no_email_addresses(self) -> None:
+        def strings(value: Any) -> list[str]:
+            if isinstance(value, str):
+                return [value]
+            if isinstance(value, dict):
+                return [text for key, item in value.items() for text in [key, *strings(item)]]
+            if isinstance(value, list):
+                return [text for item in value for text in strings(item)]
+            return []
+
+        for text in strings(self.report):
+            self.assertIsNone(EMAIL.search(text), "email-shaped string in the evidence")
 
     def test_consumers(self) -> None:
         active = possibly = 0
