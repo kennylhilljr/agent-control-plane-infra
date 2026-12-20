@@ -161,6 +161,11 @@ class DocsCiTests(unittest.TestCase):
         self.assertIn("ALLOW_NO_GITLEAKS=1", self.text)
         self.assertNotIn("inventories/latest.json", self.text)
 
+    def test_doc_describes_coverage_gates(self) -> None:
+        """DOCS-CI-14: the doc describes the coverage gates and how a shallow CI checkout gets origin/main."""
+        for needle in ("scripts/coverage_gate.py", "coverage-baseline.json", "DIFF_COVERAGE_BASE", "git fetch --unshallow"):
+            self.assertIn(needle, self.text)
+
     def test_doc_has_no_en_or_em_dash(self) -> None:
         """DOCS-CI-09: the doc and the workflow have no en or em dash."""
         for text in (self.text, self.workflow):
