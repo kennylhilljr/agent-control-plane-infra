@@ -7,6 +7,9 @@ handoff, plus four checklist assessments that must agree with TODO.md. These
 tests read only the committed evidence, TODO.md and in-memory copies; they
 check internal consistency, not the authenticity of the external records, and
 never touch the orchestrator state, the real home folder or the network.
+Under owner decision #126, merge-sequentially accepts agent merge approvals
+only in rm-m0b, rm-m0f and rm-m1f, and only once the agent-merge-approval gap
+is resolved and the assessment cites #126.
 """
 
 from __future__ import annotations
@@ -84,6 +87,10 @@ ASSESSMENTS = {
 }
 ISSUE_URL = re.compile(r"^https://github\.com/kennylhilljr/agent-control-plane-infra/issues/(\d+)$")
 TODO_MARK = {"pass": "x", "blocked": "!"}
+MERGE_DECISION_ISSUE = "https://github.com/kennylhilljr/agent-control-plane-infra/issues/126"
+AGENT_APPROVAL_GAP = "agent-merge-approval"
+# Owner decision #126: agent merge approvals in these runs count toward the Phase 6 merge gate, whatever their risk.
+PILOT_MERGE_RUNS = frozenset({"rm-m0b", "rm-m0f", "rm-m1f"})
 
 # Different-family review supplement for the blocked review assessment (issue #125).
 SUPPLEMENT_NAME = "inventories/pilot-independent-reviews-research-mcp-2026-12-18.json"
@@ -210,6 +217,13 @@ def recomputed_isolation_problems(units: list[dict[str, Any]]) -> list[str]:
     return problems
 
 
+def cites_merge_decision(assessment: dict[str, Any]) -> bool:
+    """True when the assessment points at owner decision #126 by follow-up URL or evidence text."""
+    if assessment.get("follow_up") == MERGE_DECISION_ISSUE:
+        return True
+    return any(isinstance(e, str) and "#126" in e for e in assessment.get("evidence") or [])
+
+
 def assessment_problems(doc: dict[str, Any]) -> list[str]:
     """Reasons the four assessments are unsupported by the document's own records."""
     problems: list[str] = []
@@ -275,9 +289,12 @@ def assessment_problems(doc: dict[str, Any]) -> list[str]:
             for rid in {s["run_id"] for s in support}:
                 if runs[rid]["merge_history_linear"] is not True:
                     problems.append(f"{aid}: {rid} merge history not linear")
+            decision_applies = gaps.get(AGENT_APPROVAL_GAP, {}).get("resolved") is True and cites_merge_decision(a)
             for s in support:
                 approval = s["approval"] or {}
-                if s["merge"]["status"] != "merged" or str(approval.get("decided_by", "agents:")).startswith("agents:"):
+                by_agents = str(approval.get("decided_by", "agents:")).startswith("agents:")
+                accepted_agent = by_agents and decision_applies and s["run_id"] in PILOT_MERGE_RUNS
+                if s["merge"]["status"] != "merged" or (by_agents and not accepted_agent):
                     problems.append(f"{aid}: {s['observation_id']} lacks an owner merge approval")
                 if not (approval.get("plan_sha256_matches_run") and approval.get("head_matches_review")):
                     problems.append(f"{aid}: {s['observation_id']} approval not bound to plan and head")
@@ -727,6 +744,67 @@ class AssessmentRejectionTest(unittest.TestCase):
         doc = copy.deepcopy(self.doc)
         self.assessment(doc, "merge-sequentially")["follow_up"] = None
         self.assertTrue(any("without a follow-up" in p for p in assessment_problems(doc)))
+
+    def resolve_126(self, doc: dict[str, Any]) -> None:
+        next(g for g in doc["gaps"] if g["id"] == AGENT_APPROVAL_GAP)["resolved"] = True
+        a = self.assessment(doc, "merge-sequentially")
+        a["status"] = "pass"
+        a["evidence"].append(
+            "Owner decision #126 (2026-12-19): agent merge approval with owner plan approval and milestone acceptance"
+            " meets the gate for rm-m0b, rm-m0f and rm-m1f."
+        )
+
+    def merge_gap(self, doc: dict[str, Any]) -> dict[str, Any]:
+        return next(g for g in doc["gaps"] if g["id"] == AGENT_APPROVAL_GAP)
+
+    def test_committed_merge_assessment_stays_blocked(self) -> None:
+        """test_committed_merge_assessment_stays_blocked: the committed merge assessment is blocked and its gap is open."""
+        self.assertEqual(self.assessment(self.doc, "merge-sequentially")["status"], "blocked")
+        self.assertIs(self.merge_gap(self.doc)["resolved"], False)
+
+    def test_pilot_agent_approvals_pass_under_126(self) -> None:
+        """test_pilot_agent_approvals_pass_under_126: with #126 recorded, agent approvals in the three pilot runs pass."""
+        doc = copy.deepcopy(self.doc)
+        self.resolve_126(doc)
+        self.assertEqual(assessment_problems(doc), [])
+
+    def test_agent_approval_from_other_run_is_rejected(self) -> None:
+        """test_agent_approval_from_other_run_is_rejected: an agent approval outside PILOT_MERGE_RUNS is rejected."""
+        doc = copy.deepcopy(self.doc)
+        self.resolve_126(doc)
+        with mock.patch(f"{__name__}.PILOT_MERGE_RUNS", frozenset({"rm-m0b", "rm-m0f"})):
+            problems = assessment_problems(doc)
+        self.assertTrue(any("rm-m1f/" in p and "lacks an owner merge approval" in p for p in problems))
+        self.assertFalse(any("rm-m0f/" in p and "lacks an owner merge approval" in p for p in problems))
+
+    def test_agent_approval_with_open_gap_is_rejected(self) -> None:
+        """test_agent_approval_with_open_gap_is_rejected: agent approvals fail while the agent-merge-approval gap is open."""
+        doc = copy.deepcopy(self.doc)
+        self.resolve_126(doc)
+        self.merge_gap(doc)["resolved"] = False
+        self.assertTrue(any("lacks an owner merge approval" in p for p in assessment_problems(doc)))
+
+    def test_agent_approval_without_126_citation_is_rejected(self) -> None:
+        """test_agent_approval_without_126_citation_is_rejected: agent approvals fail when the assessment omits #126."""
+        original = list(self.assessment(self.doc, "merge-sequentially")["evidence"])
+        doc = copy.deepcopy(self.doc)
+        self.resolve_126(doc)
+        a = self.assessment(doc, "merge-sequentially")
+        a["follow_up"] = None
+        a["evidence"] = list(original)
+        self.assertTrue(any("lacks an owner merge approval" in p for p in assessment_problems(doc)))
+
+    def test_owner_approval_outside_pilot_runs_still_passes(self) -> None:
+        """test_owner_approval_outside_pilot_runs_still_passes: owner approvals pass when no run is a pilot merge run."""
+        doc = copy.deepcopy(self.doc)
+        self.resolve_126(doc)
+        cited = set(self.assessment(doc, "merge-sequentially")["supporting_observations"])
+        for u in doc["units"]:
+            if u["observation_id"] in cited:
+                u["approval"]["decided_by"] = "owner:kenny"
+        with mock.patch(f"{__name__}.PILOT_MERGE_RUNS", frozenset()):
+            problems = assessment_problems(doc)
+        self.assertFalse(any("lacks an owner merge approval" in p for p in problems))
 
 
 if __name__ == "__main__":
