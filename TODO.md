@@ -349,7 +349,13 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 ## Phase 7 — Retire Agent-Engineers
 
 - [x] **AUTO** Export routing, audit, budget, and useful prompt concepts. Issue #73. Result: `docs/agent-engineers-extract.md`.
-- [ ] **AUTO** Produce active-dependency report. Issue #74.
+- [x] **AUTO** Produce active-dependency report. Issue #74. Result:
+  `inventories/agent-engineers-dependencies-2026-12-20.json` from
+  `python3 scripts/scan_agent_engineers_deps.py --output <file>`: coverage complete
+  (permitted gaps: root crontab needs root, GitHub Apps needs admin), 25 active and
+  27 possibly active consumers. Agent-Engineers is archived with no tags; its final
+  reference is `main` head `84b111e5957711f4988277f435f9f22d7c04b919`.
+  Re-run after #78; absence is checked by #80.
 - [ ] **APPROVAL** Tag and archive Agent-Engineers. Issues #75, #76.
 - [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations. Issues #77, #78.
 - [ ] **MANUAL** Rotate migrated credentials. Issue #79.
