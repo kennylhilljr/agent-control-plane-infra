@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Control Plane Infrastructure</title>
+  <desc id="desc">A midnight blue banner. Three repository commands (inventory, backup, and retire-agent-engineers verify) write sanitized evidence, which the operator reviews and approves. A bottom strip lists the safety gates: dry run first, owner approval for secrets, network access, deletes and deployments, and bot merges limited to low-risk changes with green CI. The agent runtime lives in the separate openclaw-ecc-orchestrator repository.</desc>
+  <metadata>
+    Original artwork for kennylhilljr/agent-control-plane-infra.
+    Visual direction follows the sibling banners in openclaw-ecc-orchestrator and ecc-customization (midnight blue background, grid, mint, blue and violet accents).
+    No third-party artwork is embedded.
+  </metadata>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1224"/><stop offset="1" stop-color="#182642"/></linearGradient>
+    <linearGradient id="accent"><stop stop-color="#6ee7b7"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#8ba6cf" stroke-opacity=".07"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#c1cfe4"/></marker>
+  </defs>
+
+  <rect width="1600" height="480" rx="28" fill="url(#bg)"/>
+  <rect width="1600" height="480" rx="28" fill="url(#grid)"/>
+
+  <path d="M72 70H144" stroke="url(#accent)" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="72" y="130" font-size="46" font-weight="700" fill="#f1f5ff">Agent Control Plane</text>
+    <text x="72" y="184" font-size="46" font-weight="700" fill="#f1f5ff">Infrastructure</text>
+    <text x="72" y="232" font-size="20" fill="#a9bad6">The plan, the evidence and the safety checks</text>
+    <text x="72" y="260" font-size="20" fill="#a9bad6">behind an ECC + OpenClaw coding agent platform.</text>
+    <text x="72" y="322" font-size="16" fill="#7f93b5">Python standard library only. No credentials stored.</text>
+  </g>
+
+  <g font-family="'SF Mono', ui-monospace, Menlo, Consolas, monospace" font-size="16" fill="#e6efff">
+    <rect x="640" y="62" width="340" height="84" rx="14" fill="#0f1b33" stroke="#6ee7b7" stroke-width="2"/>
+    <text x="662" y="96">inventory</text>
+    <text x="662" y="124" font-size="14" fill="#a9bad6" font-family="Inter, ui-sans-serif, system-ui, Helvetica, Arial, sans-serif">Sanitized report of tools and hosts</text>
+
+    <rect x="640" y="162" width="340" height="84" rx="14" fill="#0f1b33" stroke="#93c5fd" stroke-width="2"/>
+    <text x="662" y="196">backup</text>
+    <text x="662" y="224" font-size="14" fill="#a9bad6" font-family="Inter, ui-sans-serif, system-ui, Helvetica, Arial, sans-serif">Verified OpenClaw state checkpoint</text>
+
+    <rect x="640" y="262" width="340" height="84" rx="14" fill="#0f1b33" stroke="#a78bfa" stroke-width="2"/>
+    <text x="662" y="296">retire-agent-engineers verify</text>
+    <text x="662" y="324" font-size="14" fill="#a9bad6" font-family="Inter, ui-sans-serif, system-ui, Helvetica, Arial, sans-serif">Old credentials rejected, new ones work</text>
+  </g>
+
+  <g fill="none" stroke="#c1cfe4" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M980 104C1010 104 1010 180 1040 188"/>
+    <path d="M980 204H1040"/>
+    <path d="M980 304C1010 304 1010 228 1040 220"/>
+    <path d="M1270 204H1318"/>
+  </g>
+
+  <g font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="1040" y="132" width="230" height="144" rx="14" fill="#0f1b33" stroke="#6ee7b7" stroke-opacity=".6" stroke-width="2"/>
+    <text x="1060" y="168" font-size="18" font-weight="600" fill="#f1f5ff">Sanitized evidence</text>
+    <text x="1060" y="198" font-size="14" fill="#a9bad6">inventories/*.json</text>
+    <text x="1060" y="222" font-size="14" fill="#a9bad6">Checked against a schema</text>
+    <text x="1060" y="246" font-size="14" fill="#a9bad6">and scanned for leaks</text>
+
+    <rect x="1318" y="152" width="210" height="104" rx="14" fill="#0f1b33" stroke="#ff8a70" stroke-width="2"/>
+    <text x="1338" y="190" font-size="18" font-weight="600" fill="#f1f5ff">Operator</text>
+    <text x="1338" y="218" font-size="14" fill="#a9bad6">Reviews the evidence and</text>
+    <text x="1338" y="240" font-size="14" fill="#a9bad6">approves risky steps</text>
+
+    <rect x="72" y="384" width="1456" height="58" rx="14" fill="#0f1b33" stroke="#8ba6cf" stroke-opacity=".35"/>
+    <text x="96" y="410" font-size="16" fill="#e6efff">Safety gates: dry run first. The owner approves secrets, network access, deletes and deployments. Bots may merge only low-risk changes with green CI.</text>
+    <text x="96" y="432" font-size="14" fill="#7f93b5">The agent runtime lives in openclaw-ecc-orchestrator.</text>
+  </g>
+</svg>
