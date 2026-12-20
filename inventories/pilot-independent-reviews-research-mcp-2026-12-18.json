@@ -1,0 +1,251 @@
+{
+  "assessment": "tests-and-independent-reviews",
+  "collected_on": "2026-12-18",
+  "disposition": {
+    "owner_exception": false,
+    "route": "evidence",
+    "rule": "Only a conclusive different-family verdict counts; an inconclusive one is rerun. A conclusive FAIL counts as review evidence when every confirmed P0-P2 finding is tracked in its own research-mcp issue; the finding does not block the evidence.",
+    "source": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/125#issuecomment-7843719799"
+  },
+  "historical_audit": "inventories/pilot-gate-research-mcp-2026-12-18.json",
+  "historical_audit_note": "The audit is unchanged; its tests-and-independent-reviews assessment stays blocked on the same-family-reviews gap as collected. This file supplements it.",
+  "issue": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/125",
+  "method": {
+    "exit_code": 0,
+    "masked_log_used": false,
+    "mode": "codex exec -s read-only in a clean clone of research-mcp checked out at each unit's merged head",
+    "ops_check": "Ops checked every reported P0-P2 finding against the code and recorded a disposition.",
+    "plan_revision": "79a1416",
+    "review_date": "2026-12-18",
+    "scope": "Full merged unit diff (previous_commit..merged_commit) against the unit's acceptance criteria, citing the PRD rows, the LLD sections in docs/build/M0-plan-v4.md, .orchestration/plan-m0.json and the @spec traceability rule",
+    "verdict_format": "VERDICT: PASS or VERDICT: FAIL as the reviewer's last line",
+    "verdict_source": "codex stdout"
+  },
+  "provenance": {
+    "authenticity": "Ops-supplied records copied from the issue comments above. Offline tests check their internal consistency against the historical audit; they cannot establish the authenticity of the external review runs.",
+    "comments": [
+      {
+        "created_at": "2026-12-18T14:41:27Z",
+        "role": "disposition",
+        "url": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/125#issuecomment-7843719799"
+      },
+      {
+        "created_at": "2026-12-18T14:49:23Z",
+        "role": "evidence",
+        "url": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/125#issuecomment-7843921413"
+      }
+    ],
+    "supplied_by": "openclaw-ops-assist[bot]"
+  },
+  "result": {
+    "requirement": "Three independent rm-m0f units with conclusive different-family reviews and passing required tests.",
+    "status": "pass",
+    "summary": "M0-08 FAIL (research-mcp#97), M0-17 PASS, M0-18 FAIL (research-mcp#98). The FAIL verdicts are not approvals, and this record does not fix the findings; they are tracked in research-mcp. This meets the review-evidence requirement under the recorded disposition. It does not cover rm-m1f, which stays same-family reviewed, and it does not address the merge-approval gate (#126)."
+  },
+  "reviewer": {
+    "family": "openai",
+    "model": "gpt-5.6-sol",
+    "provider": "OpenAI",
+    "tool": "Codex CLI",
+    "version": "0.178.0"
+  },
+  "reviews": [
+    {
+      "commit_count": 1,
+      "conclusive": true,
+      "criteria": [
+        "PLAT-50",
+        "PLAT-51",
+        "PLAT-52",
+        "PLAT-53"
+      ],
+      "findings": [
+        {
+          "disposition": "confirmed",
+          "final_severity": "P2",
+          "follow_up": "https://github.com/kennylhilljr/research-mcp/issues/97",
+          "location": "src/research_mcp/platform/stores.py:195",
+          "reported_severity": "P2",
+          "summary": "BEGIN IMMEDIATE runs outside the rollback try in Database.write() (and the migration loop); a cancellation while BEGIN is in flight leaves the writer connection inside a transaction and later writes fail (PLAT-52). Still on research-mcp main."
+        },
+        {
+          "disposition": "refuted",
+          "final_severity": null,
+          "follow_up": null,
+          "location": "tests/unit/platform/test_stores.py:174",
+          "reported_severity": "P2",
+          "summary": "Reviewer said split_statements() rejects the PLAT-50 rollback script before the transaction starts. Ops: sqlite3.complete_statement accepts the malformed second statement, so the first statement executes and the second fails during execution; the table_names assertion does prove the rollback."
+        },
+        {
+          "disposition": "downgraded",
+          "final_severity": "P3",
+          "follow_up": null,
+          "location": "src/research_mcp/platform/stores.py:27",
+          "reported_severity": "P2",
+          "summary": "@spec PLAT-53 annotation sits on the migration constants rather than a function; PLAT-53's behavior is the schema those scripts create, three tests cite it and the sdd check passes. Annotation placement, not a defect."
+        }
+      ],
+      "fresh_execution": {
+        "notes": "Review of the full unit diff against its acceptance criteria; the evidence record does not say whether pytest ran.",
+        "pytest_run": null
+      },
+      "historical_required_tests": {
+        "note": "Gate results recorded by the orchestrator on the merged head before this review; not re-run by the reviewer.",
+        "source": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units[observation_id=rm-m0f/M0-08]/required_tests",
+        "tests": [
+          {
+            "command": "uv run pytest tests/unit/platform/test_stores.py -q",
+            "name": "acceptance[0]",
+            "required": true,
+            "status": "passed"
+          },
+          {
+            "command": "tools/ci.sh --python-only",
+            "name": "acceptance[1]",
+            "required": true,
+            "status": "passed"
+          },
+          {
+            "command": "uv run pytest -q",
+            "name": "unit-tests",
+            "required": true,
+            "status": "passed"
+          }
+        ]
+      },
+      "observation_id": "rm-m0f/M0-08",
+      "original_review": {
+        "author_family": "anthropic",
+        "reviewer_family": "anthropic"
+      },
+      "range": {
+        "merged_commit": "60b5164774c3ea3f71631495749ca66bc85b84a7",
+        "previous_commit": "5235c265e5da85a05fbb4da22a090794e8a218ab",
+        "source": "~/.local/state/openclaw-ecc-orchestrator/merge-queue.json#/history/10"
+      },
+      "run_id": "rm-m0f",
+      "title": "Stores and migrations",
+      "unit_id": "M0-08",
+      "verdict": "FAIL"
+    },
+    {
+      "commit_count": 3,
+      "conclusive": true,
+      "criteria": [
+        "SRCH-38"
+      ],
+      "findings": [
+        {
+          "disposition": "confirmed",
+          "final_severity": "P3",
+          "follow_up": null,
+          "location": "tests/unit/core/test_ids.py:370",
+          "reported_severity": "P3",
+          "summary": "An explanatory comment cites SRCH-11 for URL idempotence; it should cite SRCH-15. The SRCH-38 test prefix and code annotation are correct."
+        }
+      ],
+      "fresh_execution": {
+        "notes": "Review of the whole three-commit unit range, not only its last commit; the evidence record does not say whether pytest ran.",
+        "pytest_run": null
+      },
+      "historical_required_tests": {
+        "note": "Gate results recorded by the orchestrator on the merged head before this review; not re-run by the reviewer.",
+        "source": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units[observation_id=rm-m0f/M0-17]/required_tests",
+        "tests": [
+          {
+            "command": "uv run pytest tests/unit/core/test_ids.py -q",
+            "name": "acceptance[0]",
+            "required": true,
+            "status": "passed"
+          },
+          {
+            "command": "tools/ci.sh --python-only",
+            "name": "acceptance[1]",
+            "required": true,
+            "status": "passed"
+          },
+          {
+            "command": "uv run pytest -q",
+            "name": "unit-tests",
+            "required": true,
+            "status": "passed"
+          }
+        ]
+      },
+      "observation_id": "rm-m0f/M0-17",
+      "original_review": {
+        "author_family": "anthropic",
+        "reviewer_family": "anthropic"
+      },
+      "range": {
+        "merged_commit": "963dd3359a6d0fd46904043a78c433cc84be5863",
+        "previous_commit": "a146a8b7e434c28826209d9aeaefff846bb0328d",
+        "source": "~/.local/state/openclaw-ecc-orchestrator/merge-queue.json#/history/15"
+      },
+      "run_id": "rm-m0f",
+      "title": "URL trailing-slash rule",
+      "unit_id": "M0-17",
+      "verdict": "PASS"
+    },
+    {
+      "commit_count": 1,
+      "conclusive": true,
+      "criteria": [
+        "PLAT-30"
+      ],
+      "findings": [
+        {
+          "disposition": "confirmed",
+          "final_severity": "P2",
+          "follow_up": "https://github.com/kennylhilljr/research-mcp/issues/98",
+          "location": "tests/unit/core/test_envelope.py:42",
+          "reported_severity": "P2",
+          "summary": "Test-only gap: the PLAT-30 test checks budget_exhausted and not_needed exist but never asserts skipped_budget is absent, which LLD-search-v2 section 12 rejects. envelope.py itself has the correct enum."
+        }
+      ],
+      "fresh_execution": {
+        "notes": "In the read-only sandbox uv could not create its cache, so pytest was not run. The review is static plus a passing schema smoke test and a passing node tools/sdd/cli.mjs check.",
+        "pytest_run": false
+      },
+      "historical_required_tests": {
+        "note": "Gate results recorded by the orchestrator on the merged head before this review; not re-run by the reviewer.",
+        "source": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units[observation_id=rm-m0f/M0-18]/required_tests",
+        "tests": [
+          {
+            "command": "uv run pytest tests/unit/core/test_envelope.py -q",
+            "name": "acceptance[0]",
+            "required": true,
+            "status": "passed"
+          },
+          {
+            "command": "tools/ci.sh --python-only",
+            "name": "acceptance[1]",
+            "required": true,
+            "status": "passed"
+          },
+          {
+            "command": "uv run pytest -q",
+            "name": "unit-tests",
+            "required": true,
+            "status": "passed"
+          }
+        ]
+      },
+      "observation_id": "rm-m0f/M0-18",
+      "original_review": {
+        "author_family": "anthropic",
+        "reviewer_family": "anthropic"
+      },
+      "range": {
+        "merged_commit": "9e56fb926ea12115ab5c8a5d788d06892d8c72cf",
+        "previous_commit": "963dd3359a6d0fd46904043a78c433cc84be5863",
+        "source": "~/.local/state/openclaw-ecc-orchestrator/merge-queue.json#/history/16"
+      },
+      "run_id": "rm-m0f",
+      "title": "Source states in the envelope",
+      "unit_id": "M0-18",
+      "verdict": "FAIL"
+    }
+  ],
+  "schema_version": "1.0"
+}
