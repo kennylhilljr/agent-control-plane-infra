@@ -12,7 +12,7 @@
     "run_level_operator_actions": "unplanned actions that belong to a run rather than a unit: each replacement run after the first run of a milestone, each new plan hash (plan revision), and operator commits to the target branch outside the merge queue (counted in the #70 evidence and referenced, not copied)"
   },
   "issue": 106,
-  "method": "One record per dispatched unit per run (attempts > 0); never-dispatched units are listed per run only. Queue time is ready to assigned and execution time is running to the next state, both from unit history. Copied: ids, states, reasons, tiers, providers, models, verdicts, counts, durations, timestamps, commit SHAs and approval decisions. Not copied: review findings text, notes, gate commands and output, log paths, prompts and transcripts.",
+  "method": "One record per dispatched unit per run (attempts > 0); never-dispatched units (attempts == 0) carry only their state and last reason per run, because no attempt, review, verification, merge or worktree exists for them. Review rounds are every distinct review in the unit snapshots of events.jsonl (all_review_rounds); final_round_reviews is the last team record in run.json. Queue time is ready to assigned and execution time is running to the next state, both from unit history. Copied: ids, states, reasons, tiers, providers, models, verdicts, counts, durations, timestamps, commit SHAs and approval decisions. Not copied: review findings text, notes, gate commands and output, log paths, prompts and transcripts.",
   "references": {
     "independent_reviews": "inventories/pilot-independent-reviews-research-mcp-2026-12-18.json",
     "pilot_gate": "inventories/pilot-gate-research-mcp-2026-12-18.json (#70): per-unit worktree, declared and observed scope, handoff, approval and merge-queue records for rm-* units; evidence_ref points at the matching unit",
@@ -404,23 +404,83 @@
       "repository": "my-research-mcp",
       "run_id": "rmcp-m0",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "failed": 1,
         "pending": 15
@@ -445,23 +505,83 @@
       "repository": "my-research-mcp",
       "run_id": "rmcp-m0b",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "failed": 1,
         "pending": 15
@@ -486,23 +606,83 @@
       "repository": "my-research-mcp",
       "run_id": "rmcp-m0c",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "failed": 1,
         "pending": 15
@@ -527,23 +707,83 @@
       "repository": "my-research-mcp",
       "run_id": "rmcp-m0d",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "failed": 1,
         "pending": 15
@@ -568,23 +808,83 @@
       "repository": "my-research-mcp",
       "run_id": "rmcp-m0e",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "failed": 1,
         "pending": 15
@@ -614,18 +914,58 @@
       "repository": "my-research-mcp",
       "run_id": "rmcp-m0f",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-06",
-        "M0-07",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "merged": 4,
         "needs_user": 2,
@@ -649,24 +989,88 @@
       "repository": "research-mcp",
       "run_id": "rm-m0a",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-01",
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "pending": 15,
         "ready": 1
@@ -705,17 +1109,53 @@
           "unverified_units": []
         }
       ],
-      "undispatched_unit_ids": [
-        "M0-07",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16"
-      ],
+      "undispatched_units": {
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "merged": 5,
         "needs_user": 2,
@@ -739,31 +1179,123 @@
       "repository": "research-mcp",
       "run_id": "rm-m0d",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-01",
-        "M0-02",
-        "M0-03",
-        "M0-04",
-        "M0-05",
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16",
-        "M0-17",
-        "M0-18",
-        "M0-19",
-        "M0-20",
-        "M0-21",
-        "M0-22",
-        "M0-23"
-      ],
+      "undispatched_units": {
+        "M0-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-02": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "pending": 22,
         "ready": 1
@@ -786,26 +1318,98 @@
       "repository": "research-mcp",
       "run_id": "rm-m0e",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M0-06",
-        "M0-07",
-        "M0-08",
-        "M0-09",
-        "M0-10",
-        "M0-11",
-        "M0-12",
-        "M0-13",
-        "M0-14",
-        "M0-15",
-        "M0-16",
-        "M0-17",
-        "M0-18",
-        "M0-19",
-        "M0-20",
-        "M0-21",
-        "M0-22",
-        "M0-23"
-      ],
+      "undispatched_units": {
+        "M0-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-08": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-17": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-18": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-19": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-20": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M0-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M0-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        }
+      },
       "unit_states": {
         "pending": 13,
         "ready": 5
@@ -847,7 +1451,7 @@
       "repository": "research-mcp",
       "run_id": "rm-m0f",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [],
+      "undispatched_units": {},
       "unit_states": {
         "merged": 18
       },
@@ -869,38 +1473,158 @@
       "repository": "research-mcp",
       "run_id": "rm-m1a",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M1-01",
-        "M1-02",
-        "M1-03",
-        "M1-04",
-        "M1-05",
-        "M1-06",
-        "M1-07",
-        "M1-08",
-        "M1-09",
-        "M1-10",
-        "M1-11",
-        "M1-12",
-        "M1-13",
-        "M1-14",
-        "M1-15",
-        "M1-16",
-        "M1-17",
-        "M1-18",
-        "M1-19",
-        "M1-20",
-        "M1-21",
-        "M1-22",
-        "M1-23",
-        "M1-24",
-        "M1-25",
-        "M1-26",
-        "M1-27",
-        "M1-28",
-        "M1-29",
-        "M1-30"
-      ],
+      "undispatched_units": {
+        "M1-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-02": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-24": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-25": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-26": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-27": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-28": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-29": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-30": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        }
+      },
       "unit_states": {
         "pending": 26,
         "ready": 4
@@ -923,38 +1647,158 @@
       "repository": "research-mcp",
       "run_id": "rm-m1b",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M1-01",
-        "M1-02",
-        "M1-03",
-        "M1-04",
-        "M1-05",
-        "M1-06",
-        "M1-07",
-        "M1-08",
-        "M1-09",
-        "M1-10",
-        "M1-11",
-        "M1-12",
-        "M1-13",
-        "M1-14",
-        "M1-15",
-        "M1-16",
-        "M1-17",
-        "M1-18",
-        "M1-19",
-        "M1-20",
-        "M1-21",
-        "M1-22",
-        "M1-23",
-        "M1-24",
-        "M1-25",
-        "M1-26",
-        "M1-27",
-        "M1-28",
-        "M1-29",
-        "M1-30"
-      ],
+      "undispatched_units": {
+        "M1-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-02": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-24": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-25": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-26": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-27": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-28": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-29": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-30": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        }
+      },
       "unit_states": {
         "pending": 26,
         "ready": 4
@@ -977,38 +1821,158 @@
       "repository": "research-mcp",
       "run_id": "rm-m1c",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M1-01",
-        "M1-02",
-        "M1-03",
-        "M1-04",
-        "M1-05",
-        "M1-06",
-        "M1-07",
-        "M1-08",
-        "M1-09",
-        "M1-10",
-        "M1-11",
-        "M1-12",
-        "M1-13",
-        "M1-14",
-        "M1-15",
-        "M1-16",
-        "M1-17",
-        "M1-18",
-        "M1-19",
-        "M1-20",
-        "M1-21",
-        "M1-22",
-        "M1-23",
-        "M1-24",
-        "M1-25",
-        "M1-26",
-        "M1-27",
-        "M1-28",
-        "M1-29",
-        "M1-30"
-      ],
+      "undispatched_units": {
+        "M1-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-02": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-24": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-25": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-26": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-27": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-28": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-29": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-30": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        }
+      },
       "unit_states": {
         "pending": 26,
         "ready": 4
@@ -1031,39 +1995,163 @@
       "repository": "research-mcp",
       "run_id": "rm-m1d",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M1-01",
-        "M1-02",
-        "M1-03",
-        "M1-04",
-        "M1-05",
-        "M1-06",
-        "M1-07",
-        "M1-08",
-        "M1-09",
-        "M1-10",
-        "M1-11",
-        "M1-12",
-        "M1-13",
-        "M1-14",
-        "M1-15",
-        "M1-16",
-        "M1-17",
-        "M1-18",
-        "M1-19",
-        "M1-20",
-        "M1-21",
-        "M1-22",
-        "M1-23",
-        "M1-24",
-        "M1-25",
-        "M1-26",
-        "M1-27",
-        "M1-28",
-        "M1-29",
-        "M1-30",
-        "M1-31"
-      ],
+      "undispatched_units": {
+        "M1-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-02": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-24": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-25": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-26": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-27": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-28": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-29": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-30": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-31": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        }
+      },
       "unit_states": {
         "pending": 26,
         "ready": 5
@@ -1086,39 +2174,163 @@
       "repository": "research-mcp",
       "run_id": "rm-m1e",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M1-01",
-        "M1-02",
-        "M1-03",
-        "M1-04",
-        "M1-05",
-        "M1-06",
-        "M1-07",
-        "M1-08",
-        "M1-09",
-        "M1-10",
-        "M1-11",
-        "M1-12",
-        "M1-13",
-        "M1-14",
-        "M1-15",
-        "M1-16",
-        "M1-17",
-        "M1-18",
-        "M1-19",
-        "M1-20",
-        "M1-21",
-        "M1-22",
-        "M1-23",
-        "M1-24",
-        "M1-25",
-        "M1-26",
-        "M1-27",
-        "M1-28",
-        "M1-29",
-        "M1-30",
-        "M1-31"
-      ],
+      "undispatched_units": {
+        "M1-01": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-02": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-03": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-04": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-05": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-06": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-07": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-08": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-09": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-10": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-11": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-12": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-13": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-14": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-15": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-16": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-24": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-25": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-26": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-27": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-28": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-29": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-30": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-31": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        }
+      },
       "unit_states": {
         "pending": 26,
         "ready": 5
@@ -1157,24 +2369,88 @@
       "repository": "research-mcp",
       "run_id": "rm-m1f",
       "run_resumed_events": [],
-      "undispatched_unit_ids": [
-        "M1-16",
-        "M1-17",
-        "M1-18",
-        "M1-19",
-        "M1-20",
-        "M1-21",
-        "M1-22",
-        "M1-23",
-        "M1-24",
-        "M1-25",
-        "M1-26",
-        "M1-27",
-        "M1-28",
-        "M1-29",
-        "M1-30",
-        "M1-31"
-      ],
+      "undispatched_units": {
+        "M1-16": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-17": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-18": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-19": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-20": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-21": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-22": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-23": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-24": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-25": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-26": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-27": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-28": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-29": {
+          "attempts": 0,
+          "last_reason": null,
+          "state": "pending"
+        },
+        "M1-30": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        },
+        "M1-31": {
+          "attempts": 0,
+          "last_reason": "dependencies_merged",
+          "state": "ready"
+        }
+      },
       "unit_states": {
         "merged": 4,
         "needs_user": 9,
@@ -1205,6 +2481,8 @@
       "process_timeouts": 0,
       "replacement_runs": 10,
       "retry_transitions": 91,
+      "review_rounds": 123,
+      "review_rounds_rejected": 50,
       "run_resumed_events": 1,
       "target_branch_commits_outside_merge_queue": 7,
       "test_failures": 14,
@@ -1228,6 +2506,8 @@
       "process_timeouts": 0,
       "replacement_runs": 5,
       "retry_transitions": 26,
+      "review_rounds": 18,
+      "review_rounds_rejected": 4,
       "run_resumed_events": 0,
       "target_branch_commits_outside_merge_queue": 0,
       "test_failures": 0,
@@ -1301,6 +2581,8 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -1389,6 +2671,8 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -1477,6 +2761,8 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -1565,6 +2851,8 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -1653,6 +2941,8 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -1869,6 +3159,97 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-20T00:06:21.577813+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": null,
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T00:24:32.484323+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": null,
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T03:35:48.060487+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T03:43:18.942430+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T03:43:20.253068+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini",
+            "role": "designer",
+            "tier": 1,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T05:04:53.856880+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T05:05:16.802313+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T05:05:31.318700+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "designer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -2349,6 +3730,97 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-20T05:22:00.577883+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T05:37:09.306771+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T05:40:46.151079+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T05:47:32.187986+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T05:50:38.420906+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T06:26:29.162971+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T06:44:48.565903+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 3,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T06:53:18.235118+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -2645,6 +4117,75 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-20T07:16:03.860947+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "sonnet",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T07:26:42.270548+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T07:27:38.369683+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T07:30:08.984862+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T07:40:44.567818+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T07:48:43.702156+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 3,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 3,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -2978,6 +4519,53 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-20T05:56:58.252989+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "sonnet",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T06:03:52.377970+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T06:08:29.040940+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T06:15:53.580592+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "kimi-k3",
+            "provider": "kimi",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -3175,6 +4763,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -3249,6 +4839,8 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -3399,6 +4991,75 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-20T13:09:52.540980+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T13:11:57.435031+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T13:14:37.593935+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-20T13:17:00.817732+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T13:17:57.812500+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-20T13:18:00.314259+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini",
+            "role": "designer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -3912,6 +5573,119 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-22T04:14:46.177641+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "sonnet",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T04:18:48.473583+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T04:25:14.079209+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T04:27:15.312405+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T04:29:30.984481+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T04:31:14.899435+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T04:33:09.447545+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T04:36:39.058900+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T04:38:45.758088+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T11:15:15.238350+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 6,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -4151,6 +5925,64 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-22T11:36:26.895555+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "sonnet",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T11:42:50.721435+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T11:45:16.402480+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "opus",
+            "provider": "claude",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T11:47:52.927106+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T11:48:44.932772+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -4507,6 +6339,86 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-22T02:11:48.840551+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "sonnet",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T02:15:59.740721+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:22:08.324156+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:25:02.065329+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T02:27:15.944431+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T02:28:57.364525+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:33:05.232876+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 3,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -4739,6 +6651,97 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-22T02:41:12.081185+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:43:15.346121+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T02:46:27.258557+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:48:24.077930+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T02:50:29.180871+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:52:21.641278+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T02:53:41.291881+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T02:54:47.396415+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 3,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -5026,6 +7029,75 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-22T12:01:47.695052+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 4,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T12:11:41.127220+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 3,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T12:19:42.765890+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T12:26:08.276391+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T13:44:58.085451+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 3,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T14:00:40.841413+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          }
+        ],
+        "all_review_rounds_rejected": 6,
         "author_family": null,
         "final_round_reviews": [
           {
@@ -5305,6 +7377,86 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-22T12:48:34.928401+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T12:56:52.447717+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T13:17:50.334630+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T13:32:30.367949+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-22T13:35:55.132407+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T13:51:28.736490+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-22T14:08:26.241492+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 2,
+            "independence": "provider",
+            "model": "gpt-6-astra",
+            "provider": "codex",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          }
+        ],
+        "all_review_rounds_rejected": 6,
         "author_family": null,
         "final_round_reviews": [
           {
@@ -5488,6 +7640,53 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-23T22:45:11.949809+00:00",
+            "cost_usd_recorded": 1.1321554,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-23T22:46:57.834700+00:00",
+            "cost_usd_recorded": 1.0153222,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T22:55:58.177914+00:00",
+            "cost_usd_recorded": 1.0109514,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-23T22:58:37.560798+00:00",
+            "cost_usd_recorded": 1.3306787999999998,
+            "findings_count": 8,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -5701,6 +7900,64 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-23T23:40:06.840569+00:00",
+            "cost_usd_recorded": 1.2917582000000003,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-23T23:42:04.939628+00:00",
+            "cost_usd_recorded": 1.2409018,
+            "findings_count": 8,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T23:54:23.506787+00:00",
+            "cost_usd_recorded": 1.2702418000000002,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-24T00:03:27.882131+00:00",
+            "cost_usd_recorded": 1.6350710000000002,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T00:05:21.972166+00:00",
+            "cost_usd_recorded": 1.3056284,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -5866,6 +8123,42 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-23T21:36:20.397690+00:00",
+            "cost_usd_recorded": 1.0217466,
+            "findings_count": 5,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-23T21:37:19.258825+00:00",
+            "cost_usd_recorded": 0.9164145999999999,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-23T21:39:07.052880+00:00",
+            "cost_usd_recorded": 1.2927545999999999,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -6039,6 +8332,42 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T01:44:18.458920+00:00",
+            "cost_usd_recorded": 0.991097,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T01:45:40.978120+00:00",
+            "cost_usd_recorded": 1.0070672000000003,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T01:46:56.741561+00:00",
+            "cost_usd_recorded": 0.9694886,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -6212,6 +8541,20 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T02:15:53.993549+00:00",
+            "cost_usd_recorded": 1.0915105999999999,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -6372,6 +8715,20 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T02:40:03.163115+00:00",
+            "cost_usd_recorded": 0.8648001999999999,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -6532,6 +8889,20 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T03:04:59.602782+00:00",
+            "cost_usd_recorded": 0.9391232,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -6717,6 +9088,42 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T03:22:34.725617+00:00",
+            "cost_usd_recorded": 1.1243106,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-24T03:31:42.804439+00:00",
+            "cost_usd_recorded": 1.012176,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T03:33:21.052633+00:00",
+            "cost_usd_recorded": 0.9651506,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -6881,6 +9288,31 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T04:04:01.258890+00:00",
+            "cost_usd_recorded": 1.1006642,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T04:05:51.332279+00:00",
+            "cost_usd_recorded": 1.1840442,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -7062,6 +9494,31 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T05:00:36.884387+00:00",
+            "cost_usd_recorded": 1.4287424,
+            "findings_count": 5,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T05:02:07.165759+00:00",
+            "cost_usd_recorded": 1.1925598,
+            "findings_count": 5,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -7301,6 +9758,42 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T17:12:29.020185+00:00",
+            "cost_usd_recorded": 3.0449803,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-24T17:32:02.462348+00:00",
+            "cost_usd_recorded": 2.5926367,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-24T17:38:50.945080+00:00",
+            "cost_usd_recorded": 1.2536197999999996,
+            "findings_count": 5,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -7514,6 +10007,42 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T00:44:49.827781+00:00",
+            "cost_usd_recorded": 0.15031609999999998,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "claude-haiku-4-5-20251001",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 0,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-24T00:52:27.258041+00:00",
+            "cost_usd_recorded": 0.1115839,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "claude-haiku-4-5-20251001",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 0,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T01:00:20.803967+00:00",
+            "cost_usd_recorded": 0.10565189999999999,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "claude-haiku-4-5-20251001",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 0,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -7669,6 +10198,20 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T01:20:43.866730+00:00",
+            "cost_usd_recorded": 0.22073790000000001,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "claude-haiku-4-5-20251001",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 0,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -7839,6 +10382,20 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-23T22:20:39.589411+00:00",
+            "cost_usd_recorded": 0.7611186000000001,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -8155,6 +10712,97 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-23T21:50:36.910568+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T21:53:13.587825+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T21:56:02.701023+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T21:59:12.256298+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T22:02:01.772337+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T22:04:20.250824+00:00",
+            "cost_usd_recorded": null,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "opus",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-23T22:25:42.264908+00:00",
+            "cost_usd_recorded": 0.8210496,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-23T22:26:19.018537+00:00",
+            "cost_usd_recorded": 0.693191,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 6,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -8343,6 +10991,20 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T05:42:27.492586+00:00",
+            "cost_usd_recorded": 0.6680374,
+            "findings_count": 0,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -8519,6 +11181,53 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T06:05:59.081608+00:00",
+            "cost_usd_recorded": 0.775765,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T06:07:54.067192+00:00",
+            "cost_usd_recorded": 0.9722796,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-24T06:13:07.414957+00:00",
+            "cost_usd_recorded": 0.6897042,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T06:14:25.005822+00:00",
+            "cost_usd_recorded": 0.7310666,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -8683,6 +11392,31 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-24T17:53:29.291594+00:00",
+            "cost_usd_recorded": 0.7525046000000001,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-24T17:54:29.086094+00:00",
+            "cost_usd_recorded": 0.6905212000000001,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -8845,6 +11579,31 @@
         "transitions": []
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-28T03:07:56.946952+00:00",
+            "cost_usd_recorded": 1.0699132,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T03:09:28.444189+00:00",
+            "cost_usd_recorded": 1.130821,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -9032,6 +11791,75 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-28T03:29:25.775449+00:00",
+            "cost_usd_recorded": 1.222113,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T03:30:27.879632+00:00",
+            "cost_usd_recorded": 0.9008232,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T03:31:43.874030+00:00",
+            "cost_usd_recorded": 1.1379618,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-28T03:37:43.879633+00:00",
+            "cost_usd_recorded": 1.0878182,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T03:38:53.749276+00:00",
+            "cost_usd_recorded": 1.0681248,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T03:40:27.258431+00:00",
+            "cost_usd_recorded": 1.3964146000000004,
+            "findings_count": 4,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "architect",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -9232,6 +12060,31 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-28T04:09:20.850014+00:00",
+            "cost_usd_recorded": 0.8843516,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-28T04:19:23.848866+00:00",
+            "cost_usd_recorded": 0.9247942,
+            "findings_count": 1,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 1,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -9434,6 +12287,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -9584,6 +12439,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -9734,6 +12591,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -9884,6 +12743,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -10034,6 +12895,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -10184,6 +13047,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -10334,6 +13199,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -10574,6 +13441,64 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-28T07:24:50.118416+00:00",
+            "cost_usd_recorded": 1.2973621999999998,
+            "findings_count": 5,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T07:26:29.735336+00:00",
+            "cost_usd_recorded": 1.2000575999999998,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T11:00:59.263689+00:00",
+            "cost_usd_recorded": 1.4083287999999998,
+            "findings_count": 6,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          },
+          {
+            "at": "2026-10-28T11:07:56.232835+00:00",
+            "cost_usd_recorded": 1.1421596,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T11:09:15.682063+00:00",
+            "cost_usd_recorded": 1.163755,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "changes_requested"
+          }
+        ],
+        "all_review_rounds_rejected": 2,
         "author_family": null,
         "final_round_reviews": [
           {
@@ -10754,6 +13679,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
@@ -10917,6 +13844,20 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-28T11:20:13.965338+00:00",
+            "cost_usd_recorded": 0.8707806,
+            "findings_count": 2,
+            "independence": "persona",
+            "model": "claude-sonnet-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 1,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -11109,6 +14050,31 @@
         ]
       },
       "review": {
+        "all_review_rounds": [
+          {
+            "at": "2026-10-28T08:23:04.283493+00:00",
+            "cost_usd_recorded": 0.9935139999999999,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "pr_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          },
+          {
+            "at": "2026-10-28T08:24:42.942514+00:00",
+            "cost_usd_recorded": 0.9599804,
+            "findings_count": 3,
+            "independence": "persona",
+            "model": "claude-opus-5-5",
+            "provider": "claude",
+            "role": "security_reviewer",
+            "tier": 2,
+            "verdict": "approved"
+          }
+        ],
+        "all_review_rounds_rejected": 0,
         "author_family": "anthropic",
         "final_round_reviews": [
           {
@@ -11280,6 +14246,8 @@
         ]
       },
       "review": {
+        "all_review_rounds": [],
+        "all_review_rounds_rejected": 0,
         "author_family": null,
         "final_round_reviews": [],
         "final_verdict": null,
