@@ -17,8 +17,8 @@ import json
 import re
 import unittest
 from pathlib import Path
-from unittest import mock
 from typing import Any
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_NAME = "inventories/pilot-gate-research-mcp-2026-12-18.json"
@@ -98,6 +98,29 @@ SUPPLEMENT_UNITS = {
 }
 DISPOSITIONS = {"confirmed", "refuted", "downgraded"}
 SEVERITIES = {"P0", "P1", "P2", "P3"}
+# Pinned to the ops comments on #125: the review run and the two comments it came from.
+SUPPLEMENT_REVIEWER = {
+    "tool": "Codex CLI",
+    "version": "0.178.0",
+    "model": "gpt-5.6-sol",
+    "provider": "OpenAI",
+    "family": "openai",
+}
+SUPPLEMENT_COMMENTS = {
+    ("disposition", "2026-12-18T14:41:27Z", SUPPLEMENT_ISSUE + "#issuecomment-7843719799"),
+    ("evidence", "2026-12-18T14:49:23Z", SUPPLEMENT_ISSUE + "#issuecomment-7843921413"),
+}
+_RM = "https://github.com/kennylhilljr/research-mcp/issues/"
+# Per unit: (disposition, reported severity, final severity, location, follow-up), as recorded by ops.
+SUPPLEMENT_FINDINGS = {
+    "rm-m0f/M0-08": {
+        ("confirmed", "P2", "P2", "src/research_mcp/platform/stores.py:195", _RM + "97"),
+        ("refuted", "P2", None, "tests/unit/platform/test_stores.py:174", None),
+        ("downgraded", "P2", "P3", "src/research_mcp/platform/stores.py:27", None),
+    },
+    "rm-m0f/M0-17": {("confirmed", "P3", "P3", "tests/unit/core/test_ids.py:370", None)},
+    "rm-m0f/M0-18": {("confirmed", "P2", "P2", "tests/unit/core/test_envelope.py:42", _RM + "98")},
+}
 
 
 def load() -> dict[str, Any]:
@@ -258,17 +281,19 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
         problems.append("supplement: disposition is not the evidence route")
     prov = supp.get("provenance") or {}
     comments = prov.get("comments") or []
-    if prov.get("supplied_by") != "openclaw-ops-assist[bot]" or not prov.get("authenticity"):
+    authenticity = prov.get("authenticity") or ""
+    if prov.get("supplied_by") != "openclaw-ops-assist[bot]" or "cannot establish the authenticity" not in authenticity:
         problems.append("supplement: provenance")
-    if {c.get("role") for c in comments} != {"disposition", "evidence"} or not all(
-        COMMENT_URL.match(c.get("url") or "") for c in comments
-    ):
+    seen = [(c.get("role"), c.get("created_at"), c.get("url")) for c in comments]
+    if len(seen) != len(SUPPLEMENT_COMMENTS) or set(seen) != SUPPLEMENT_COMMENTS:
         problems.append("supplement: provenance comments")
+    if not all(COMMENT_URL.match(c.get("url") or "") for c in comments):
+        problems.append("supplement: provenance comment URL")
     if disposition.get("source") not in {c.get("url") for c in comments if c.get("role") == "disposition"}:
         problems.append("supplement: disposition source is not the disposition comment")
     reviewer = supp.get("reviewer") or {}
-    if not all(reviewer.get(k) for k in ("tool", "version", "model", "provider", "family")):
-        problems.append("supplement: reviewer metadata incomplete")
+    if reviewer != SUPPLEMENT_REVIEWER:
+        problems.append("supplement: reviewer metadata differs from the recorded run")
     method = supp.get("method") or {}
     if (
         method.get("verdict_source") != "codex stdout"
@@ -325,6 +350,11 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
                 problems.append(f"supplement: {oid} finding disposition or severity")
                 continue
             final = f.get("final_severity")
+            if final is not None and final not in SEVERITIES:
+                problems.append(f"supplement: {oid} finding final severity")
+                continue
+            if not f.get("summary"):
+                problems.append(f"supplement: {oid} finding without a summary")
             if (f["disposition"] == "refuted") != (final is None):
                 problems.append(f"supplement: {oid} refuted findings have no final severity")
             if f["disposition"] == "confirmed" and final != f["reported_severity"]:
@@ -332,6 +362,12 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
             serious = final in ("P0", "P1", "P2")
             if serious and not RESEARCH_ISSUE.match(f.get("follow_up") or ""):
                 problems.append(f"supplement: {oid} confirmed P0-P2 finding without an issue link")
+        recorded = {
+            (f.get("disposition"), f.get("reported_severity"), f.get("final_severity"), f.get("location"), f.get("follow_up"))
+            for f in findings
+        }
+        if len(findings) != len(recorded) or recorded != SUPPLEMENT_FINDINGS.get(oid):
+            problems.append(f"supplement: {oid} findings differ from the ops record")
         serious_found = any(f.get("final_severity") in ("P0", "P1", "P2") for f in findings)
         if (r.get("verdict") == "FAIL") != serious_found:
             problems.append(f"supplement: {oid} FAIL verdict must match a confirmed P0-P2 finding")
@@ -528,6 +564,40 @@ class SupplementTest(unittest.TestCase):
             self.review(s, "rm-m0f/M0-18")["findings"][0]["follow_up"] = None
 
         self.assertTrue(any("without an issue link" in p for p in self.problems(mutate)))
+
+    def test_unknown_reviewer_family_is_rejected(self) -> None:
+        problems = self.problems(lambda s, a: s["reviewer"].update(family="bogus"))
+        self.assertTrue(any("reviewer metadata" in p for p in problems))
+
+    def test_invalid_final_severity_is_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            next(f for f in self.review(s, "rm-m0f/M0-08")["findings"] if f["disposition"] == "downgraded")["final_severity"] = (
+                "P9"
+            )
+
+        self.assertTrue(any("final severity" in p for p in self.problems(mutate)))
+
+    def test_altered_provenance_is_rejected(self) -> None:
+        def timestamp(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["provenance"]["comments"][0]["created_at"] = "2026-12-18T15:00:00Z"
+
+        def authenticity(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["provenance"]["authenticity"] = "Verified authentic."
+
+        for mutate in (timestamp, authenticity):
+            self.assertTrue(any("provenance" in p for p in self.problems(mutate)))
+
+    def test_swapped_or_missing_findings_are_rejected(self) -> None:
+        def swapped(s: dict[str, Any], a: dict[str, Any]) -> None:
+            m08 = next(f for f in self.review(s, "rm-m0f/M0-08")["findings"] if f["follow_up"])
+            m18 = self.review(s, "rm-m0f/M0-18")["findings"][0]
+            m08["follow_up"], m18["follow_up"] = m18["follow_up"], m08["follow_up"]
+
+        def missing(s: dict[str, Any], a: dict[str, Any]) -> None:
+            self.review(s, "rm-m0f/M0-17")["findings"] = []
+
+        for mutate in (swapped, missing):
+            self.assertTrue(any("differ from the ops record" in p for p in self.problems(mutate)))
 
     def test_owner_exception_route_is_rejected(self) -> None:
         problems = self.problems(lambda s, a: s["disposition"].update(owner_exception=True))
