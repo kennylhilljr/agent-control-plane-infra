@@ -30,7 +30,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "runner_exit_1": 1
       },
       "previous_run_unit_states": {
@@ -56,7 +56,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "runner_exit_1": 1
       },
       "previous_run_unit_states": {
@@ -74,7 +74,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "runner_exit_1": 1
       },
       "previous_run_unit_states": {
@@ -92,7 +92,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "handoff_missing": 1
       },
       "previous_run_unit_states": {
@@ -110,7 +110,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "handoff_invalid": 1
       },
       "previous_run_unit_states": {
@@ -128,7 +128,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "runner_needs_user": 2
       },
       "previous_run_unit_states": {
@@ -155,7 +155,9 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 1
+      },
       "previous_run_unit_states": {
         "pending": 15,
         "ready": 1
@@ -179,7 +181,7 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {
+      "previous_run_unfinished_unit_reasons": {
         "escalation_stopped": 2
       },
       "previous_run_unit_states": {
@@ -206,7 +208,9 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 1
+      },
       "previous_run_unit_states": {
         "pending": 22,
         "ready": 1
@@ -230,7 +234,9 @@
       "milestone": "M0",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 5
+      },
       "previous_run_unit_states": {
         "pending": 13,
         "ready": 5
@@ -254,7 +260,9 @@
       "milestone": "M1",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 4
+      },
       "previous_run_unit_states": {
         "pending": 26,
         "ready": 4
@@ -278,7 +286,9 @@
       "milestone": "M1",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 4
+      },
       "previous_run_unit_states": {
         "pending": 26,
         "ready": 4
@@ -302,7 +312,9 @@
       "milestone": "M1",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 4
+      },
       "previous_run_unit_states": {
         "pending": 26,
         "ready": 4
@@ -326,7 +338,9 @@
       "milestone": "M1",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 5
+      },
       "previous_run_unit_states": {
         "pending": 26,
         "ready": 5
@@ -350,7 +364,9 @@
       "milestone": "M1",
       "orchestrator_caused": true,
       "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
-      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unfinished_unit_reasons": {
+        "dependencies_merged": 5
+      },
       "previous_run_unit_states": {
         "pending": 26,
         "ready": 5
