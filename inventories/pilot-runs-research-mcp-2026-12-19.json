@@ -1,12 +1,15 @@
 {
   "collected_on": "2026-12-19",
   "definitions": {
+    "attempts_failed_by_reviewer": "attempt records whose failure reason ends in _changes_requested; the #71 report counts review rejections per review round including verification failures caught during review, so its totals differ",
     "automatic_recoveries": "orchestrator heals and retries (retry:heal_*, retry:handoff_invalid, retry:interrupted, heal_review_stall); not operator actions",
     "cleanup": "no worktree removal is recorded in any run; worktree_present_at_export is a directory check on the export date",
+    "evidence_ref_units": "for units in the #70 evidence, merge details and worktree are given as a JSON pointer into that file instead of being copied",
     "null": "not recorded, not zero",
-    "operator_actions": "unplanned = an owner resume (owner_resume or retry:owner_resume) of a needs_user unit; approval_gate = a merge approval request from approvals.json with its decided_by as recorded",
-    "orchestrator_restarts": "run.resumed events per run (with the units they found interrupted) and per-unit interrupted transitions; run records do not say why a replacement run was created, so replacement runs are not classified as orchestrator-caused",
-    "retries": "every transition back to ready from needs_user, failed, interrupted or reviewing"
+    "operator_actions": "unit-level; unplanned = an owner resume (owner_resume or retry:owner_resume) of a needs_user unit; approval_gate = a merge approval request from approvals.json with its decided_by as recorded",
+    "orchestrator_restarts": "replacement runs (run_level_operator_actions, classified per the #71 report), run.resumed events per run with the units they found interrupted, and per-unit interrupted transitions",
+    "retries": "every transition back to ready from needs_user, failed, interrupted or reviewing (summary retry_transitions); the #71 report counts retries as attempt records after the first per unit, so its totals differ",
+    "run_level_operator_actions": "unplanned actions that belong to a run rather than a unit: each replacement run after the first run of a milestone, each new plan hash (plan revision), and operator commits to the target branch outside the merge queue (counted in the #70 evidence and referenced, not copied)"
   },
   "issue": 106,
   "method": "One record per dispatched unit per run (attempts > 0); never-dispatched units are listed per run only. Queue time is ready to assigned and execution time is running to the next state, both from unit history. Copied: ids, states, reasons, tiers, providers, models, verdicts, counts, durations, timestamps, commit SHAs and approval decisions. Not copied: review findings text, notes, gate commands and output, log paths, prompts and transcripts.",
@@ -19,6 +22,368 @@
     71,
     95,
     70
+  ],
+  "run_level_operator_actions": [
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-19T11:04:26.180774+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "runner_exit_1": 1
+      },
+      "previous_run_unit_states": {
+        "failed": 1,
+        "pending": 15
+      },
+      "replaces_run_id": "rmcp-m0",
+      "repository_changed": false,
+      "run_id": "rmcp-m0b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-19T11:04:26.180774+00:00",
+      "milestone": "M0",
+      "plan_sha256": "697fa279d0ebbe39c300bb45052ca1f7549ef4cd2186334dea6c737feaec3443",
+      "run_id": "rmcp-m0b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-19T12:17:50.810827+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "runner_exit_1": 1
+      },
+      "previous_run_unit_states": {
+        "failed": 1,
+        "pending": 15
+      },
+      "replaces_run_id": "rmcp-m0b",
+      "repository_changed": false,
+      "run_id": "rmcp-m0c",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-19T12:37:56.805223+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "runner_exit_1": 1
+      },
+      "previous_run_unit_states": {
+        "failed": 1,
+        "pending": 15
+      },
+      "replaces_run_id": "rmcp-m0c",
+      "repository_changed": false,
+      "run_id": "rmcp-m0d",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-19T13:14:00.767921+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "handoff_missing": 1
+      },
+      "previous_run_unit_states": {
+        "failed": 1,
+        "pending": 15
+      },
+      "replaces_run_id": "rmcp-m0d",
+      "repository_changed": false,
+      "run_id": "rmcp-m0e",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-19T23:47:31.728610+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "handoff_invalid": 1
+      },
+      "previous_run_unit_states": {
+        "failed": 1,
+        "pending": 15
+      },
+      "replaces_run_id": "rmcp-m0e",
+      "repository_changed": false,
+      "run_id": "rmcp-m0f",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-20T12:59:02.606766+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "runner_needs_user": 2
+      },
+      "previous_run_unit_states": {
+        "merged": 4,
+        "needs_user": 2,
+        "pending": 10
+      },
+      "replaces_run_id": "rmcp-m0f",
+      "repository_changed": true,
+      "run_id": "rm-m0a",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-20T12:59:02.606766+00:00",
+      "milestone": "M0",
+      "plan_sha256": "b3b054702d96465c7ec816b4cdaa9cdb3d5d20338f38d6839d9e74ee73b67138",
+      "run_id": "rm-m0a",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-20T13:02:57.774809+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 15,
+        "ready": 1
+      },
+      "replaces_run_id": "rm-m0a",
+      "repository_changed": false,
+      "run_id": "rm-m0b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-20T13:02:57.774809+00:00",
+      "milestone": "M0",
+      "plan_sha256": "749bedf0e2e73d26d2b18eaec6019aed6e5b29e086cf83077c54356d1dcbaa56",
+      "run_id": "rm-m0b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-23T12:05:09.032033+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {
+        "escalation_stopped": 2
+      },
+      "previous_run_unit_states": {
+        "merged": 5,
+        "needs_user": 2,
+        "pending": 9
+      },
+      "replaces_run_id": "rm-m0b",
+      "repository_changed": false,
+      "run_id": "rm-m0d",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-23T12:05:09.032033+00:00",
+      "milestone": "M0",
+      "plan_sha256": "28c61c90cea074234469f2c2609349bd7129dd720328e7eb29fbc4a5f3c22e7a",
+      "run_id": "rm-m0d",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-23T21:17:17.621610+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 22,
+        "ready": 1
+      },
+      "replaces_run_id": "rm-m0d",
+      "repository_changed": false,
+      "run_id": "rm-m0e",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-23T21:17:17.621610+00:00",
+      "milestone": "M0",
+      "plan_sha256": "b2b10eb0f77e113765f1269082548356a0386e2f8cb833a81cd41e144bd8f47a",
+      "run_id": "rm-m0e",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-23T21:24:40.511906+00:00",
+      "milestone": "M0",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 13,
+        "ready": 5
+      },
+      "replaces_run_id": "rm-m0e",
+      "repository_changed": false,
+      "run_id": "rm-m0f",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-23T21:24:40.511906+00:00",
+      "milestone": "M0",
+      "plan_sha256": "9e0a4563fad2883875b8ff56d3e6c13c2260786088cb0f2b9ff6d8f7c3159682",
+      "run_id": "rm-m0f",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-28T00:55:08.896560+00:00",
+      "milestone": "M1",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 26,
+        "ready": 4
+      },
+      "replaces_run_id": "rm-m1a",
+      "repository_changed": false,
+      "run_id": "rm-m1b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-28T00:55:08.896560+00:00",
+      "milestone": "M1",
+      "plan_sha256": "8dc2b79eb62959ea1a2a77042f5af7516e539054e51261e4118bcc1d114b4aa9",
+      "run_id": "rm-m1b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-28T01:08:21.179137+00:00",
+      "milestone": "M1",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 26,
+        "ready": 4
+      },
+      "replaces_run_id": "rm-m1b",
+      "repository_changed": false,
+      "run_id": "rm-m1c",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-28T01:08:21.179137+00:00",
+      "milestone": "M1",
+      "plan_sha256": "30063c9364a87736845eadfff81bfa18ba0aab59e20793cfdf4bd314b8876528",
+      "run_id": "rm-m1c",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-28T01:18:43.373617+00:00",
+      "milestone": "M1",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 26,
+        "ready": 4
+      },
+      "replaces_run_id": "rm-m1c",
+      "repository_changed": false,
+      "run_id": "rm-m1d",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-28T01:18:43.373617+00:00",
+      "milestone": "M1",
+      "plan_sha256": "44833e25d46fcde903c021f5a738f2dd7bca42e9b72a8537b5affd6443d2fedf",
+      "run_id": "rm-m1d",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-28T02:00:18.512726+00:00",
+      "milestone": "M1",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 26,
+        "ready": 5
+      },
+      "replaces_run_id": "rm-m1d",
+      "repository_changed": false,
+      "run_id": "rm-m1e",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-28T02:00:18.512726+00:00",
+      "milestone": "M1",
+      "plan_sha256": "3ca82d9de5c0bde49231832270c95793911808b2e82b97217a4d0100865cb5f0",
+      "run_id": "rm-m1e",
+      "tag": "unplanned"
+    },
+    {
+      "action": "replacement_run_created",
+      "at": "2026-10-28T02:50:00.064556+00:00",
+      "milestone": "M1",
+      "orchestrator_caused": true,
+      "orchestrator_caused_source": "docs/pilot-report-research-mcp.md platform correction 3 (#71) classifies every replacement run as a restart from an orchestrator defect; the run records do not state a reason",
+      "previous_run_stopped_unit_reasons": {},
+      "previous_run_unit_states": {
+        "pending": 26,
+        "ready": 5
+      },
+      "replaces_run_id": "rm-m1e",
+      "repository_changed": false,
+      "run_id": "rm-m1f",
+      "tag": "unplanned"
+    },
+    {
+      "action": "plan_revision",
+      "at": "2026-10-28T02:50:00.064556+00:00",
+      "milestone": "M1",
+      "plan_sha256": "c1ac2841b011da035b77519e6f10e68ec7fdb02bda3ba54ff8f6379542d4ca31",
+      "run_id": "rm-m1f",
+      "tag": "unplanned"
+    },
+    {
+      "action": "target_branch_commits_outside_merge_queue",
+      "commits": 1,
+      "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/runs/1/target_branch_commits_between_merges/0",
+      "milestone": "M0",
+      "run_id": "rm-m0b",
+      "tag": "unplanned"
+    },
+    {
+      "action": "target_branch_commits_outside_merge_queue",
+      "commits": 6,
+      "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/runs/4/target_branch_commits_between_merges/0",
+      "milestone": "M0",
+      "run_id": "rm-m0f",
+      "tag": "unplanned"
+    }
   ],
   "runs": [
     {
@@ -826,6 +1191,7 @@
   "summary": {
     "M0": {
       "attempt_records": 102,
+      "attempts_failed_by_reviewer": 50,
       "automatic_recoveries": 15,
       "cancellations": 0,
       "escalations": 8,
@@ -833,10 +1199,14 @@
       "interrupted_transitions": 1,
       "merged_records": 27,
       "operator_actions_approval_gate": 27,
-      "operator_actions_unplanned": 25,
+      "operator_actions_unplanned_unit_level": 25,
+      "orchestrator_caused_restarts": 10,
+      "plan_revisions": 6,
       "process_timeouts": 0,
-      "retries": 91,
-      "review_rejections": 50,
+      "replacement_runs": 10,
+      "retry_transitions": 91,
+      "run_resumed_events": 1,
+      "target_branch_commits_outside_merge_queue": 7,
       "test_failures": 14,
       "unit_records": 36,
       "unit_records_with_llm_usage": 0,
@@ -844,6 +1214,7 @@
     },
     "M1": {
       "attempt_records": 39,
+      "attempts_failed_by_reviewer": 4,
       "automatic_recoveries": 24,
       "cancellations": 0,
       "escalations": 0,
@@ -851,10 +1222,14 @@
       "interrupted_transitions": 0,
       "merged_records": 5,
       "operator_actions_approval_gate": 5,
-      "operator_actions_unplanned": 0,
+      "operator_actions_unplanned_unit_level": 0,
+      "orchestrator_caused_restarts": 5,
+      "plan_revisions": 5,
       "process_timeouts": 0,
-      "retries": 26,
-      "review_rejections": 4,
+      "replacement_runs": 5,
+      "retry_transitions": 26,
+      "run_resumed_events": 0,
+      "target_branch_commits_outside_merge_queue": 0,
       "test_failures": 0,
       "unit_records": 15,
       "unit_records_with_llm_usage": 0,
@@ -2950,7 +3325,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-01",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/0/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -2987,12 +3362,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 5,
-        "merge_queue_processed_at": "2026-10-20T13:19:46.876159+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "1e2d27a9d1662f16415befa13f800f7b5cea6542",
-        "previous_commit": "dee9024cfef307e628424bd121f2ac98c9eacca6",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/0/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -3299,7 +3670,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-02",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/1/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -3411,12 +3782,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 8,
-        "merge_queue_processed_at": "2026-10-22T11:16:56.380625+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "20a6561d5be84b21ea836a7e9c82a020cfba3259",
-        "previous_commit": "51a1c4fbdae92c6058cf73bd6c4e9fc0502f43f9",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/1/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -3690,7 +4057,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-03",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/3/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -3742,12 +4109,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 9,
-        "merge_queue_processed_at": "2026-10-22T11:50:09.820424+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "449f511ccd3d14f98f4c8f2e70c38e551011a7f2",
-        "previous_commit": "20a6561d5be84b21ea836a7e9c82a020cfba3259",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/3/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -3988,7 +4351,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-04",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/2/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -4070,12 +4433,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 6,
-        "merge_queue_processed_at": "2026-10-22T02:34:30.614597+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "53035ecc7846d2c6dc143484882b9925e19471d0",
-        "previous_commit": "7ad462b59612f3cbcf349adf99ce48317f17976e",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/2/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -4295,7 +4654,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-05",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/4/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -4338,12 +4697,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 7,
-        "merge_queue_processed_at": "2026-10-22T02:56:14.256685+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "51a1c4fbdae92c6058cf73bd6c4e9fc0502f43f9",
-        "previous_commit": "53035ecc7846d2c6dc143484882b9925e19471d0",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/4/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -4577,7 +4932,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-06",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/5/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -4856,7 +5211,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0b/M0-08",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/6/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -5070,7 +5425,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-06",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/12/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -5101,12 +5456,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 13,
-        "merge_queue_processed_at": "2026-10-23T23:03:44.262092+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "c4ea9dc3a06c5903f3abcadd356c05b2b8504cb9",
-        "previous_commit": "89362e320c09b97810ebace0826fe815259470c6",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/12/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -5276,7 +5627,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-07",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/13/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -5313,12 +5664,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 14,
-        "merge_queue_processed_at": "2026-10-24T00:12:40.157569+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "a146a8b7e434c28826209d9aeaefff846bb0328d",
-        "previous_commit": "c4ea9dc3a06c5903f3abcadd356c05b2b8504cb9",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/13/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -5468,7 +5815,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-08",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/7/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -5493,12 +5840,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 10,
-        "merge_queue_processed_at": "2026-10-23T21:42:52.788352+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "60b5164774c3ea3f71631495749ca66bc85b84a7",
-        "previous_commit": "5235c265e5da85a05fbb4da22a090794e8a218ab",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/7/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -5645,7 +5988,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-09",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/14/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -5670,12 +6013,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 17,
-        "merge_queue_processed_at": "2026-10-24T01:53:40.925667+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "ec5536d121030d326c4e2022eb2e4e1dff92a8ba",
-        "previous_commit": "9e56fb926ea12115ab5c8a5d788d06892d8c72cf",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/14/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -5822,7 +6161,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-10",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/15/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -5847,12 +6186,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 18,
-        "merge_queue_processed_at": "2026-10-24T02:22:34.530299+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "b7fc53f304dfbb84e8ae562682ee3ca962cb7502",
-        "previous_commit": "ec5536d121030d326c4e2022eb2e4e1dff92a8ba",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/15/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "sonnet",
@@ -5986,7 +6321,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-11",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/16/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -6011,12 +6346,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 19,
-        "merge_queue_processed_at": "2026-10-24T02:44:22.119777+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "ccb926dc38a326a4d09b4e1c8a001ac51bf068fc",
-        "previous_commit": "b7fc53f304dfbb84e8ae562682ee3ca962cb7502",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/16/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "sonnet",
@@ -6150,7 +6481,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-12",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/17/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -6175,12 +6506,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 20,
-        "merge_queue_processed_at": "2026-10-24T03:10:12.379477+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "b6adbd31da9e03e01c03b2c69be163453841a431",
-        "previous_commit": "ccb926dc38a326a4d09b4e1c8a001ac51bf068fc",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/17/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "sonnet",
@@ -6327,7 +6654,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-13",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/18/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -6358,12 +6685,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 21,
-        "merge_queue_processed_at": "2026-10-24T03:39:50.050621+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "b4781c51e35b131c3f3533ee172faae4e245835f",
-        "previous_commit": "b6adbd31da9e03e01c03b2c69be163453841a431",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/18/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -6507,7 +6830,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-14",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/19/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -6532,12 +6855,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 22,
-        "merge_queue_processed_at": "2026-10-24T04:12:42.991030+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "f875f8dcf1fdce97a95d3700c815d53b2b4e4ec5",
-        "previous_commit": "b4781c51e35b131c3f3533ee172faae4e245835f",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/19/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -6673,7 +6992,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-15",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/21/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -6704,12 +7023,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 23,
-        "merge_queue_processed_at": "2026-10-24T05:12:07.357497+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "8e244810d766db9284a54f3262d472db58f2bfb9",
-        "previous_commit": "dd8b8b3b6109403d932116e13032b530a9dfe07d",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/21/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -6885,7 +7200,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-16",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/22/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -6937,12 +7252,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 26,
-        "merge_queue_processed_at": "2026-10-24T17:46:29.686528+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "d41d8976c5f7894e7f00681eda079ad28829cceb",
-        "previous_commit": "0a372906bd281ef2268bb85ccbbd6e7d79290ff3",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/22/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -7120,7 +7431,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-17",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/8/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -7166,12 +7477,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 15,
-        "merge_queue_processed_at": "2026-10-24T01:05:28.245140+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "963dd3359a6d0fd46904043a78c433cc84be5863",
-        "previous_commit": "a146a8b7e434c28826209d9aeaefff846bb0328d",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/8/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "sonnet",
@@ -7311,7 +7618,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-18",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/9/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -7336,12 +7643,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 16,
-        "merge_queue_processed_at": "2026-10-24T01:24:20.013704+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "9e56fb926ea12115ab5c8a5d788d06892d8c72cf",
-        "previous_commit": "963dd3359a6d0fd46904043a78c433cc84be5863",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/9/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "haiku",
@@ -7466,7 +7769,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-19",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/10/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -7497,12 +7800,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 11,
-        "merge_queue_processed_at": "2026-10-23T22:23:34.581845+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "8170f1884853b8b1ed48baa63b41d73badf7cb38",
-        "previous_commit": "60b5164774c3ea3f71631495749ca66bc85b84a7",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/10/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "sonnet",
@@ -7731,7 +8030,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-20",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/11/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -7792,12 +8091,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 12,
-        "merge_queue_processed_at": "2026-10-23T22:29:16.700190+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "89362e320c09b97810ebace0826fe815259470c6",
-        "previous_commit": "8170f1884853b8b1ed48baa63b41d73badf7cb38",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/11/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -7978,7 +8273,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-21",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/20/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -8009,12 +8304,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 24,
-        "merge_queue_processed_at": "2026-10-24T05:48:19.918121+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "f094d289d4df490a50d0933068fa5ec5bd820201",
-        "previous_commit": "8e244810d766db9284a54f3262d472db58f2bfb9",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/20/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "sonnet",
@@ -8165,7 +8456,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-22",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/23/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -8196,12 +8487,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 25,
-        "merge_queue_processed_at": "2026-10-24T06:20:33.806459+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "0a372906bd281ef2268bb85ccbbd6e7d79290ff3",
-        "previous_commit": "f094d289d4df490a50d0933068fa5ec5bd820201",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/23/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -8345,7 +8632,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m0f/M0-23",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/24/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": "not recorded (defect #6): author cost_usd reads 0.0",
@@ -8370,12 +8657,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 27,
-        "merge_queue_processed_at": "2026-10-24T18:01:10.502034+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "654d8fd048e55073827100789bce58e04d3d2e30",
-        "previous_commit": "d41d8976c5f7894e7f00681eda079ad28829cceb",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/24/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M0",
       "model": "opus",
@@ -8511,7 +8794,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-01",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/25/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -8536,12 +8819,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 28,
-        "merge_queue_processed_at": "2026-10-28T03:16:39.810286+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "878073baa075216c90ddac7a9888ce8fcdbaa666",
-        "previous_commit": "d24324bffeca0bbb7b05b5f69c2899010dc125f8",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/25/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M1",
       "model": "opus",
@@ -8690,7 +8969,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-02",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/26/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -8721,12 +9000,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 29,
-        "merge_queue_processed_at": "2026-10-28T03:49:28.125393+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "b67ac5f0e42df3529688345503e30ee26e7c5630",
-        "previous_commit": "878073baa075216c90ddac7a9888ce8fcdbaa666",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/26/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M1",
       "model": "opus",
@@ -8894,7 +9169,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-03",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/27/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -8925,12 +9200,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 30,
-        "merge_queue_processed_at": "2026-10-28T04:24:29.229075+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "3a37663b010711a80e4273d4d66a5eeb1dbcfab9",
-        "previous_commit": "b67ac5f0e42df3529688345503e30ee26e7c5630",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/27/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M1",
       "model": "sonnet",
@@ -9102,7 +9373,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-04",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/28/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -9252,7 +9523,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-05",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/29/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -9402,7 +9673,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-06",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/30/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -9552,7 +9823,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-07",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/31/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -9702,7 +9973,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-08",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/32/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -9852,7 +10123,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-09",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/33/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -10002,7 +10273,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-10",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/34/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -10209,7 +10480,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-11",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/35/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -10433,7 +10704,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-12",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/36/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -10572,7 +10843,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-13",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/37/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -10609,12 +10880,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 32,
-        "merge_queue_processed_at": "2026-10-28T11:27:25.978576+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "f4fa7fc59d03c166ff4ed84c4dd8238481a93e8d",
-        "previous_commit": "640d6e90bb5721fbb51d88763d5a1aad20f667d3",
-        "status_in_run": "merged"
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/37/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M1",
       "model": "sonnet",
@@ -10779,7 +11046,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-14",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/38/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
@@ -10810,12 +11077,8 @@
       "llm_usage": null,
       "llm_usage_reason": "not recorded: usage is null on every attempt record",
       "merge": {
-        "merge_queue_history_index": 31,
-        "merge_queue_processed_at": "2026-10-28T08:47:31.355177+00:00",
-        "merge_queue_status": "merged",
-        "merged_commit": "640d6e90bb5721fbb51d88763d5a1aad20f667d3",
-        "previous_commit": "3a37663b010711a80e4273d4d66a5eeb1dbcfab9",
-        "status_in_run": null
+        "details": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/38/merge",
+        "merge_queue_status": "merged"
       },
       "milestone": "M1",
       "model": "opus",
@@ -10973,7 +11236,7 @@
       },
       "cleanup": {
         "cleanup_recorded": false,
-        "worktree": "~/.local/share/openclaw-ecc-orchestrator/worktrees/research-mcp-718b5c05fa/rm-m1f/M1-15",
+        "worktree": "inventories/pilot-gate-research-mcp-2026-12-18.json#/units/39/worktree",
         "worktree_present_at_export": true
       },
       "cost_note": null,
