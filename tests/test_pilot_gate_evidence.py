@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import hashlib
 import json
 import re
 import unittest
@@ -88,6 +89,11 @@ TODO_MARK = {"pass": "x", "blocked": "!"}
 SUPPLEMENT_NAME = "inventories/pilot-independent-reviews-research-mcp-2026-12-18.json"
 SUPPLEMENT = REPO_ROOT / SUPPLEMENT_NAME
 SUPPLEMENT_ASSESSMENT = "tests-and-independent-reviews"
+# SHA-256 of the supplement's canonical JSON. The record copies the ops comments on #125 and is
+# immutable evidence: any change to its free text (method, rule, finding or result summaries) fails
+# validation, so it cannot be rewritten to claim approval or contradict the record. A deliberate
+# correction updates this digest in the same reviewed commit.
+SUPPLEMENT_SHA256 = "0e55e79d92e94910dffa5c938f0440f49fd7fb7d5b3d44f516e0a0dc23a65d5d"
 SUPPLEMENT_ISSUE = "https://github.com/kennylhilljr/agent-control-plane-infra/issues/125"
 COMMENT_URL = re.compile(r"^" + re.escape(SUPPLEMENT_ISSUE) + r"#issuecomment-\d+$")
 RESEARCH_ISSUE = re.compile(r"^https://github\.com/kennylhilljr/research-mcp/issues/(\d+)$")
@@ -278,6 +284,10 @@ def assessment_problems(doc: dict[str, Any]) -> list[str]:
     return problems
 
 
+def canonical(doc: dict[str, Any]) -> str:
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n"
+
+
 def load_supplement() -> dict[str, Any]:
     with SUPPLEMENT.open(encoding="utf-8") as fh:
         doc: dict[str, Any] = json.load(fh)
@@ -357,6 +367,8 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
         author = u["author"]["family"]
         if (r.get("original_review") or {}).get("author_family") != author or reviewer.get("family") in (None, author):
             problems.append(f"supplement: {oid} review is not different-family")
+        if (r.get("original_review") or {}).get("reviewer_family") != u["reviewer_family"]:
+            problems.append(f"supplement: {oid} original reviewer family differs from the audit")
         criteria, verdict = SUPPLEMENT_UNITS.get(oid, (None, None))
         if r.get("verdict") not in ("PASS", "FAIL") or r.get("conclusive") is not True:
             problems.append(f"supplement: {oid} verdict is inconclusive")
@@ -393,6 +405,8 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
         serious_found = any(f.get("final_severity") in ("P0", "P1", "P2") for f in findings)
         if (r.get("verdict") == "FAIL") != serious_found:
             problems.append(f"supplement: {oid} FAIL verdict must match a confirmed P0-P2 finding")
+    if hashlib.sha256(canonical(supp).encode("utf-8")).hexdigest() != SUPPLEMENT_SHA256:
+        problems.append("supplement: content differs from the pinned ops record")
     result = supp.get("result") or {}
     if result.get("status") != "pass":
         problems.append("supplement: result is not pass")
@@ -645,6 +659,25 @@ class SupplementTest(unittest.TestCase):
             s["result"]["summary"] = "All three units approved and every finding fixed."
 
         self.assertTrue(any("non-approvals" in p for p in self.problems(mutate)))
+
+    def test_rewritten_free_text_is_rejected(self) -> None:
+        def rule(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["disposition"]["rule"] = "FAIL verdicts never count as review evidence."
+
+        def scope(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["method"]["scope"] += " Only one file was reviewed."
+
+        def result(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["result"]["summary"] += " In fact both units were approved and the findings resolved."
+
+        for mutate in (rule, scope, result):
+            self.assertIn("supplement: content differs from the pinned ops record", self.problems(mutate))
+
+    def test_original_reviewer_family_must_match_audit(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            self.review(s, "rm-m0f/M0-08")["original_review"]["reviewer_family"] = "openai"
+
+        self.assertTrue(any("original reviewer family" in p for p in self.problems(mutate)))
 
     def test_owner_exception_route_is_rejected(self) -> None:
         problems = self.problems(lambda s, a: s["disposition"].update(owner_exception=True))
