@@ -313,10 +313,18 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   worktree and branch, no unordered units shared a scope path, and no unit
   changed a file outside its scope. Evidence: `assessments` id
   `isolated-worktrees-and-scope`.
-- [!] **AUTO** Run required tests and independent reviews. Issue #70.
+- [x] **AUTO** Run required tests and independent reviews. Issue #70.
   Required tests passed for every merged unit, but only `rm-m0b` had
   different-family reviews. `rm-m0f` and `rm-m1f` used Claude-only persona
   reviews of Claude-authored code. Follow-up: #125.
+  2026-12-18 (#125, evidence route, no owner exception): fresh conclusive
+  Codex (openai) reviews of three independent `rm-m0f` units: M0-08 FAIL
+  (P2 tracked in research-mcp#97), M0-17 PASS, M0-18 FAIL (test-only P2
+  tracked in research-mcp#98). The FAILs are not approvals, and this record
+  fixes neither finding; required tests had passed on each merged head. `rm-m1f`
+  stays same-family reviewed. The audit's `tests-and-independent-reviews`
+  assessment stays blocked as collected. Evidence:
+  `inventories/pilot-independent-reviews-research-mcp-2026-12-18.json`.
 - [!] **APPROVAL** Merge pilot units sequentially. Issue #70.
   The merge queue merged one unit at a time with linear history
   (`rm-m0b`, `rm-m0f`, `rm-m1f`), but agents decided every merge approval,

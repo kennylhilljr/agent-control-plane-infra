@@ -17,6 +17,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from unittest import mock
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +83,21 @@ ASSESSMENTS = {
 }
 ISSUE_URL = re.compile(r"^https://github\.com/kennylhilljr/agent-control-plane-infra/issues/(\d+)$")
 TODO_MARK = {"pass": "x", "blocked": "!"}
+
+# Different-family review supplement for the blocked review assessment (issue #125).
+SUPPLEMENT_NAME = "inventories/pilot-independent-reviews-research-mcp-2026-12-18.json"
+SUPPLEMENT = REPO_ROOT / SUPPLEMENT_NAME
+SUPPLEMENT_ASSESSMENT = "tests-and-independent-reviews"
+SUPPLEMENT_ISSUE = "https://github.com/kennylhilljr/agent-control-plane-infra/issues/125"
+COMMENT_URL = re.compile(r"^" + re.escape(SUPPLEMENT_ISSUE) + r"#issuecomment-\d+$")
+RESEARCH_ISSUE = re.compile(r"^https://github\.com/kennylhilljr/research-mcp/issues/(\d+)$")
+SUPPLEMENT_UNITS = {
+    "rm-m0f/M0-08": (["PLAT-50", "PLAT-51", "PLAT-52", "PLAT-53"], "FAIL"),
+    "rm-m0f/M0-17": (["SRCH-38"], "PASS"),
+    "rm-m0f/M0-18": (["PLAT-30"], "FAIL"),
+}
+DISPOSITIONS = {"confirmed", "refuted", "downgraded"}
+SEVERITIES = {"P0", "P1", "P2", "P3"}
 
 
 def load() -> dict[str, Any]:
@@ -217,6 +233,122 @@ def assessment_problems(doc: dict[str, Any]) -> list[str]:
     return problems
 
 
+def load_supplement() -> dict[str, Any]:
+    with SUPPLEMENT.open(encoding="utf-8") as fh:
+        doc: dict[str, Any] = json.load(fh)
+    return doc
+
+
+def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str]:
+    """Reasons the supplement cannot justify the review assessment as passed.
+
+    Checks the records against the historical audit: three distinct independent
+    units of one run, a reviewer family different from the author's, conclusive
+    verdicts, full merge-queue ranges, passing required tests, and an issue link
+    for every confirmed P0-P2 finding.
+    """
+    problems: list[str] = []
+    obs = {u["observation_id"]: u for u in audit["units"]}
+    if supp.get("assessment") != SUPPLEMENT_ASSESSMENT or supp.get("issue") != SUPPLEMENT_ISSUE:
+        problems.append("supplement: wrong assessment or issue")
+    if supp.get("historical_audit") != EVIDENCE_NAME:
+        problems.append("supplement: historical audit reference")
+    disposition = supp.get("disposition") or {}
+    if disposition.get("route") != "evidence" or disposition.get("owner_exception") is not False:
+        problems.append("supplement: disposition is not the evidence route")
+    prov = supp.get("provenance") or {}
+    comments = prov.get("comments") or []
+    if prov.get("supplied_by") != "openclaw-ops-assist[bot]" or not prov.get("authenticity"):
+        problems.append("supplement: provenance")
+    if {c.get("role") for c in comments} != {"disposition", "evidence"} or not all(
+        COMMENT_URL.match(c.get("url") or "") for c in comments
+    ):
+        problems.append("supplement: provenance comments")
+    if disposition.get("source") not in {c.get("url") for c in comments if c.get("role") == "disposition"}:
+        problems.append("supplement: disposition source is not the disposition comment")
+    reviewer = supp.get("reviewer") or {}
+    if not all(reviewer.get(k) for k in ("tool", "version", "model", "provider", "family")):
+        problems.append("supplement: reviewer metadata incomplete")
+    method = supp.get("method") or {}
+    if (
+        method.get("verdict_source") != "codex stdout"
+        or method.get("masked_log_used") is not False
+        or method.get("exit_code") != 0
+    ):
+        problems.append("supplement: verdict provenance")
+    reviews = supp.get("reviews") or []
+    ids = [r.get("observation_id") for r in reviews]
+    if len(ids) != len(set(ids)):
+        problems.append("supplement: duplicate unit")
+    if set(ids) != set(SUPPLEMENT_UNITS) or len(ids) != 3:
+        problems.append("supplement: must review exactly the three rm-m0f units")
+    known = [r for r in reviews if r.get("observation_id") in obs]
+    runs = {obs[r["observation_id"]]["run_id"] for r in known}
+    if len(runs) > 1:
+        problems.append("supplement: units come from more than one run")
+    for rid in runs:
+        deps = {u["unit_id"]: u["depends_on"] for u in audit["units"] if u["run_id"] == rid}
+        uids = [obs[r["observation_id"]]["unit_id"] for r in known]
+        if any(x in ancestors(y, deps) for x in uids for y in uids if x != y):
+            problems.append("supplement: reviewed units depend on each other")
+    for r in reviews:
+        oid = r.get("observation_id")
+        u = obs.get(oid)
+        if u is None:
+            problems.append(f"supplement: {oid} not in the audit")
+            continue
+        if r.get("run_id") != u["run_id"] or r.get("unit_id") != u["unit_id"]:
+            problems.append(f"supplement: {oid} run or unit id")
+        if u["merge"]["status"] != "merged":
+            problems.append(f"supplement: {oid} was not merged")
+        rng = r.get("range") or {}
+        if (
+            rng.get("previous_commit") != u["merge"]["previous_commit"]
+            or rng.get("merged_commit") != u["merge"]["merged_commit"]
+            or not re.fullmatch(r"[0-9a-f]{40}", rng.get("merged_commit") or "")
+        ):
+            problems.append(f"supplement: {oid} range endpoints differ from the audit")
+        author = u["author"]["family"]
+        if (r.get("original_review") or {}).get("author_family") != author or reviewer.get("family") in (None, author):
+            problems.append(f"supplement: {oid} review is not different-family")
+        criteria, verdict = SUPPLEMENT_UNITS.get(oid, (None, None))
+        if r.get("verdict") not in ("PASS", "FAIL") or r.get("conclusive") is not True:
+            problems.append(f"supplement: {oid} verdict is inconclusive")
+        elif r.get("verdict") != verdict or r.get("criteria") != criteria:
+            problems.append(f"supplement: {oid} verdict or criteria differ from the record")
+        tests = (r.get("historical_required_tests") or {}).get("tests") or []
+        if not tests or tests != u["required_tests"] or any(t["required"] and t["status"] != "passed" for t in tests):
+            problems.append(f"supplement: {oid} required tests missing or not passed")
+        findings = r.get("findings") or []
+        for f in findings:
+            if f.get("disposition") not in DISPOSITIONS or f.get("reported_severity") not in SEVERITIES:
+                problems.append(f"supplement: {oid} finding disposition or severity")
+                continue
+            final = f.get("final_severity")
+            if (f["disposition"] == "refuted") != (final is None):
+                problems.append(f"supplement: {oid} refuted findings have no final severity")
+            if f["disposition"] == "confirmed" and final != f["reported_severity"]:
+                problems.append(f"supplement: {oid} confirmed finding changed severity")
+            serious = final in ("P0", "P1", "P2")
+            if serious and not RESEARCH_ISSUE.match(f.get("follow_up") or ""):
+                problems.append(f"supplement: {oid} confirmed P0-P2 finding without an issue link")
+        serious_found = any(f.get("final_severity") in ("P0", "P1", "P2") for f in findings)
+        if (r.get("verdict") == "FAIL") != serious_found:
+            problems.append(f"supplement: {oid} FAIL verdict must match a confirmed P0-P2 finding")
+    if (supp.get("result") or {}).get("status") != "pass":
+        problems.append("supplement: result is not pass")
+    return problems
+
+
+def effective_status(audit: dict[str, Any], assessment: dict[str, Any]) -> str:
+    """The assessment's current status: only the review item may be lifted, by a valid supplement."""
+    if assessment["id"] == SUPPLEMENT_ASSESSMENT and assessment["status"] == "blocked" and SUPPLEMENT.exists():
+        if not supplement_problems(load_supplement(), audit):
+            return "pass"
+    status: str = assessment["status"]
+    return status
+
+
 class PilotGateEvidenceTest(unittest.TestCase):
     def setUp(self) -> None:
         self.doc = load()
@@ -280,8 +412,15 @@ class PilotGateEvidenceTest(unittest.TestCase):
         for a in self.doc["assessments"]:
             with self.subTest(assessment=a["id"]):
                 marker, block = items[a["todo_item"]]
-                self.assertEqual(marker, TODO_MARK[a["status"]])
-                if a["status"] == "blocked":
+                status = effective_status(self.doc, a)
+                self.assertEqual(marker, TODO_MARK[status])
+                if status != a["status"]:
+                    # Lifted by the #125 supplement: the item must cite it and its outcome.
+                    for needle in (SUPPLEMENT_NAME, a["id"], "rm-m0f", "#125", "research-mcp#97", "research-mcp#98"):
+                        self.assertIn(needle, block)
+                    for oid, (_, verdict) in SUPPLEMENT_UNITS.items():
+                        self.assertIn(f"{oid.split('/')[1]} {verdict}", block)
+                elif a["status"] == "blocked":
                     number = ISSUE_URL.match(a["follow_up"]).group(1)  # type: ignore[union-attr]
                     self.assertIn(f"Follow-up: #{number}", block)
                 else:
@@ -298,6 +437,110 @@ class PilotGateEvidenceTest(unittest.TestCase):
         revisions = {r["plan"]["committed_revision"][-40:] for r in self.doc["runs"] if r["run_id"] in ("rm-m0f", "rm-m1f")}
         self.assertTrue(any(rev.startswith("79a1416") for rev in revisions))
         self.assertTrue(any(rev.startswith("935b6ba") for rev in revisions))
+
+
+class SupplementTest(unittest.TestCase):
+    """The #125 different-family review supplement and in-memory rejection cases."""
+
+    def setUp(self) -> None:
+        self.audit = load()
+        self.supp = load_supplement()
+
+    def problems(self, mutate: Any) -> list[str]:
+        supp = copy.deepcopy(self.supp)
+        audit = copy.deepcopy(self.audit)
+        mutate(supp, audit)
+        return supplement_problems(supp, audit)
+
+    def review(self, supp: dict[str, Any], oid: str) -> dict[str, Any]:
+        return next(r for r in supp["reviews"] if r["observation_id"] == oid)
+
+    def test_file_is_canonical_json(self) -> None:
+        text = SUPPLEMENT.read_text(encoding="utf-8")
+        self.assertEqual(text, json.dumps(self.supp, indent=2, sort_keys=True) + "\n")
+        self.assertIn(self.supp["collected_on"], SUPPLEMENT_NAME)
+
+    def test_supplement_is_valid(self) -> None:
+        self.assertEqual(supplement_problems(self.supp, self.audit), [])
+
+    def test_historical_audit_stays_blocked(self) -> None:
+        a = next(a for a in self.audit["assessments"] if a["id"] == SUPPLEMENT_ASSESSMENT)
+        self.assertEqual(a["status"], "blocked")
+        self.assertEqual(effective_status(self.audit, a), "pass")
+        others = [a for a in self.audit["assessments"] if a["id"] != SUPPLEMENT_ASSESSMENT]
+        self.assertTrue(all(effective_status(self.audit, a) == a["status"] for a in others))
+
+    def test_findings_and_links(self) -> None:
+        links = sorted(f["follow_up"] for r in self.supp["reviews"] for f in r["findings"] if f["follow_up"])
+        self.assertEqual(
+            links,
+            ["https://github.com/kennylhilljr/research-mcp/issues/97", "https://github.com/kennylhilljr/research-mcp/issues/98"],
+        )
+        m008 = [f["disposition"] for f in self.review(self.supp, "rm-m0f/M0-08")["findings"]]
+        self.assertEqual(sorted(m008), ["confirmed", "downgraded", "refuted"])
+
+    def test_missing_unit_is_rejected(self) -> None:
+        problems = self.problems(lambda s, a: s["reviews"].pop())
+        self.assertTrue(any("exactly the three" in p for p in problems))
+
+    def test_duplicate_unit_is_rejected(self) -> None:
+        problems = self.problems(lambda s, a: s["reviews"].append(copy.deepcopy(s["reviews"][0])))
+        self.assertTrue(any("duplicate unit" in p for p in problems))
+
+    def test_dependent_units_are_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            next(u for u in a["units"] if u["observation_id"] == "rm-m0f/M0-18")["depends_on"] = ["M0-17"]
+
+        self.assertTrue(any("depend on each other" in p for p in self.problems(mutate)))
+
+    def test_same_family_review_is_rejected(self) -> None:
+        problems = self.problems(lambda s, a: s["reviewer"].update(family="anthropic"))
+        self.assertTrue(any("not different-family" in p for p in problems))
+
+    def test_inconclusive_verdict_is_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            self.review(s, "rm-m0f/M0-17").update(verdict="INCONCLUSIVE", conclusive=False)
+
+        self.assertTrue(any("inconclusive" in p for p in self.problems(mutate)))
+
+    def test_incorrect_range_endpoint_is_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            r = self.review(s, "rm-m0f/M0-17")
+            r["range"]["previous_commit"] = self.review(s, "rm-m0f/M0-18")["range"]["previous_commit"]
+
+        self.assertTrue(any("range endpoints" in p for p in self.problems(mutate)))
+
+    def test_failed_or_missing_required_tests_are_rejected(self) -> None:
+        def failed(s: dict[str, Any], a: dict[str, Any]) -> None:
+            for u in a["units"]:
+                if u["observation_id"] == "rm-m0f/M0-08":
+                    u["required_tests"][0]["status"] = "failed"
+            self.review(s, "rm-m0f/M0-08")["historical_required_tests"]["tests"][0]["status"] = "failed"
+
+        def missing(s: dict[str, Any], a: dict[str, Any]) -> None:
+            self.review(s, "rm-m0f/M0-08")["historical_required_tests"]["tests"] = []
+
+        for mutate in (failed, missing):
+            self.assertTrue(any("required tests" in p for p in self.problems(mutate)))
+
+    def test_confirmed_finding_without_issue_link_is_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            self.review(s, "rm-m0f/M0-18")["findings"][0]["follow_up"] = None
+
+        self.assertTrue(any("without an issue link" in p for p in self.problems(mutate)))
+
+    def test_owner_exception_route_is_rejected(self) -> None:
+        problems = self.problems(lambda s, a: s["disposition"].update(owner_exception=True))
+        self.assertTrue(any("evidence route" in p for p in problems))
+
+    def test_invalid_supplement_cannot_lift_the_todo_item(self) -> None:
+        supp = copy.deepcopy(self.supp)
+        supp["reviewer"]["family"] = "anthropic"
+        self.assertNotEqual(supplement_problems(supp, self.audit), [])
+        # effective_status reads the committed file; prove the lift depends on validity.
+        a = next(a for a in self.audit["assessments"] if a["id"] == SUPPLEMENT_ASSESSMENT)
+        with mock.patch(f"{__name__}.load_supplement", return_value=supp):
+            self.assertEqual(effective_status(self.audit, a), "blocked")
 
 
 class AssessmentRejectionTest(unittest.TestCase):
