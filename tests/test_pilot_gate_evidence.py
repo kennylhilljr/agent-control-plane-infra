@@ -110,6 +110,20 @@ SUPPLEMENT_COMMENTS = {
     ("disposition", "2026-12-18T14:41:27Z", SUPPLEMENT_ISSUE + "#issuecomment-7843719799"),
     ("evidence", "2026-12-18T14:49:23Z", SUPPLEMENT_ISSUE + "#issuecomment-7843921413"),
 }
+SUPPLEMENT_METHOD = {
+    "review_date": "2026-12-18",
+    "plan_revision": "79a1416",
+    "verdict_format": "VERDICT: PASS or VERDICT: FAIL as the reviewer's last line",
+    "verdict_source": "codex stdout",
+    "masked_log_used": False,
+    "exit_code": 0,
+}
+# Free-text method and result members: phrases each must contain.
+SUPPLEMENT_METHOD_PHRASES = {
+    "mode": ("codex exec -s read-only", "clean clone", "merged head"),
+    "scope": ("Full merged unit diff", "previous_commit..merged_commit", "acceptance criteria"),
+}
+SUPPLEMENT_RESULT_PHRASES = ("not approvals", "does not fix the findings", "rm-m1f", "#126")
 _RM = "https://github.com/kennylhilljr/research-mcp/issues/"
 # Per unit: (disposition, reported severity, final severity, location, follow-up), as recorded by ops.
 SUPPLEMENT_FINDINGS = {
@@ -120,6 +134,14 @@ SUPPLEMENT_FINDINGS = {
     },
     "rm-m0f/M0-17": {("confirmed", "P3", "P3", "tests/unit/core/test_ids.py:370", None)},
     "rm-m0f/M0-18": {("confirmed", "P2", "P2", "tests/unit/core/test_envelope.py:42", _RM + "98")},
+}
+# Location -> phrases the finding summary must keep (the substance of each finding).
+SUPPLEMENT_SUMMARY_PHRASES = {
+    "src/research_mcp/platform/stores.py:195": ("BEGIN IMMEDIATE", "outside the rollback try", "PLAT-52"),
+    "tests/unit/platform/test_stores.py:174": ("complete_statement", "does prove the rollback"),
+    "src/research_mcp/platform/stores.py:27": ("PLAT-53", "not a defect"),
+    "tests/unit/core/test_ids.py:370": ("SRCH-11", "SRCH-15"),
+    "tests/unit/core/test_envelope.py:42": ("skipped_budget is absent", "Test-only gap"),
 }
 
 
@@ -295,12 +317,11 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
     if reviewer != SUPPLEMENT_REVIEWER:
         problems.append("supplement: reviewer metadata differs from the recorded run")
     method = supp.get("method") or {}
-    if (
-        method.get("verdict_source") != "codex stdout"
-        or method.get("masked_log_used") is not False
-        or method.get("exit_code") != 0
-    ):
-        problems.append("supplement: verdict provenance")
+    if any(method.get(k) != v or type(method.get(k)) is not type(v) for k, v in SUPPLEMENT_METHOD.items()):
+        problems.append("supplement: verdict provenance or method differs from the recorded run")
+    for key, phrases in SUPPLEMENT_METHOD_PHRASES.items():
+        if not all(p in str(method.get(key) or "") for p in phrases):
+            problems.append(f"supplement: method {key} differs from the recorded run")
     reviews = supp.get("reviews") or []
     ids = [r.get("observation_id") for r in reviews]
     if len(ids) != len(set(ids)):
@@ -353,8 +374,9 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
             if final is not None and final not in SEVERITIES:
                 problems.append(f"supplement: {oid} finding final severity")
                 continue
-            if not f.get("summary"):
-                problems.append(f"supplement: {oid} finding without a summary")
+            summary = str(f.get("summary") or "")
+            if not all(p in summary for p in SUPPLEMENT_SUMMARY_PHRASES.get(f.get("location") or "", ("\0",))):
+                problems.append(f"supplement: {oid} finding summary lost its substance")
             if (f["disposition"] == "refuted") != (final is None):
                 problems.append(f"supplement: {oid} refuted findings have no final severity")
             if f["disposition"] == "confirmed" and final != f["reported_severity"]:
@@ -371,8 +393,11 @@ def supplement_problems(supp: dict[str, Any], audit: dict[str, Any]) -> list[str
         serious_found = any(f.get("final_severity") in ("P0", "P1", "P2") for f in findings)
         if (r.get("verdict") == "FAIL") != serious_found:
             problems.append(f"supplement: {oid} FAIL verdict must match a confirmed P0-P2 finding")
-    if (supp.get("result") or {}).get("status") != "pass":
+    result = supp.get("result") or {}
+    if result.get("status") != "pass":
         problems.append("supplement: result is not pass")
+    if not all(p in str(result.get("summary") or "") for p in SUPPLEMENT_RESULT_PHRASES):
+        problems.append("supplement: result summary must keep the FAILs as non-approvals and name the limits")
     return problems
 
 
@@ -598,6 +623,28 @@ class SupplementTest(unittest.TestCase):
 
         for mutate in (swapped, missing):
             self.assertTrue(any("differ from the ops record" in p for p in self.problems(mutate)))
+
+    def test_altered_method_is_rejected(self) -> None:
+        def revision(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["method"]["plan_revision"] = "deadbee"
+
+        def mode(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["method"]["mode"] = "codex exec with full access"
+
+        self.assertTrue(any("method differs" in p for p in self.problems(revision)))
+        self.assertTrue(any("method mode" in p for p in self.problems(mode)))
+
+    def test_rewritten_finding_summary_is_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            self.review(s, "rm-m0f/M0-18")["findings"][0]["summary"] = "No defect was found."
+
+        self.assertTrue(any("lost its substance" in p for p in self.problems(mutate)))
+
+    def test_result_summary_claiming_approval_is_rejected(self) -> None:
+        def mutate(s: dict[str, Any], a: dict[str, Any]) -> None:
+            s["result"]["summary"] = "All three units approved and every finding fixed."
+
+        self.assertTrue(any("non-approvals" in p for p in self.problems(mutate)))
 
     def test_owner_exception_route_is_rejected(self) -> None:
         problems = self.problems(lambda s, a: s["disposition"].update(owner_exception=True))
