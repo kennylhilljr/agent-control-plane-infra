@@ -472,5 +472,7 @@ Recorded 2026-10-18. Each item has value but none blocks the pilot;
   when two consecutive milestones meet it (#96), measured from the run logs
   of the research-mcp pilot and then the next repository (#92). Measurement in
   `inventories/dag-reliability-2026-12-18.json`: incomplete, 0 of 2 milestones
-  measured, because no pilot run records are committed yet (#70, #106);
-  the final assessment waits for #92.
+  measured, recorded before the pilot run records were exported. The
+  sanitized per-unit research-mcp records (#106) are now in
+  `inventories/pilot-runs-research-mcp-2026-12-19.json` for the M0 and M1
+  measurement; the final assessment waits for #92.

@@ -23,7 +23,9 @@ This page reports them against the `MIGRATION_SPEC.md` section 13 metrics and ta
   and aggregated. Other inputs: the merge approval records, a listing of the
   worktree directories, and a gitleaks scan of both repositories' full history.
   The evidence file keeps only counts, unit ids, tiers, models, risk labels,
-  reasons and durations. It does not restate the export that #106 tracks.
+  reasons and durations. It does not restate the per-unit export from #106,
+  which is in
+  [`inventories/pilot-runs-research-mcp-2026-12-19.json`](../inventories/pilot-runs-research-mcp-2026-12-19.json).
 - Targets are assessed on M0, the completed milestone. M1 values are listed for
   reference.
 - "Not recorded" means the run records have no field for the value. It does not
