@@ -98,6 +98,12 @@ class RunbookTests(unittest.TestCase):
             "with the owner's plan approval and milestone acceptance",
             section,
         )
+        self.assertIn(
+            "the agent approvals of the pilot merges in rm-m0b, rm-m0f and rm-m1f count, whatever their risk",
+            section,
+        )
+        self.assertIn("the low-risk/green-CI limit applies to later merges", section)
+        self.assertNotIn("the agent approvals of the pilot merges count under this rule", section)
 
     def test_each_incident_has_the_four_fields(self) -> None:
         """RUNBOOK-04: every incident lists detection, first action, who approves and rollback, in order."""

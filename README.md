@@ -4,6 +4,7 @@
   <a href="https://github.com/kennylhilljr/agent-control-plane-infra/actions/workflows/check.yml"><img alt="check workflow" src="https://github.com/kennylhilljr/agent-control-plane-infra/actions/workflows/check.yml/badge.svg"></a>
   <a href="pyproject.toml"><img alt="Python 3.11.4+" src="https://img.shields.io/badge/Python-3.11.4%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <img alt="Runtime dependencies: Python standard library" src="https://img.shields.io/badge/runtime%20dependencies-standard%20library-0F172A?style=flat-square">
+  <img alt="Bots: claude-dev-gh, codex-dev-gh, claude-pr-gh, codex-pr-gh and openclaw-ops-assist" src="https://img.shields.io/badge/bots-claude--dev--gh%20%C2%B7%20codex--dev--gh%20%C2%B7%20claude--pr--gh%20%C2%B7%20codex--pr--gh%20%C2%B7%20openclaw--ops--assist-5F72F6?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/kennylhilljr/agent-control-plane-infra?style=flat-square"></a>
 </p>
 
@@ -33,7 +34,7 @@ This repository does not run agents, dispatch work or hold credentials. The runt
 
 ## Where the project stands
 
-As of 2026-12-20, the migration is not finished. The plan has 15 completion conditions. The last full check, on 2026-12-18, found 4 met, 3 partly met and 8 not met ([`docs/definition-of-done.md`](docs/definition-of-done.md)). A few rows are older than the ledger entries that followed them, such as the pilot report and the GitHub archiving of Agent-Engineers, so issue #97 stays open until the page is rechecked.
+As of 2026-12-20, the migration is not finished. The plan has 15 completion conditions. The last full check, on 2026-12-18, found 4 met, 3 partly met and 8 not met ([`docs/definition-of-done.md`](docs/definition-of-done.md)). A few rows are older than the ledger entries that followed them, such as the pilot report and the GitHub archiving of Agent-Engineers, so the page needs a recheck before anyone calls the migration complete. Issue #97, which asked for that check, is closed.
 
 The spec ([`MIGRATION_SPEC.md`](MIGRATION_SPEC.md), created 2026-09-23) still carries the status line "Draft for implementation". The owner approved it for implementation, and the delivery rules in [TEAM-DELIVERY v8](docs/TEAM-DELIVERY-v8.md) were approved on 2026-10-29, so treat the spec as the working plan. Two parts are out of date: the section 3 table of installed versions, which dates from the start of the migration, and its references to Kimi, which was retired on 2026-12-17. Changes to the spec wait for the owner, so the status line has not been updated.
 
@@ -49,7 +50,7 @@ The spec ([`MIGRATION_SPEC.md`](MIGRATION_SPEC.md), created 2026-09-23) still ca
 | 7. Retire Agent-Engineers | GitHub shows the repository archived. The dependency report, daemon shutdown and credential rotation are open (#74, #77 to #79). |
 | 8. Production readiness | Runbooks, weekly recertification and the CI gates are done. Property-based tests and an SBOM upload are open. |
 
-The ledger counts 65 items done, 8 in progress, 4 blocked and 23 not started, with 18 open issues. Decisions waiting on the owner include rotating the credentials found in the legacy repository (#79), accepting or rolling back OpenClaw 2026.11.3 (#117), approving the pilot corrections (#72) and revoking the retired Kimi key at the provider. [`USER_ACTIONS.md`](USER_ACTIONS.md) has the full list.
+The ledger counts 67 items done, 8 in progress, 4 blocked and 21 not started, with 17 open issues. Decisions waiting on the owner include rotating the credentials found in the legacy repository (#79), accepting or rolling back OpenClaw 2026.11.3 (#117), approving the pilot corrections (#72) and revoking the retired Kimi key at the provider. [`USER_ACTIONS.md`](USER_ACTIONS.md) has the full list.
 
 ## Versions
 

@@ -349,8 +349,18 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
 ## Phase 7 — Retire Agent-Engineers
 
 - [x] **AUTO** Export routing, audit, budget, and useful prompt concepts. Issue #73. Result: `docs/agent-engineers-extract.md`.
-- [ ] **AUTO** Produce active-dependency report. Issue #74.
-- [ ] **APPROVAL** Tag and archive Agent-Engineers. Issues #75, #76.
+- [x] **AUTO** Produce active-dependency report. Issue #74. Result:
+  `inventories/agent-engineers-dependencies-2026-12-20.json` from
+  `python3 scripts/scan_agent_engineers_deps.py --output <file>`: coverage complete
+  (permitted gaps: root crontab needs root, GitHub Apps needs admin), 25 active and
+  27 possibly active consumers. Agent-Engineers is archived with no tags; its final
+  reference is `main` head `84b111e5957711f4988277f435f9f22d7c04b919`.
+  Re-run after #78; absence is checked by #80.
+- [x] **APPROVAL** Archive Agent-Engineers and record final head (tag waived). Issues #75, #76.
+  2026-12-19: Kenny archived the repository; ops verified `isArchived=true`.
+  Final `main` head: `84b111e5957711f4988277f435f9f22d7c04b919`. The planned
+  `final-pre-archive` tag was never created and the repository has no tags; per
+  the ops decision in #76 the frozen SHA replaces the tag, without unarchiving.
 - [ ] **APPROVAL** Disable daemons, startup items, schedules, and integrations. Issues #77, #78.
 - [ ] **MANUAL** Rotate migrated credentials. Issue #79.
 - [~] **AUTO** Verify revoked credentials and absence of active consumers. Issue #80.
@@ -466,5 +476,7 @@ Recorded 2026-10-18. Each item has value but none blocks the pilot;
   when two consecutive milestones meet it (#96), measured from the run logs
   of the research-mcp pilot and then the next repository (#92). Measurement in
   `inventories/dag-reliability-2026-12-18.json`: incomplete, 0 of 2 milestones
-  measured, because no pilot run records are committed yet (#70, #106);
-  the final assessment waits for #92.
+  measured, recorded before the pilot run records were exported. The
+  sanitized per-unit research-mcp records (#106) are now in
+  `inventories/pilot-runs-research-mcp-2026-12-19.json` for the M0 and M1
+  measurement; the final assessment waits for #92.

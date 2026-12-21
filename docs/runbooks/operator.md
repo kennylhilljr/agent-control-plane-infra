@@ -61,7 +61,8 @@ is green. Every other merge needs an owner approval. Where the per-repository
 setting in `docs/specs/TEAM-DELIVERY-v7.md` would allow more, this table
 takes precedence. For the Phase 6 pilot merge gate, agent merge approval
 counts only with the owner's plan approval and milestone acceptance; the
-agent approvals of the pilot merges count under this rule.
+agent approvals of the pilot merges in rm-m0b, rm-m0f and rm-m1f count,
+whatever their risk; the low-risk/green-CI limit applies to later merges.
 
 How to decide an orchestrator approval:
 
