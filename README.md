@@ -1,200 +1,152 @@
-![Agent Control Plane Infrastructure, with claude-dev-gh, codex-dev-gh, claude-pr-gh, codex-pr-gh and openclaw-ops-assist](docs/assets/readme-header-bots.webp)
+![Agent Control Plane Infrastructure: three repository commands write sanitized evidence that the operator reviews, inside a set of safety gates](docs/assets/readme-header.svg)
 
 <p align="center">
+  <a href="https://github.com/kennylhilljr/agent-control-plane-infra/actions/workflows/check.yml"><img alt="check workflow" src="https://github.com/kennylhilljr/agent-control-plane-infra/actions/workflows/check.yml/badge.svg"></a>
   <a href="pyproject.toml"><img alt="Python 3.11.4+" src="https://img.shields.io/badge/Python-3.11.4%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
   <img alt="Runtime dependencies: Python standard library" src="https://img.shields.io/badge/runtime%20dependencies-standard%20library-0F172A?style=flat-square">
-  <img alt="Tests: unittest" src="https://img.shields.io/badge/tests-unittest-22C55E?style=flat-square">
   <img alt="Bots: claude-dev-gh, codex-dev-gh, claude-pr-gh, codex-pr-gh and openclaw-ops-assist" src="https://img.shields.io/badge/bots-claude--dev--gh%20%C2%B7%20codex--dev--gh%20%C2%B7%20claude--pr--gh%20%C2%B7%20codex--pr--gh%20%C2%B7%20openclaw--ops--assist-5F72F6?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/kennylhilljr/agent-control-plane-infra?style=flat-square"></a>
 </p>
 
 # Agent Control Plane Infrastructure
 
-Operational plans and safety-focused automation for an ECC + OpenClaw multiplayer coding platform. The repository currently provides two working commands: a sanitized local inventory collector and a verified OpenClaw state backup tool. It also holds the migration specification, progress ledger, operator decisions, and validation evidence for the wider platform.
+AI coding agents change a lot of code quickly, which is useful until one of them changes the wrong thing. This repository holds the plan for running a team of agents safely, plus the tools that make each risky step checkable and reversible.
 
-The implementation is intentionally small. It does not run the orchestrator, dispatch coding agents, or store credentials. Runtime orchestration lives in [`openclaw-ecc-orchestrator`](https://github.com/kennylhilljr/openclaw-ecc-orchestrator).
+The platform it supports replaces Agent-Engineers, a large custom system whose integrations had gone stale. The replacement uses maintained parts. OpenClaw handles sessions, approvals and the operator UI. ECC supplies shared skills, roles and review rules. Native coding tools such as Claude Code and Codex edit the repositories. Cheaper models such as Gemini Flash and Groq take small, low-risk jobs, and the router picks the cheapest model that can do each one. Every change lands through a Git branch, its own worktree and a pull request.
 
-## Project status
+This repository does not run agents, dispatch work or hold credentials. The runtime lives in [openclaw-ecc-orchestrator](https://github.com/kennylhilljr/openclaw-ecc-orchestrator). What you find here:
 
-This repository is an active migration workspace, not a finished control-plane product. The current CLI supports:
+- the migration plan ([`MIGRATION_SPEC.md`](MIGRATION_SPEC.md)) and the ledger that tracks it ([`TODO.md`](TODO.md));
+- runbooks for daily operation, incidents, backup, restore and upgrade;
+- three commands: a sanitized inventory, a verified backup of OpenClaw state, and a check that retired credentials stopped working;
+- committed evidence (validation reports, runner certifications, pilot results) under [`inventories/`](inventories/), with a checker that blocks leaks.
 
-- `inventory`: records host, runner, provider-presence, OpenClaw, ECC, and Git metadata without reading credential values, prompts, messages, or file contents.
-- `backup`: creates an owner-only OpenClaw checkpoint, excludes live logs and the top-level tmp/ scratch directory, writes SHA-256 checksums, verifies a disposable restore before reporting success, and with `--encrypt-to` encrypts the archive with age.
+[Status](#where-the-project-stands) · [Versions](#versions) · [How the pieces fit](#how-the-pieces-fit) · [Try it](#try-it) · [Safety rules](#safety-rules) · [Runbooks](#runbooks) · [Contributing](#contributing-and-checks)
 
-[`MIGRATION_SPEC.md`](MIGRATION_SPEC.md) describes the target architecture and acceptance gates. The draft [`TEAM-DELIVERY v8`](docs/TEAM-DELIVERY-v8.md) guide defines plan readiness, cross-unit contracts, run hygiene, and milestone close; use its [`run-guide template`](docs/templates/TEAM-DELIVERY-v8-run-guide.md) for individual runs. [`TODO.md`](TODO.md) is the durable status ledger, and [`USER_ACTIONS.md`](USER_ACTIONS.md) tracks decisions that need an operator. [`docs/definition-of-done.md`](docs/definition-of-done.md) checks each section 16 completion condition against its evidence. TEAM-DELIVERY v8 remains pending owner approval.
+## Who should read what
 
-## Architecture
+| You are | Start with |
+| --- | --- |
+| The owner or an operator | [`USER_ACTIONS.md`](USER_ACTIONS.md) for decisions waiting on you, then the [runbooks](#runbooks). |
+| A reviewer or stakeholder | [Where the project stands](#where-the-project-stands), then [`docs/definition-of-done.md`](docs/definition-of-done.md). |
+| A contributor or coding agent | [`AGENTS.md`](AGENTS.md), then [Contributing and checks](#contributing-and-checks). |
+| Looking for the design | [`MIGRATION_SPEC.md`](MIGRATION_SPEC.md) and [`docs/TEAM-DELIVERY-v8.md`](docs/TEAM-DELIVERY-v8.md). |
+
+## Where the project stands
+
+As of 2026-12-20, the migration is not finished. The plan has 15 completion conditions. The last full check, on 2026-12-18, found 4 met, 3 partly met and 8 not met ([`docs/definition-of-done.md`](docs/definition-of-done.md)). A few rows are older than the ledger entries that followed them, such as the pilot report and the GitHub archiving of Agent-Engineers, so the page needs a recheck before anyone calls the migration complete. Issue #97, which asked for that check, is closed.
+
+The spec ([`MIGRATION_SPEC.md`](MIGRATION_SPEC.md), created 2026-09-23) still carries the status line "Draft for implementation". The owner approved it for implementation, and the delivery rules in [TEAM-DELIVERY v8](docs/TEAM-DELIVERY-v8.md) were approved on 2026-10-29, so treat the spec as the working plan. Two parts are out of date: the section 3 table of installed versions, which dates from the start of the migration, and its references to Kimi, which was retired on 2026-12-17. Changes to the spec wait for the owner, so the status line has not been updated.
+
+| Phase | State |
+| --- | --- |
+| 0. Preserve and inventory | Done, except the secret scan of the legacy repository, which waits on credential rotation (#57, #79). |
+| 1. OpenClaw 2.0 upgrade | 2026.9.6 is validated. The Gateway now runs 2026.11.3, which failed validation and is not accepted (#117). |
+| 2. ECC installation | Installed through the native plugin path for Claude and Codex, version 2.2.2. |
+| 3. Runner certification | Done. Claude, Codex, Gemini and Groq are certified and recertified weekly. Kimi is retired. |
+| 4. Orchestrator runtime | Built in [openclaw-ecc-orchestrator](https://github.com/kennylhilljr/openclaw-ecc-orchestrator). A few items are still in progress. |
+| 5. Agents and multiplayer | Roster and approval rights are decided. Operator identities, spending limits, fallbacks, audit checks and remote access are open. |
+| 6. Pilot (Research MCP v2) | The first milestone is complete (23 of 23 units merged). The second has stalled at 5 of 31. The report of 2026-12-18 shows 3 of 7 targets missed. Rollout approval is open (#72). |
+| 7. Retire Agent-Engineers | GitHub shows the repository archived. The dependency report, daemon shutdown and credential rotation are open (#74, #77 to #79). |
+| 8. Production readiness | Runbooks, weekly recertification and the CI gates are done. Property-based tests and an SBOM upload are open. |
+
+The ledger counts 67 items done, 8 in progress, 4 blocked and 21 not started, with 17 open issues. Decisions waiting on the owner include rotating the credentials found in the legacy repository (#79), accepting or rolling back OpenClaw 2026.11.3 (#117), approving the pilot corrections (#72) and revoking the retired Kimi key at the provider. [`USER_ACTIONS.md`](USER_ACTIONS.md) has the full list.
+
+## Versions
+
+| Item | Version | Where to confirm |
+| --- | --- | --- |
+| This package | 0.1.0 | [`pyproject.toml`](pyproject.toml) |
+| Python | 3.11.4 or newer. CI runs 3.11 and 3.13. | [`pyproject.toml`](pyproject.toml), [`.github/workflows/check.yml`](.github/workflows/check.yml) |
+| OpenClaw | 2026.9.6 accepted. 2026.11.3 is running and not accepted. | [`inventories/openclaw-2026.9.6-validation.json`](inventories/openclaw-2026.9.6-validation.json), [`inventories/openclaw-2026.11.3-validation.json`](inventories/openclaw-2026.11.3-validation.json) |
+| ECC | 2.2.2 | [`inventories/ecc-2.2.2-verification-2026-12-18.json`](inventories/ecc-2.2.2-verification-2026-12-18.json) |
+| Claude Code | 2.1.322, certified 2026-12-19 | [`inventories/runner-certification-2026-12-19.json`](inventories/runner-certification-2026-12-19.json) |
+| Codex | codex-cli 0.169.1, certified 2026-12-19 | same file |
+| Delivery rules | TEAM-DELIVERY v8, approved 2026-10-29 | [`docs/TEAM-DELIVERY-v8.md`](docs/TEAM-DELIVERY-v8.md) |
+| Evidence formats | Backup manifest 1.2, inventory 1.0, retirement evidence 1.0 | [`schemas/`](schemas/) |
+
+Runner versions change as the tools update. The weekly recertification writes the current ones to a new file in [`inventories/`](inventories/).
+
+## How the pieces fit
 
 ```mermaid
 flowchart LR
-    OP[Operator] --> CLI[bin/agent-platform]
-    CLI --> INV[InventoryCollector]
-    CLI --> BAK[BackupManager]
-
-    HOST[Host and executable metadata] --> INV
-    ENV[Provider credential presence] --> INV
-    OC[OpenClaw JSON commands] --> INV
-    GIT[Selected Git repositories] --> INV
-    INV --> OUT[inventories/latest.json]
-
-    STATE[OpenClaw state directory] --> BAK
-    BAK --> ARCHIVE[Owner-only tar.gz checkpoint]
-    ARCHIVE --> VERIFY[Disposable extraction and checksum verification]
-    VERIFY --> MANIFEST[manifest.json]
+    subgraph infra["This repository"]
+        SPEC["Spec, ledger, runbooks"]
+        TOOLS["inventory, backup, retirement check"]
+    end
+    subgraph runtime["Agent runtime"]
+        IWB["issue-worker-bots"] --> ORCH["openclaw-ecc-orchestrator"]
+        ORCH --> GATES["Worktrees, gates, merge queue"]
+        GATES --> PR["GitHub pull requests"]
+        PRB["pr-review-bots"] --> PR
+    end
+    OC["OpenClaw Gateway and Control UI"] <-->|events and approvals| ORCH
+    SKILLS["skills-catalog"] --> IWB
+    ECC["ECC rules and skills"] --> ORCH
+    SPEC -. defines .-> runtime
+    TOOLS -->|backs up state| OC
 ```
 
-The CLI is repository-local. `bin/agent-platform` adds `src/` to `PYTHONPATH` and invokes `agent_platform.cli`, so no package installation is required.
-
-## Requirements
-
-| Dependency | Required | Purpose |
+| Repository | Role | State |
 | --- | --- | --- |
-| Python 3.11.4 or newer | Yes | Runs the CLI, backup code, and tests. The `backup` restore check passes `filter="data"` to `tarfile`, which Python added in 3.11.4. |
-| POSIX-compatible shell | For `bin/agent-platform` | Resolves the repository and starts the Python module. |
-| Git | Optional | Adds branch, commit, and working-tree metadata to inventory reports. |
-| OpenClaw CLI | No | Adds sanitized OpenClaw metadata when installed. The backup command operates on the state directory and defaults to `~/.openclaw`. |
-| Claude, Codex, Gemini, Kimi, Groq, and Node CLIs | Optional | Their presence and `--version` output are recorded when available. |
+| [agent-control-plane-infra](https://github.com/kennylhilljr/agent-control-plane-infra) | This repository: plan, runbooks, evidence and three commands | In use |
+| [openclaw-ecc-orchestrator](https://github.com/kennylhilljr/openclaw-ecc-orchestrator) | Runs plans in isolated worktrees with gates, approvals and a merge queue, and ships the OpenClaw plugin | In use |
+| [ecc-customization](https://github.com/kennylhilljr/ecc-customization) | Local setup, project templates and the `bin/ecc` wrapper | In use |
+| [issue-worker-bots](https://github.com/kennylhilljr/issue-worker-bots) | GitHub App bots that pick up issues, plan the work and open pull requests | In use |
+| [pr-review-bots](https://github.com/kennylhilljr/pr-review-bots) | Two-model pull request review with P0 to P3 findings and merge gating | In use |
+| [skills-catalog](https://github.com/kennylhilljr/skills-catalog) | Shared, de-duplicated agent skills | In use |
+| [research-mcp](https://github.com/kennylhilljr/research-mcp) | Research MCP v2, the pilot project | Pilot, first milestone complete |
+| [my-research-mcp-server](https://github.com/kennylhilljr/my-research-mcp-server) | Research MCP v1 | Legacy, read-only |
+| [Agent-Engineers](https://github.com/kennylhilljr/Agent-Engineers) | The platform being replaced | Archived on GitHub, shutdown steps open |
 
-There are no third-party Python runtime dependencies. The tests use the standard-library `unittest` runner. The optional `dev` extra (`python3 -m pip install -e ".[dev]"`) installs coverage, ruff and mypy for the extra stages of `scripts/check.sh`.
+## Try it
 
-## Install and run locally
-
-Clone the repository and check the CLI:
+You need Python 3.11.4 or newer. Nothing else is required to run the commands.
 
 ```bash
 git clone https://github.com/kennylhilljr/agent-control-plane-infra.git
 cd agent-control-plane-infra
-python3 --version
-./bin/agent-platform --help
+python3 --version              # 3.11.4 or newer
+./bin/agent-platform --help    # lists inventory, backup and retire-agent-engineers
+python3 -m unittest discover -s tests
 ```
 
-Python must report version 3.11.4 or newer. Run the test suite before using the backup command against live state:
+Preview a backup of a throwaway folder. A dry run lists what would be archived and creates nothing:
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+demo="$(mktemp -d)"
+mkdir "$demo/state" "$demo/backups"
+chmod 700 "$demo/backups"
+echo hello > "$demo/state/example.txt"
+
+./bin/agent-platform backup --source "$demo/state" --backup-dir "$demo/backups" --dry-run --json
 ```
 
-### Collect a sanitized inventory
+The result shows `"ok": true` and `"changed": false`, and the `backups` folder is still empty afterward.
 
-Run with the default repository list and write `inventories/latest.json`:
+Run `inventory` and the real `backup` only on the host they describe, and send the inventory to a file outside the repository (`--output "$HOME/inventory.json"`). With no `--output`, `inventory` overwrites the tracked `inventories/latest.json`.
 
-```bash
-./bin/agent-platform inventory --json
-```
+## The three commands
 
-To scan only repositories you select, repeat `--repository`. Supplying any repository replaces the built-in list:
+| Command | What it does | Full details |
+| --- | --- | --- |
+| `inventory` | Records host, runner, provider, OpenClaw, ECC and Git metadata. It never reads credential values, prompts, messages or file contents. Providers show only a yes or no for `credential_configured`. | [Inventory](docs/cli-reference.md#inventory) |
+| `backup` | Creates an owner-only checkpoint of OpenClaw state with SHA-256 checksums, restores it into a disposable folder to prove it works, and can encrypt it with age (`--encrypt-to`). | [Backup](docs/cli-reference.md#backup) |
+| `retire-agent-engineers verify` | Operator host only. Checks that each retired credential is rejected, its replacement works, and no active consumer remains. | [Retirement check](docs/cli-reference.md#retire-agent-engineers-verify) |
 
-```bash
-./bin/agent-platform inventory \
-  --repository "$PWD" \
-  --repository "$HOME/Documents/GitHub/openclaw-ecc-orchestrator" \
-  --output inventories/local.json \
-  --json
-```
+Every command prints a JSON result envelope (`ok`, `operation`, `changed`, `checks`, `warnings`, `required_user_actions`, `rollback_checkpoint`). The [command reference](docs/cli-reference.md) lists every option.
 
-The report includes executable paths, version strings, host details, configuration-directory paths, repository paths, branch and commit IDs, and changed filenames. It does not include diffs or file contents. Review a generated report before committing it because sanitized operational metadata can still reveal local paths and machine topology.
+## Safety rules
 
-### Preview and create a rollback checkpoint
+- No tool here prints, logs or commits a credential value. A report that would contain one is refused.
+- Dry run first. Every command that changes anything has a dry run or preflight and a rollback path, and nothing here restores, upgrades or deletes data by itself.
+- Backups are owner-only, skip symbolic links, and are checked by a real restore before success is reported. An unencrypted backup into a synchronized or network folder is refused unless you pass `--allow-unencrypted`.
+- The owner approves secret access, network access, destructive file operations, database migrations, force pushes and deployments. A bot may merge a low-risk change whose CI is green. The [operator runbook](docs/runbooks/operator.md) has the full table.
+- The legacy Agent-Engineers repository is read-only.
+- Inventory output is redacted, and a committed-evidence checker blocks credential shapes and home-folder paths. Treat a generated report as sensitive until you have read it, because paths and machine layout can still show.
 
-Choose a backup root outside the repository. Preview the operation first:
-
-```bash
-mkdir -p "$HOME/AgentPlatformBackups"
-chmod 700 "$HOME/AgentPlatformBackups"
-
-./bin/agent-platform backup \
-  --source "$HOME/.openclaw" \
-  --backup-dir "$HOME/AgentPlatformBackups" \
-  --dry-run \
-  --json
-```
-
-Create and verify the checkpoint:
-
-```bash
-./bin/agent-platform backup \
-  --source "$HOME/.openclaw" \
-  --backup-dir "$HOME/AgentPlatformBackups" \
-  --json
-```
-
-Each checkpoint contains:
-
-```text
-openclaw-<UTC timestamp>/
-├── manifest.json
-├── openclaw-state.tar.gz
-└── openclaw-state.tar.gz.sha256
-```
-
-The backup root and checkpoint directory must not grant group or other access. Archives and manifests are written with mode `0600`; checkpoint directories use `0700`. The command rejects symbolic links and unsafe archive members, excludes the top-level `logs/` and `tmp/` directories, restores the archive into a `0700` folder inside the checkpoint (removed when the check ends, pass or fail, unless the process is killed mid-check; without `--encrypt-to` nothing is written under the system temporary directory), and compares every restored file checksum with the source. `openclaw-state.tar.gz.sha256` (mode `0600`) holds the archive checksum in the format `shasum -a 256 -c openclaw-state.tar.gz.sha256` reads from inside the checkpoint folder. The manifest (`schema_version` `1.2`) maps each file to its SHA-256 under `files` and to its `size` in bytes and permission `mode` (4-digit octal string) under `file_metadata`, and records the encryption settings under `encryption` (`null` for an unencrypted archive).
-
-OpenClaw state can contain credentials and private session data. Without `--encrypt-to` the archive is compressed, not encrypted, and the result envelope carries a warning saying so; keep such checkpoints outside Git on an encrypted, access-controlled volume that is not synchronized. Never attach checkpoints to issues or pull requests.
-
-### Encrypt the checkpoint
-
-`--encrypt-to RECIPIENT` encrypts the archive with [age](https://age-encryption.org) (install it first, for example `brew install age`). `RECIPIENT` is a public key: an `age1...` recipient (from `age-keygen`, `age-keygen -pq`, or an age plugin such as `age-plugin-yubikey`), or an `ssh-ed25519`/`ssh-rsa` public key line. Repeat the option to add recipients. Keep the matching private identity off the backup volume.
-
-```bash
-./bin/agent-platform backup \
-  --source "$HOME/.openclaw" \
-  --backup-dir "$HOME/AgentPlatformBackups" \
-  --encrypt-to "age1<your public key>" \
-  --json
-```
-
-The plaintext archive is built in a new `0700` folder under the system temporary directory (`TMPDIR`), restore-checked there, encrypted, and then removed, pass or fail (a successful run fails instead when the staging folder cannot be removed); the staging folder may not overlap the backup root or look synchronized (checked by `--dry-run` too), and a failed run that cannot remove it reports that instead of its first error, and inside the source it may only sit under the excluded `tmp/` or `logs/` folders. The checkpoint then holds `openclaw-state.tar.gz.age`, `openclaw-state.tar.gz.age.sha256` (the ciphertext checksum) and `manifest.json`, whose `encryption` object lists the tool, the recipients and the SHA-256 of the plaintext archive. The command checks that age wrote an age header, but it cannot decrypt, so the disposable restore check runs on the plaintext before encryption. To restore, decrypt with the private identity first: `age --decrypt -i key.txt -o openclaw-state.tar.gz openclaw-state.tar.gz.age`.
-
-An unencrypted backup into a folder whose path looks synchronized (iCloud Drive's `Mobile Documents`, `Library/CloudStorage`, Dropbox, OneDrive, Google Drive and similar client folders) is refused unless `--allow-unencrypted` is passed. The check matches folder names only, so it does not catch every synchronized folder, such as Desktop and Documents synced by iCloud.
-
-An unencrypted backup is also refused unless `--allow-unencrypted` is passed when the destination is not confirmed to be on a local file system, because a network mount (SMB, NFS, AFP, WebDAV, sshfs) leaves the host. The command runs `mount` (5 second timeout) and accepts the destination, or its nearest existing folder when it does not exist yet, only when its device matches a mount point listed as local: on macOS an entry with the `local` option, on Linux an entry whose type is a known local file system such as `apfs`, `ext4`, `xfs`, `btrfs`, `zfs`, `tmpfs` or `overlay`. Anything else fails closed: another platform, a `mount` that fails or times out, an unlisted file system type, or a destination that matches no local entry. `--dry-run` runs the same check. The check is skipped with `--encrypt-to` or `--allow-unencrypted`.
-
-## Configure provider detection
-
-The inventory command checks whether provider environment variables are set. It records only a boolean named `credential_configured`; it never copies the value into the report.
-
-| Provider | Variables checked |
-| --- | --- |
-| Anthropic | `ANTHROPIC_API_KEY` |
-| OpenAI | `OPENAI_API_KEY` |
-| Gemini | `GEMINI_API_KEY`, `GOOGLE_API_KEY` |
-| Groq | `GROQ_API_KEY` |
-| Kimi / Moonshot | `KIMI_API_KEY`, `MOONSHOT_API_KEY` |
-| OpenRouter | `OPENROUTER_API_KEY` |
-
-Do not add these values to `.env` files in this repository. Supply them to the calling process through the approved local secret manager. The `.gitignore` excludes common secret-bearing and operational paths, but ignore rules are not a substitute for secret scanning.
-
-## CLI reference
-
-### `inventory`
-
-```text
-./bin/agent-platform inventory [--json] [--output PATH] [--repository PATH ...]
-```
-
-| Option | Behavior |
-| --- | --- |
-| `--json` | Prints a stable operation envelope instead of the raw inventory. |
-| `--output PATH` | Writes the inventory to `PATH`; defaults to `inventories/latest.json`, resolved against the current working directory. Run from the repository root, the default overwrites the tracked `inventories/latest.json`. |
-| `--repository PATH` | Adds a repository to inspect. Repeat as needed. Any supplied value replaces the built-in defaults. |
-
-Without `--repository`, the command checks the default paths declared in `src/agent_platform/cli.py`. Missing tools and non-repository paths are reported as status values rather than treated as fatal errors.
-
-### `backup`
-
-```text
-./bin/agent-platform backup --backup-dir PATH [--source PATH] [--encrypt-to RECIPIENT ...]
-                     [--allow-unencrypted] [--dry-run] [--json]
-```
-
-| Option | Behavior |
-| --- | --- |
-| `--backup-dir PATH` | Required destination for timestamped checkpoints. |
-| `--source PATH` | OpenClaw state to back up; defaults to `~/.openclaw`. |
-| `--encrypt-to RECIPIENT` | Encrypts the archive with age to this public recipient. Repeat for more recipients. See [Encrypt the checkpoint](#encrypt-the-checkpoint). |
-| `--allow-unencrypted` | Allows an unencrypted archive in a folder whose path looks synchronized or that is not confirmed to be on a local file system. |
-| `--dry-run` | Enumerates eligible files and reports planned paths without creating the destination. Encryption options are checked too. |
-| `--json` | Requests the JSON result envelope. The current implementation emits the envelope for backup operations in both modes. |
+The invariants behind these rules are in section 6 of [`MIGRATION_SPEC.md`](MIGRATION_SPEC.md).
 
 ## Runbooks
 
@@ -202,51 +154,70 @@ Without `--repository`, the command checks the default paths declared in `src/ag
 - [`docs/runbooks/incident.md`](docs/runbooks/incident.md): leaked secret, runaway cost, Gateway down, bad merge and stuck run, each with detection, first action, who approves and rollback.
 - [`docs/runbooks/backup.md`](docs/runbooks/backup.md): quiesce the Gateway, create and check a checkpoint, and record it.
 - [`docs/runbooks/restore.md`](docs/runbooks/restore.md): verify a checkpoint, restore it into a new empty folder, check it with an isolated Gateway, and promote it with operator approval.
-- [`docs/runbooks/upgrade.md`](docs/runbooks/upgrade.md): OpenClaw upgrade: preflight, backup, upgrade to an approved version, Phase 1 gate checks, evidence and rollback.
+- [`docs/runbooks/upgrade.md`](docs/runbooks/upgrade.md): OpenClaw upgrade with preflight, backup, an approved version, the Phase 1 gate checks, evidence and rollback.
 
 ## Repository layout
 
 ```text
 .
-├── bin/agent-platform              # Repository-local CLI wrapper
+├── bin/agent-platform              # Wrapper that runs the CLI from src/
 ├── src/agent_platform/
+│   ├── cli.py                      # Argument parsing and JSON envelopes
+│   ├── inventory.py                # Sanitized host and tool discovery, redaction
 │   ├── backup.py                   # Checkpoint creation and restore verification
-│   ├── cli.py                      # Command parsing and JSON envelopes
-│   ├── inventory.py                # Sanitized host and tool discovery
-│   └── schema.py                   # Standard-library JSON Schema subset validator
-├── schemas/                        # JSON Schemas for inventory output, backup manifests and evidence
-├── scripts/                        # check.sh and the inventory evidence checker
-├── tests/                          # Dependency-free unit tests
-├── inventories/                    # Sanitized migration evidence
+│   ├── retirement.py               # retire-agent-engineers verify
+│   └── schema.py                   # JSON Schema subset validator (standard library)
+├── schemas/                        # JSON Schemas for inventory, backup manifest and other evidence
+├── scripts/
+│   ├── check.sh                    # The single check command
+│   ├── check_inventories.py        # Leak and schema checker for inventories/
+│   ├── check_sbom.py               # SBOM validator
+│   ├── coverage_gate.py            # Diff coverage and non-decreasing coverage gates
+│   └── scan_agent_engineers_deps.py  # Read-only dependency scan for Phase 7
+├── tests/                          # unittest suite, including tests/adversarial/
+├── inventories/                    # Sanitized evidence committed to Git
 ├── docs/
-│   ├── TEAM-DELIVERY-v8.md         # Draft delivery policy and ordered gates
-│   ├── agent-engineers-extract.md  # Phase 7 concepts kept from Agent-Engineers
-│   ├── definition-of-done.md       # Section 16 conditions checked against evidence
-│   ├── runbooks/                   # Operator, incident, backup, restore and upgrade runbooks
-│   ├── templates/                  # Reusable run-guide template
-│   └── assets/                     # README images
-├── AGENTS.md                       # Guidance for coding agents
-├── CLAUDE.md                       # Imports AGENTS.md for Claude Code
-├── HANDOFF_TO_CLAUDE.md            # Migration handoff notes for the next agent
-├── MIGRATION_SPEC.md               # Target system and safety invariants
-├── TODO.md                         # Migration phase ledger
-├── USER_ACTIONS.md                 # Decisions and credential-dependent work
-└── pyproject.toml                  # Python version, optional test extra, pytest settings
+│   ├── cli-reference.md            # Every command and option
+│   ├── ci.md                       # What scripts/check.sh and CI run
+│   ├── definition-of-done.md       # The 15 completion conditions against evidence
+│   ├── TEAM-DELIVERY-v8.md         # Delivery rules (v1 to v7 are in docs/specs/)
+│   ├── pilot-report-research-mcp.md  # Pilot results
+│   ├── agent-engineers-extract.md  # Concepts kept from Agent-Engineers
+│   ├── runbooks/                   # Operator, incident, backup, restore, upgrade
+│   ├── security/                   # Remote worker security notes
+│   ├── templates/                  # Run-guide template
+│   └── assets/                     # README header
+├── .github/                        # CI workflow, backup PR review workflow, Dependabot
+├── githooks/pre-push               # Optional hook that runs scripts/check.sh
+├── AGENTS.md                       # Rules for coding agents (CLAUDE.md imports it)
+├── MIGRATION_SPEC.md               # Target design and safety invariants
+├── TODO.md                         # Phase ledger
+├── USER_ACTIONS.md                 # Decisions that need the operator
+├── HANDOFF_TO_CLAUDE.md            # September handoff notes; TODO.md is current
+└── pyproject.toml                  # Python floor, dev extra, ruff, mypy and coverage settings
 ```
 
-## Security boundaries
+## Contributing and checks
 
-- Keep API keys, OAuth tokens, device tokens, state databases, chat transcripts, generated worktrees, and backup archives out of Git.
-- Treat inventory JSON as operational evidence, not as a proof that a runner is healthy. A `ready` runner status means its `--version` command exited successfully.
-- `backup` is deliberately strict: it stops on symbolic links, permissive destination permissions, unsafe archive entries, and checksum mismatches.
-- The inventory redactor removes values under sensitive key names and credentials embedded in URL authorities or query parameters. New collectors must return the smallest useful metadata surface and include redaction tests.
-- Review the migration gates before changing live OpenClaw state. The current CLI does not perform upgrades, restores, or destructive cleanup; the [runbooks](#runbooks) describe the manual procedures.
+Read [`AGENTS.md`](AGENTS.md) first. It lists the review rules that bots apply to every pull request. Work on a branch and open a pull request, never push to `main`. Changes to the spec, the safety invariants or `USER_ACTIONS.md` wait for the owner.
+
+Run the single check command before you open a pull request:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -e ".[dev]"
+sh scripts/check.sh
+```
+
+It runs the unit tests, coverage gates (80 percent floor, 80 percent diff coverage, no drop from the baseline), ruff lint and format, strict mypy, an SBOM check, a dependency audit, shell syntax checks, the inventory checker and a gitleaks secret scan. The gitleaks stage fails when gitleaks is not installed, unless you set `ALLOW_NO_GITLEAKS=1`. [`docs/ci.md`](docs/ci.md) describes each stage. To run it before every push, enable the hook with `git config core.hooksPath githooks`.
+
+Add a regression test for every new inventory field, redaction case, archive rule and file system behavior. A change to the inventory output or the backup manifest updates its schema in `schemas/` in the same pull request. Do not commit backups, `.env` files, OpenClaw state or unsanitized machine state.
 
 ## Troubleshooting
 
 ### `PermissionError: Backup root must not grant group/other access`
 
-Restrict the existing backup directory, then retry:
+Restrict the backup folder, then retry:
 
 ```bash
 chmod 700 "$HOME/AgentPlatformBackups"
@@ -254,27 +225,15 @@ chmod 700 "$HOME/AgentPlatformBackups"
 
 ### `OpenClaw state directory not found`
 
-Pass the correct state directory explicitly:
+Pass the state folder explicitly:
 
 ```bash
 ./bin/agent-platform backup --source /path/to/.openclaw --backup-dir /secure/backups --dry-run --json
 ```
 
-### A runner reports `missing`, `timeout`, or `error`
+### A runner shows `missing`, `timeout` or `error` in the inventory
 
-The inventory collector calls each discovered executable with `--version` and a five-second timeout. Confirm the executable is on `PATH` and that its version command completes without prompting for input. Missing optional runners do not block inventory collection.
-
-### Tests cannot import `agent_platform`
-
-Run tests from the repository root with `src` on `PYTHONPATH`:
-
-```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
-
-## Contributing
-
-Keep changes within the migration safety rules in [`MIGRATION_SPEC.md`](MIGRATION_SPEC.md). For milestone delivery, follow the draft [`TEAM-DELIVERY v8`](docs/TEAM-DELIVERY-v8.md) guide and record any required owner approval before creating a run. Add regression tests for new inventory fields, redaction cases, archive validation, and filesystem behavior. Do not commit generated backups or unsanitized machine state. Coding agents should also read [`AGENTS.md`](AGENTS.md).
+The collector runs each discovered tool with `--version` and a five-second timeout. Confirm the tool is on `PATH` and that its version command finishes without a prompt. A missing optional runner does not stop the inventory.
 
 ## License
 
