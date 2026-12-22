@@ -111,11 +111,14 @@ class RepositoryTests(FileScanTestCase):
             with self.subTest(identifier=identifier):
                 self.assertEqual(
                     found[identifier]["checkpoint"],
-                    "output of git remote -v and git config --get-regexp '^(remote|submodule)\\.' saved outside the repository",
+                    "output of git remote -v and git config --get-regexp '^(remote|submodule)\\.' "
+                    "and a copy of .git/config, saved outside the repository in files only you can read (mode 0600; "
+                    "URLs can hold credentials)",
                 )
                 self.assertEqual(
                     found[identifier]["undo"],
-                    "from the saved output, git remote add <name> <url> or git config submodule.<name>.url <url>",
+                    "from the saved output, git remote add <name> <url> or git config submodule.<name>.url <url>; "
+                    "for any other setting, restore it from the saved copy",
                 )
                 self.assertEqual(found[identifier]["proposed_action"], "remove-reference")
         self.assertEqual(found["remote/.git/config"]["activity"], "active")
