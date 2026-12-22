@@ -95,6 +95,37 @@ class RepositoryTests(FileScanTestCase):
         self.assertNotIn("consumer/.git/objects/aa", found)
         self.assertIn({"path": ".git", "reason": "history; .git/config and .gitmodules scanned"}, report["excluded"])
 
+    def test_git_config_undo_does_not_rely_on_a_revert(self) -> None:
+        remote = '[remote "legacy"]\n\turl = git@github.com:kennylhilljr/Agent-Engineers.git\n'
+        submodule = '[submodule "x"]\n\turl = https://github.com/kennylhilljr/Agent-Engineers.git\n'
+        self.put(self.repo("remote") / ".git" / "config", remote)
+        self.put(self.repo("submodule") / ".git" / "config", submodule)
+        self.put(self.repo("outer") / "nested" / ".git" / "config", remote)
+        tracked = self.repo("tracked")
+        self.put(tracked / ".gitmodules", submodule)
+        self.put(tracked / "main.py", "AGENT_ENGINEERS = 1\n")
+        self.put(tracked / "docs" / "git" / "config", "agent-engineers\n")
+        report = self.scan()
+        found = self.by_id(report, "repository-reference")
+        for identifier in ("remote/.git/config", "submodule/.git/config", "outer/nested/.git/config"):
+            with self.subTest(identifier=identifier):
+                self.assertEqual(
+                    found[identifier]["checkpoint"],
+                    "output of git remote -v and git config --get-regexp '^(remote|submodule)\\.' saved outside the repository",
+                )
+                self.assertEqual(
+                    found[identifier]["undo"],
+                    "from the saved output, git remote add <name> <url> or git config submodule.<name>.url <url>",
+                )
+                self.assertEqual(found[identifier]["proposed_action"], "remove-reference")
+        self.assertEqual(found["remote/.git/config"]["activity"], "active")
+        self.assertEqual(found["submodule/.git/config"]["activity"], "active")
+        for identifier in ("tracked/.gitmodules", "tracked/main.py", "tracked/docs/git/config"):
+            with self.subTest(identifier=identifier):
+                self.assertEqual(found[identifier]["checkpoint"], "none (the change is a git commit)")
+                self.assertEqual(found[identifier]["undo"], "git revert the commit that removed the reference")
+        self.assert_clean_file(report)
+
     def test_legacy_checkout_is_excluded(self) -> None:
         self.put(self.legacy / "main.py", "agent_engineers = True\n")
         report = self.scan()

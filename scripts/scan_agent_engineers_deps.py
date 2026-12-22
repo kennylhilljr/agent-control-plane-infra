@@ -1332,6 +1332,15 @@ class DependencyScanner:
                 identifier = shown[len(prefix) :] if shown.startswith(prefix) else shown
                 relative = identifier.split("/", 1)[1] if "/" in identifier else identifier
                 activity, reason = self._repository_activity(folder, relative, _suffix(path.name), executable, binary)
+                undo = "git revert the commit that removed the reference"
+                checkpoint = "none (the change is a git commit)"
+                if f"/{identifier}".endswith("/.git/config"):
+                    # Git does not track its own config, in the repository or in a nested clone.
+                    undo = "from the saved output, git remote add <name> <url> or git config submodule.<name>.url <url>"
+                    checkpoint = (
+                        "output of git remote -v and git config --get-regexp '^(remote|submodule)\\.' "
+                        "saved outside the repository"
+                    )
                 self.add_consumer(
                     kind="repository-reference",
                     identifier=identifier,
@@ -1340,8 +1349,8 @@ class DependencyScanner:
                     activity=activity,
                     evidence=[reason, *extra_evidence],
                     description=f"{reason} in {folder} mentioning Agent-Engineers (text not recorded)",
-                    undo="git revert the commit that removed the reference",
-                    checkpoint="none (the change is a git commit)",
+                    undo=undo,
+                    checkpoint=checkpoint,
                 )
 
             if child.is_symlink():
