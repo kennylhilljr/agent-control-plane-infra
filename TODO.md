@@ -275,7 +275,16 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   plaintext credentials (Gateway password, Anthropic auth profile). Both need
   operator decisions (`USER_ACTIONS.md` Credentials item 10) before this item
   can be checked.
-- [ ] **AUTO** Configure model fallbacks and spending limits. Issue #67.
+- [~] **AUTO** Configure model fallbacks and spending limits. Issue #67.
+  2026-12-19: limits and fallback chains recorded in
+  `inventories/openclaw-agent-limits-2026-12-19.json` (host run #105; config
+  backed up, `config validate` exits 0, no live config edit needed). OpenClaw
+  2026.11.3 has no native per-agent spend cap, so numeric limits are approved
+  but not enforced until openclaw-ecc-orchestrator#92. Fallbacks stay on each
+  agent's own provider, so a whole-provider outage is not covered.
+  2026-12-21: the disposable-Gateway fallback test (#105) was skipped and never
+  ran, so fallback is **untested** and this item stays unchecked. Still open:
+  that test and enforcement of the limits. Limits are reviewed on 2027-01-19.
 - [ ] **MANUAL** Define human operator identities and roles. Issue #63.
 - [x] **MANUAL** Assign approval rights for secrets, destructive operations, and merges. Issue #64.
   Decided 2026-12-17; recorded in `USER_ACTIONS.md` under Multiplayer policy.
