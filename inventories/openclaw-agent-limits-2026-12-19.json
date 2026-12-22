@@ -1,0 +1,138 @@
+{
+  "agents": [
+    {
+      "enforcement": "approved, not yet enforced (openclaw-ecc-orchestrator#92)",
+      "fallbacks": [
+        "anthropic/claude-sonnet-5-5"
+      ],
+      "id": "main",
+      "limit": "0.47 USD per calendar month",
+      "limit_rule": "x2 of last month's spend",
+      "mechanism": "orchestrator budget policy",
+      "model": "anthropic/claude-haiku-4-5",
+      "spend_last_month": "0.24 USD",
+      "spend_note": "spend and limit copied as posted on #67; 0.47 is consistent with doubling the unrounded spend. The limit is below the 10 USD interim amount; recorded as the #62 rule gives it and revisited at the review"
+    },
+    {
+      "enforcement": "approved, not yet enforced (openclaw-ecc-orchestrator#92)",
+      "fallbacks": [
+        "anthropic/claude-sonnet-5-5"
+      ],
+      "id": "architect",
+      "limit": "10 USD per calendar month",
+      "limit_rule": "interim (no spend last month)",
+      "mechanism": "orchestrator budget policy",
+      "model": "anthropic/claude-opus-5-5",
+      "spend_last_month": "0.00 USD"
+    },
+    {
+      "enforcement": "approved, not yet enforced (openclaw-ecc-orchestrator#92)",
+      "fallbacks": [
+        "google/gemini-2.5-pro"
+      ],
+      "id": "reviewer",
+      "limit": "10 USD per calendar month",
+      "limit_rule": "interim (no spend last month)",
+      "mechanism": "orchestrator budget policy",
+      "model": "google/gemini-3.1-pro-preview",
+      "spend_last_month": "no records (agent added 2026-12-18)"
+    },
+    {
+      "enforcement": "approved, not yet enforced (openclaw-ecc-orchestrator#92)",
+      "fallbacks": [
+        "google/gemini-3.5-flash"
+      ],
+      "id": "worker",
+      "limit": "10 USD per calendar month",
+      "limit_rule": "interim (no spend last month)",
+      "mechanism": "orchestrator budget policy",
+      "model": "google/gemini-3.5-flash-lite",
+      "spend_last_month": "no records (agent added 2026-12-18)"
+    },
+    {
+      "enforcement": "provider plan",
+      "fallbacks": [
+        "openai/gpt-6.1-sol"
+      ],
+      "id": "coder",
+      "limit": "n/a (subscription, plan quota)",
+      "mechanism": "provider plan",
+      "model": "openai/gpt-6-astra",
+      "spend_last_month": "n/a (OAuth plan; usage records show 0.45 USD at list price, not billed per request)"
+    },
+    {
+      "enforcement": "provider plan",
+      "fallbacks": [
+        "anthropic/claude-sonnet-5-5"
+      ],
+      "id": "researcher",
+      "limit": "n/a (subscription, plan quota)",
+      "mechanism": "provider plan",
+      "model": "anthropic/claude-opus-5-5",
+      "spend_last_month": "n/a (sign-in runtime, unpriced)"
+    },
+    {
+      "enforcement": "provider plan",
+      "fallbacks": [
+        "anthropic/claude-haiku-4-5"
+      ],
+      "id": "ops",
+      "limit": "n/a (subscription, plan quota)",
+      "mechanism": "provider plan",
+      "model": "anthropic/claude-opus-5-5",
+      "spend_last_month": "n/a (sign-in runtime; 953 unpriced entries plus 2.93 USD of priced entries)",
+      "spend_note": "usage cache was still refreshing (5 pending files), so figures may be slightly low; the review should check where the priced usage came from"
+    }
+  ],
+  "applied_on": "2026-12-19",
+  "approval": {
+    "decisions": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/67 (ops decisions of 2026-12-18 to 2026-12-21)",
+    "issue": 62,
+    "rule": "last calendar month's actual spend x 2, USD per calendar month per agent; 10 USD interim when there was no spend; subscription runtimes recorded as plan quota"
+  },
+  "change": {
+    "config_hash_after_equals_backup": true,
+    "live_config_edit": false,
+    "reason": "All 7 chains already meet the agreed rule (different generation or tier on the same provider; #66 modelPolicy.allow scoping kept), and the installed schema has no per-agent spend key to set."
+  },
+  "collected_on": "2026-12-19",
+  "commands": [
+    {
+      "command": "openclaw config validate",
+      "exit_code": 0,
+      "result": "Config valid"
+    },
+    {
+      "command": "openclaw config schema",
+      "result": "No per-agent spend cap. Only cost keys: channels.x[.accounts.*].costLimits (X channel API spend) and models.providers.*.models[].cost (pricing metadata)."
+    }
+  ],
+  "config_backup": {
+    "path": "backups/openclaw.json.pre-105-20261219T231741",
+    "rollback": "restore this file over openclaw.json",
+    "sha256": "b7880149be93dcadad67da6107b9c59eb86cda9df905b0c6356588020a664251"
+  },
+  "coverage_limits": [
+    "Fallbacks stay on each agent's own provider, so a whole-provider outage is not covered.",
+    "OpenClaw 2026.11.3 has no native per-agent spending cap; numeric limits are approved but not enforced until openclaw-ecc-orchestrator#92 ships, and then cover orchestrator-dispatched runs.",
+    "Fallback behavior is untested: this host run sent no agent turn, so it does not show a fallback model answering."
+  ],
+  "fallback_chain_source": "unchanged from inventories/openclaw-agent-roster-2026-12-18.json",
+  "fallback_test": {
+    "agent": "worker (planned)",
+    "decision": "https://github.com/kennylhilljr/agent-control-plane-infra/issues/105#issuecomment-7936404860",
+    "host_issue": 105,
+    "planned_method": "disposable isolated Gateway (separate profile and state, loopback port); worker primary set to a nonexistent google model ID in that profile only, fallback google/gemini-3.5-flash",
+    "result": "untested",
+    "status_note": "Skipped; the test never ran. The disposable Gateway was set up, validated and passed health, but no agent turn was sent, so this is not evidence that fallback works. The test profile is kept so the test can run later."
+  },
+  "host_issue": 105,
+  "issue": 67,
+  "openclaw_version": "2026.11.3 (847611d)",
+  "paths_relative_to": "OpenClaw state root",
+  "provenance": "Hand-composed from the sanitized #105 host-run result posted on #67 (https://github.com/kennylhilljr/agent-control-plane-infra/issues/67#issuecomment-7880382638); values copied, paths relative to the state root.",
+  "review_on": "2027-01-19",
+  "schema_version": "1",
+  "spend_month": "2026-11",
+  "spend_source": "Gateway usage records"
+}
