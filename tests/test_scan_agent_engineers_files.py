@@ -93,7 +93,9 @@ class RepositoryTests(FileScanTestCase):
         self.assertEqual(found["consumer/.git/config"]["activity"], "active")
         self.assertEqual(found["consumer/.gitmodules"]["activity"], "active")
         self.assertNotIn("consumer/.git/objects/aa", found)
-        self.assertIn({"path": ".git", "reason": "history; .git/config and .gitmodules scanned"}, report["excluded"])
+        self.assertIn(
+            {"path": ".git", "reason": "history; .git/config, .git/modules/**/config and .gitmodules scanned"}, report["excluded"]
+        )
 
     def test_git_config_undo_does_not_rely_on_a_revert(self) -> None:
         remote = '[remote "legacy"]\n\turl = git@github.com:kennylhilljr/Agent-Engineers.git\n'
@@ -128,6 +130,97 @@ class RepositoryTests(FileScanTestCase):
                 self.assertEqual(found[identifier]["checkpoint"], "none (the change is a git commit)")
                 self.assertEqual(found[identifier]["undo"], "git revert the commit that removed the reference")
         self.assert_clean_file(report)
+
+    def test_submodule_git_config_under_git_modules_is_read(self) -> None:
+        remote = '[remote "origin"]\n\turl = git@github.com:kennylhilljr/Agent-Engineers.git\n'
+        repo = self.repo("consumer")
+        self.put(repo / ".git" / "config", "[core]\n\tbare = false\n")
+        self.put(repo / ".git" / "HEAD", "ref: refs/heads/main\n")
+        for gitdir in ("modules/x", "modules/x/modules/y", "modules/a/b"):
+            self.put(repo / ".git" / gitdir / "HEAD", "ref: refs/heads/main\n")
+            self.put(repo / ".git" / gitdir / "config", remote)
+        self.put(repo / ".git" / "modules" / "x" / "objects" / "aa", "agent-engineers")
+        self.put(repo / ".git" / "modules" / "x" / "refs" / "config", "agent-engineers")
+        self.put(repo / ".git" / "modules" / "broken" / "HEAD", "ref: refs/heads/main\n")
+        self.put(repo / ".git" / "modules" / "broken" / "refs" / "remotes" / "origin" / "HEAD", "ref: refs/remotes/origin/main\n")
+        self.put(repo / ".git" / "modules" / "broken" / "refs" / "remotes" / "origin" / "config", "agent-engineers")
+        report = self.scan()
+        found = self.by_id(report, "repository-reference")
+        for identifier in (
+            "consumer/.git/modules/x/config",
+            "consumer/.git/modules/x/modules/y/config",
+            "consumer/.git/modules/a/b/config",
+        ):
+            with self.subTest(identifier=identifier):
+                self.assertIn(identifier, found)
+                self.assertEqual(found[identifier]["activity"], "active")
+                self.assertEqual(found[identifier]["proposed_action"], "remove-reference")
+                self.assertEqual(
+                    found[identifier]["checkpoint"],
+                    "output of git config --file <this config file> --get-regexp '^(remote|submodule)\\.' "
+                    "and a copy of this config file, saved outside the repository in files only you can read "
+                    "(mode 0600; URLs can hold credentials)",
+                )
+                self.assertEqual(
+                    found[identifier]["undo"],
+                    "from the saved output, git config --file <this config file> remote.<name>.url <url>; "
+                    "for any other setting, restore this config file from the saved copy",
+                )
+                self.assertNotIn("git remote add", found[identifier]["undo"])
+        self.assertNotIn("consumer/.git/modules/x/objects/aa", found)
+        self.assertNotIn("consumer/.git/modules/x/refs/config", found)
+        self.assertNotIn("consumer/.git/modules/broken/refs/remotes/origin/config", found)
+        self.assertNotIn("consumer/.git/config", found)
+        self.assertIn(
+            "read ~/Documents/GitHub/*/** (plus .git/config, .git/modules/**/config and .gitmodules of each repository)",
+            report["commands"],
+        )
+        self.assert_clean_file(report)
+
+    def test_symlinked_git_modules_folder_is_not_followed(self) -> None:
+        repo = self.repo("linked")
+        self.put(repo / ".git" / "HEAD", "ref: refs/heads/main\n")
+        outside = self.home / "outside-modules"
+        self.put(outside / "x" / "HEAD", "ref: refs/heads/main\n")
+        self.put(outside / "x" / "config", '[remote "origin"]\n\turl = git@github.com:kennylhilljr/Agent-Engineers.git\n')
+        os.symlink(outside, repo / ".git" / "modules")
+        report = self.scan()
+        found = self.by_id(report, "repository-reference")
+        self.assertEqual([identifier for identifier in found if identifier.startswith("linked/.git/modules/")], [])
+        self.assertIn(
+            {"path": "~/Documents/GitHub/linked/.git/modules", "reason": "symlinked submodule folder; not followed"},
+            self.record(report, "repositories")["skipped"],
+        )
+
+    def test_symlinked_folder_inside_git_modules_is_not_followed(self) -> None:
+        repo = self.repo("inner")
+        self.put(repo / ".git" / "HEAD", "ref: refs/heads/main\n")
+        outside = self.home / "outside-gitdir"
+        self.put(outside / "HEAD", "ref: refs/heads/main\n")
+        self.put(outside / "config", '[remote "origin"]\n\turl = git@github.com:kennylhilljr/Agent-Engineers.git\n')
+        (repo / ".git" / "modules").mkdir()
+        os.symlink(outside, repo / ".git" / "modules" / "x")
+        report = self.scan()
+        found = self.by_id(report, "repository-reference")
+        self.assertEqual([identifier for identifier in found if identifier.startswith("inner/.git/modules/")], [])
+        self.assertIn(
+            {"path": "~/Documents/GitHub/inner/.git/modules/x", "reason": "symlinked submodule folder; not followed"},
+            self.record(report, "repositories")["skipped"],
+        )
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can read any folder")
+    def test_unreadable_git_modules_folder_is_reported_as_skipped(self) -> None:
+        repo = self.repo("locked")
+        self.put(repo / ".git" / "HEAD", "ref: refs/heads/main\n")
+        locked = repo / ".git" / "modules" / "x"
+        self.put(locked / "config", '[remote "origin"]\n\turl = git@github.com:kennylhilljr/Agent-Engineers.git\n')
+        locked.chmod(0o000)
+        self.addCleanup(locked.chmod, 0o755)
+        report = self.scan()
+        self.assertIn(
+            {"path": "~/Documents/GitHub/locked/.git/modules/x", "reason": "unreadable folder"},
+            self.record(report, "repositories")["skipped"],
+        )
 
     def test_legacy_checkout_is_excluded(self) -> None:
         self.put(self.legacy / "main.py", "agent_engineers = True\n")

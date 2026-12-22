@@ -140,7 +140,7 @@ MAX_PAGES = 50
 PER_PAGE = 100
 
 WALK_EXCLUDED = {
-    ".git": "history; .git/config and .gitmodules scanned",
+    ".git": "history; .git/config, .git/modules/**/config and .gitmodules scanned",
     "node_modules": "dependency folder; links and install metadata scanned",
     ".venv": "dependency folder; links and install metadata scanned",
     "venv": "dependency folder; links and install metadata scanned",
@@ -997,6 +997,8 @@ class DependencyScanner:
                         self.exclude(name, WALK_EXCLUDED[name])
                         if name == ".git":
                             files.append(".git/config")
+                            if child.is_dir() and not child.is_symlink():
+                                files.extend(self._submodule_git_configs(child, src))
                         elif child.is_symlink():
                             self._link_terms(child, walk_shown / relative / name, src, visit)
                             self._linked_dependency_folder(child, walk_shown / relative / name, src, visit)
@@ -1025,6 +1027,31 @@ class DependencyScanner:
                     visit(path, self.display(shown_path), [], [])
         if skip_counter is not None:
             self.repo_skips[skip_counter] = self.repo_skips.get(skip_counter, 0) + len(src.skipped) - base_skips
+
+    def _submodule_git_configs(self, git_dir: Path, src: Source) -> list[str]:
+        """Return the .git/modules/**/config files of a repository's submodule git directories, relative to its folder."""
+        modules = git_dir / "modules"
+        if modules.is_symlink():
+            src.skip(self.display(modules), "symlinked submodule folder; not followed")
+            return []
+        if not modules.is_dir():
+            return []
+
+        def onerror(error: OSError) -> None:
+            src.skip(self.display(Path(error.filename or modules)), "unreadable folder")
+
+        found: list[str] = []
+        for current, dirs, files in os.walk(modules, onerror=onerror, followlinks=False):
+            if "HEAD" in files:
+                if "config" in files:
+                    found.append(".git/" + Path(current, "config").relative_to(git_dir).as_posix())
+                # Only nested submodules matter inside a git directory; never walk objects, refs, logs or hooks.
+                dirs[:] = [name for name in dirs if name == "modules"]
+            # Submodule names may contain slashes, so keep descending, but never through a symlink.
+            for name in dirs:
+                if Path(current, name).is_symlink():
+                    src.skip(self.display(Path(current, name)), "symlinked submodule folder; not followed")
+        return sorted(found)
 
     def _link_terms(
         self,
@@ -1267,7 +1294,7 @@ class DependencyScanner:
             return REFERENCE, "the dependency scanner itself"
         if relative.startswith(".github/workflows/"):
             return ACTIVE, "workflow file"
-        if relative in (".git/config", ".gitmodules"):
+        if relative in (".git/config", ".gitmodules") or (relative.startswith(".git/modules/") and relative.endswith("/config")):
             return ACTIVE, "git remote or submodule"
         if executable:
             return ACTIVE, "executable bit"
@@ -1290,7 +1317,7 @@ class DependencyScanner:
             src.status = UNAVAILABLE
             src.notes.append("~/Documents/GitHub not found")
             return
-        self.command("read ~/Documents/GitHub/*/** (plus .git/config and .gitmodules of each repository)")
+        self.command("read ~/Documents/GitHub/*/** (plus .git/config, .git/modules/**/config and .gitmodules of each repository)")
         self.walked_real.add(os.path.realpath(root))
         try:
             children = sorted(root.iterdir())
@@ -1334,7 +1361,19 @@ class DependencyScanner:
                 activity, reason = self._repository_activity(folder, relative, _suffix(path.name), executable, binary)
                 undo = "git revert the commit that removed the reference"
                 checkpoint = "none (the change is a git commit)"
-                if f"/{identifier}".endswith("/.git/config"):
+                if "/.git/modules/" in f"/{identifier}" and identifier.endswith("/config"):
+                    # Git does not track a submodule's own config either. Commands run in the parent repository
+                    # would read and restore the parent's config, so both steps name this file explicitly.
+                    undo = (
+                        "from the saved output, git config --file <this config file> remote.<name>.url <url>; "
+                        "for any other setting, restore this config file from the saved copy"
+                    )
+                    checkpoint = (
+                        "output of git config --file <this config file> --get-regexp '^(remote|submodule)\\.' "
+                        "and a copy of this config file, saved outside the repository in files only you can read "
+                        "(mode 0600; URLs can hold credentials)"
+                    )
+                elif f"/{identifier}".endswith("/.git/config"):
                     # Git does not track its own config, in the repository or in a nested clone.
                     undo = (
                         "from the saved output, git remote add <name> <url> or git config submodule.<name>.url <url>; "
