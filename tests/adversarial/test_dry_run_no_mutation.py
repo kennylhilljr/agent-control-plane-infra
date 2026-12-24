@@ -9,6 +9,7 @@ created, deleted, written, chmodded or touched.
 from __future__ import annotations
 
 import contextlib
+import errno
 import io
 import json
 import os
@@ -164,6 +165,27 @@ class InventoryDryRunNoMutationTests(unittest.TestCase):
                         self.assertEqual(document["repositories"][0]["status"], "ready")
                         self.assertFalse(document["repositories"][0]["dirty"])
         self.assertTrue(any("status" in command for command in self.real_calls))
+
+    def test_dry_run_with_a_symlink_loop_output_fails_without_changes(self) -> None:
+        loop = self.root / "loop"
+        os.symlink("loop", loop)
+        for name, output in {"file": loop, "parent": loop / "out.json"}.items():
+            with self.subTest(loop=name):
+                argv = ["inventory", "--dry-run", "--json", "--repository", str(self.repository), "--output", str(output)]
+                before = tree_snapshot(self.root)
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with (
+                    mock.patch.object(cli, "InventoryCollector", self.collector),
+                    contextlib.redirect_stdout(stdout),
+                    contextlib.redirect_stderr(stderr),
+                ):
+                    status = cli.main(argv)
+                self.assertEqual(tree_snapshot(self.root), before)
+                self.assertEqual((status, stderr.getvalue()), (1, ""))
+                envelope = json.loads(stdout.getvalue())
+                self.assertIs(envelope["ok"], False)
+                self.assertIs(envelope["changed"], False)
+                self.assertEqual(envelope["error"], f"{os.strerror(errno.ELOOP)}: {output}")
 
     def test_plain_git_status_would_rewrite_the_stale_index(self) -> None:
         """The fixture is stale enough for the unchanged index above to mean something."""

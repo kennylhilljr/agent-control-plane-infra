@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import os
 import re
@@ -277,12 +278,27 @@ def _verbose_inventory(args: argparse.Namespace, data: dict[str, Any]) -> None:
     _verbose(args, f"repositories count={len(data['repositories'])}")
 
 
+def _refuse_symlink_loop(path: Path) -> None:
+    """Fail a dry run on a looping output path, as the write of a real run would.
+
+    Path.resolve() alone raises RuntimeError for a loop before Python 3.13 and
+    nothing from 3.13 on. Other stat errors, such as a missing file, are fine.
+    """
+    try:
+        path.stat()
+    except OSError as error:
+        if error.errno == errno.ELOOP:
+            raise
+
+
 def _run_inventory(args: argparse.Namespace) -> int:
     _verbose(args, "collection started")
     repositories = args.repository or list(DEFAULT_REPOSITORIES)
     data = InventoryCollector(repositories=[Path(item).expanduser() for item in repositories]).collect()
     output = args.output or DEFAULT_INVENTORY_OUTPUT
-    if not args.dry_run:
+    if args.dry_run:
+        _refuse_symlink_loop(output)
+    else:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
     envelope = build_envelope(
