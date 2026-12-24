@@ -93,9 +93,7 @@ class ArchivePathPropertyTests(unittest.TestCase):
         self.assert_rejected(rng, info, "Unsafe archive path: ")
 
     def test_absolute_names_are_rejected(self) -> None:
-        check_property(
-            self, "absolute-names", CASES, lambda rng: self.assert_unsafe_path(rng, absolute_name(rng, self.tmp))
-        )
+        check_property(self, "absolute-names", CASES, lambda rng: self.assert_unsafe_path(rng, absolute_name(rng, self.tmp)))
 
     def test_dotdot_names_are_rejected(self) -> None:
         check_property(self, "dotdot-names", CASES, lambda rng: self.assert_unsafe_path(rng, dotdot_name(rng)))

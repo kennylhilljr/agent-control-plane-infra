@@ -10,11 +10,11 @@ import unittest
 import unittest.mock as mock
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _properties import DEFAULT_SEED, SEED_VARIABLE, case_rng, check_property, property_seed
 
+HERE = Path(__file__).resolve().parent
 # Prints the same three cases of one property as draw() below.
 CHILD = """
 import json, sys
