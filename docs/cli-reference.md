@@ -32,6 +32,7 @@ The report includes executable paths, version strings, host details, configurati
 
 ```text
 ./bin/agent-platform inventory [--json] [--output PATH] [--repository PATH ...]
+                     [--dry-run] [--verbose]
 ```
 
 | Option | Behavior |
@@ -39,6 +40,10 @@ The report includes executable paths, version strings, host details, configurati
 | `--json` | Prints a stable operation envelope instead of the raw inventory. |
 | `--output PATH` | Writes the inventory to `PATH`; defaults to `inventories/latest.json`, resolved against the current working directory. Run from the repository root, the default overwrites the tracked `inventories/latest.json`. |
 | `--repository PATH` | Adds a repository to inspect. Repeat as needed. Any supplied value replaces the built-in defaults. |
+| `--dry-run` | Runs the same discovery but creates no folder and writes no file. With `--json`, the envelope has `changed: false` and the planned path in `output`; without it, the inventory is printed as usual. |
+| `--verbose` | Prints one line per stage to stderr: collection started, runner counts by status, configured provider count, ECC plugin status per harness, repository count, and whether the output was written. Only fixed words and counts appear. A failed run prints just the start line before the error. Stdout does not change. |
+
+A dry run still executes the external read-only commands (runner version checks, `openclaw` and plugin listings, `git`), and those tools may maintain their own caches.
 
 Without `--repository`, the command checks the default paths declared in `src/agent_platform/cli.py`. Missing tools and non-repository paths are reported as status values rather than treated as fatal errors.
 
@@ -122,7 +127,7 @@ An unencrypted backup is also refused unless `--allow-unencrypted` is passed whe
 
 ```text
 ./bin/agent-platform backup --backup-dir PATH [--source PATH] [--encrypt-to RECIPIENT ...]
-                     [--allow-unencrypted] [--dry-run] [--json]
+                     [--allow-unencrypted] [--dry-run] [--json] [--verbose]
 ```
 
 | Option | Behavior |
@@ -133,6 +138,9 @@ An unencrypted backup is also refused unless `--allow-unencrypted` is passed whe
 | `--allow-unencrypted` | Allows an unencrypted archive in a folder whose path looks synchronized or that is not confirmed to be on a local file system. |
 | `--dry-run` | Enumerates eligible files and reports planned paths without creating the destination. Encryption options are checked too. |
 | `--json` | Requests the JSON result envelope. The current implementation emits the envelope for backup operations in both modes. |
+| `--verbose` | Prints one line per stage to stderr: started, file and link counts, restore check status, encryption status, finished. Only fixed words and counts appear, and the lines after the first are printed once the backup has succeeded. A failed run prints just the start line before the error. Stdout does not change. |
+
+A dry run still executes the external read-only `mount` command when the destination check applies, and external tools may maintain their own caches.
 
 ## retire-agent-engineers verify
 

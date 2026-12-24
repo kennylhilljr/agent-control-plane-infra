@@ -4,6 +4,7 @@ import errno
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -14,6 +15,7 @@ from unittest import mock
 
 from agent_platform import cli
 from agent_platform.backup import CORRUPT_ARCHIVE_MESSAGE, BackupManager, BackupResult
+from agent_platform.inventory import CommandResult, InventoryCollector
 from agent_platform.schema import load_schema, validate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -526,6 +528,182 @@ class InventoryCliTests(CliTestCase):
                 self.assertNotIn(CONTENT_MARKER, stdout + stderr)
                 self.assertNotIn("Traceback", stdout + stderr)
         self.assertFalse(output.exists())
+
+
+# Built at runtime so no credential-shaped literal is committed.
+PLANTED_SECRET = "sk-" + "Z" * 40
+PLANTED_RECIPIENT = "age1" + "q" * 58
+
+
+class InventoryDryRunTests(CliTestCase):
+    def setUp(self) -> None:
+        FakeCollector.error = None
+        FakeCollector.calls = []
+        patcher = mock.patch.object(cli, "InventoryCollector", FakeCollector)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.root = self.enterContext(fixture_root())
+
+    def test_json_dry_run_reports_planned_path_and_writes_nothing(self) -> None:
+        output = self.root / "nested" / "out.json"
+        code, stdout, stderr = run_cli(["inventory", "--dry-run", "--json", "--output", str(output)])
+        self.assertEqual((code, stderr), (0, ""))
+        self.assertEqual(
+            json.loads(stdout),
+            {
+                "ok": True,
+                "operation": "inventory",
+                "changed": False,
+                "checks": [{"name": "sanitized-inventory", "status": "passed"}],
+                "warnings": [],
+                "required_user_actions": [],
+                "rollback_checkpoint": None,
+                "output": str(output),
+            },
+        )
+        self.assertFalse(output.parent.exists())
+
+    def test_text_dry_run_prints_inventory_data(self) -> None:
+        output = self.root / "out.json"
+        code, stdout, stderr = run_cli(["inventory", "--dry-run", "--output", str(output)])
+        self.assertEqual((code, stderr), (0, ""))
+        self.assertEqual(json.loads(stdout), FakeCollector.data)
+        self.assertFalse(output.exists())
+
+    def test_dry_run_failure_reports_no_change(self) -> None:
+        output = self.root / "out.json"
+
+        def fail(collector: FakeCollector) -> dict[str, Any]:
+            # Another writer creating the file is not a change made by a dry run.
+            output.write_text("other\n")
+            raise PermissionError(errno.EACCES, "Permission denied", str(self.root))
+
+        with mock.patch.object(FakeCollector, "collect", fail):
+            envelope = self.assert_json_failure(
+                run_cli(["inventory", "--dry-run", "--json", "--output", str(output)]), "inventory", changed=False
+            )
+        self.assertEqual(envelope["warnings"], [])
+
+
+class VerboseTests(CliTestCase):
+    def setUp(self) -> None:
+        self.root = self.enterContext(fixture_root())
+        self.home = self.root / "home-marker"
+        self.repository = self.home / "repo-marker"
+        self.repository.mkdir(parents=True)
+        self.enterContext(
+            mock.patch.dict(os.environ, {"HOME": str(self.home), "OPENAI_API_KEY": PLANTED_SECRET, "ANTHROPIC_API_KEY": ""})
+        )
+        for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+            os.environ.pop(name, None)
+
+    def assert_clean(self, stderr: str) -> None:
+        for planted in (PLANTED_SECRET, PLANTED_RECIPIENT, CONTENT_MARKER, str(self.root), "marker", "~", "/"):
+            self.assertNotIn(planted, stderr)
+
+    def fake_collector(self, *, repositories: list[Path]) -> InventoryCollector:
+        def run(command: tuple[str, ...], timeout: float) -> CommandResult:
+            planted = f"{CONTENT_MARKER} {PLANTED_SECRET} {PLANTED_RECIPIENT} {self.home}/x"
+            if command == ("claude", "plugin", "list", "--json"):
+                return CommandResult(0, json.dumps([{"id": f"ecc@{planted}", "version": planted}]), "", False)
+            if command == ("codex", "--version"):
+                return CommandResult(1, "", planted, False)
+            if command[0] == "git" and "status" in command:
+                return CommandResult(0, f" M {planted}", "", False)
+            return CommandResult(0, planted, "", False)
+
+        return InventoryCollector(
+            locate=lambda name: None if name in ("groq", "codex-missing") else f"{self.home}/bin/{name}",
+            run=run,
+            home=self.home,
+            repositories=repositories,
+        )
+
+    def test_inventory_lines_hold_only_fixed_words_and_counts(self) -> None:
+        output = self.root / "out.json"
+        argv = ["inventory", "--json", "--output", str(output), "--repository", str(self.repository)]
+        expected = [
+            "inventory: collection started",
+            "inventory: runners ready=6 missing=1 timeout=0 error=1",
+            "inventory: providers configured=1",
+            "inventory: ECC plugin claude detected",
+            "inventory: ECC plugin codex unknown",
+            "inventory: repositories count=1",
+        ]
+        with mock.patch.object(cli, "InventoryCollector", self.fake_collector):
+            for extra, last in ((["--dry-run"], "output not written"), ([], "output written")):
+                with self.subTest(extra=extra):
+                    quiet = run_cli([*argv, *extra])
+                    code, stdout, stderr = run_cli([*argv, *extra, "--verbose"])
+                    self.assertEqual((quiet[0], quiet[2], code), (0, "", 0))
+                    self.assertEqual(stdout, quiet[1])
+                    self.assertEqual(json.loads(stdout)["operation"], "inventory")
+                    self.assertEqual(stderr.splitlines(), [*expected, f"inventory: {last}"])
+                    self.assert_clean(stderr)
+
+    def test_inventory_failures_print_only_the_start_line(self) -> None:
+        argv = ["inventory", "--output", str(self.root / "out.json"), "--repository", str(self.repository), "--verbose"]
+        with mock.patch.object(cli, "InventoryCollector", self.fake_collector):
+            with mock.patch.object(Path, "write_text", partial_write):
+                code, stdout, stderr = run_cli([*argv, "--json"])
+                self.assertEqual((code, stderr), (1, "inventory: collection started\n"))
+                self.assertIs(json.loads(stdout)["ok"], False)
+                code, stdout, stderr = run_cli(argv)
+        lines = stderr.splitlines()
+        self.assertEqual((code, stdout, len(lines)), (1, "", 2))
+        self.assertEqual(lines[0], "inventory: collection started")
+        self.assertTrue(lines[1].startswith("agent-platform inventory: error: "))
+
+    def backup_argv(self) -> list[str]:
+        source = make_source(self.home)
+        (source / f"{CONTENT_MARKER}-{PLANTED_SECRET}.json").write_text(f"{PLANTED_SECRET} {PLANTED_RECIPIENT}")
+        os.symlink("openclaw.json", source / "link-marker")
+        return ["backup", "--source", str(source), "--backup-dir", str(self.root / "backups-marker"), "--json", "--verbose"]
+
+    def test_backup_lines_hold_only_fixed_words_and_counts(self) -> None:
+        argv = self.backup_argv()
+
+        def manager(*args: Any, **kwargs: Any) -> BackupManager:
+            # An explicit staging folder keeps the case independent of where TMPDIR is.
+            return BackupManager(*args, locate=lambda name: "/fake/age", staging_root=self.root / "staging", **kwargs)
+
+        (self.root / "staging").mkdir()
+        cases = (
+            (["--dry-run", "--encrypt-to", PLANTED_RECIPIENT], "not-run", "not-run"),
+            (["--allow-unencrypted"], "passed", "skipped"),
+        )
+        with mock.patch.object(cli, "BackupManager", manager):
+            for extra, restore, encryption in cases:
+                with self.subTest(extra=extra):
+                    code, stdout, stderr = run_cli([*argv, *extra])
+                    self.assertEqual(code, 0)
+                    self.assertIs(json.loads(stdout)["ok"], True)
+                    self.assertEqual(
+                        stderr.splitlines(),
+                        [
+                            "backup: started",
+                            "backup: files=3 links=1",
+                            f"backup: restore check {restore}",
+                            f"backup: encryption {encryption}",
+                            "backup: finished",
+                        ],
+                    )
+                    self.assert_clean(stderr)
+
+    def test_backup_stdout_is_the_same_without_the_flag(self) -> None:
+        argv = [*self.backup_argv(), "--dry-run"]
+        stamp = r"openclaw-\d{8}T\d{6}\.\d{6}Z"
+        loud = run_cli(argv)[1]
+        quiet = run_cli([item for item in argv if item != "--verbose"])
+        self.assertEqual(quiet[2], "")
+        self.assertEqual(re.sub(stamp, "STAMP", loud), re.sub(stamp, "STAMP", quiet[1]))
+
+    def test_backup_failure_prints_only_the_start_line(self) -> None:
+        argv = self.backup_argv()
+        with mock.patch.object(BackupManager, "verify_archive", side_effect=ValueError(CHECKSUM_ERROR)):
+            code, stdout, stderr = run_cli(argv)
+        self.assertEqual((code, stderr), (1, "backup: started\n"))
+        self.assertEqual(json.loads(stdout)["error"], CHECKSUM_ERROR)
 
 
 class DefaultRepositoryTests(unittest.TestCase):
