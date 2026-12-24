@@ -430,6 +430,8 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   met, 4 partly, 8 not met, each with its blocking issues. Recheck as those
   issues close; remote/cloud workers and Swarm moved to the Backlog.
   2026-12-19: row 5 (Kimi) is met after #60; now 4 met, 3 partly, 8 not met.
+  2026-12-24: all 15 rows rechecked against the ledger and committed evidence
+  only, with no live checks (#160); now 5 met, 6 partly, 4 not met.
 
 ## Backlog (useful, not blocking)
 
