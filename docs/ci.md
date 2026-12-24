@@ -36,7 +36,20 @@ The unit test stage also runs the MIGRATION_SPEC section 12 safety tests in `tes
 - `test_command_injection.py` passes shell metacharacters, substitutions, redirects and option-shaped strings through `run_command` and asserts they reach the child verbatim and never reach a shell.
 - `test_secret_leakage.py` asserts that credential values under sensitive keys, metadata-suffix bypass attempts and URL userinfo or query values do not survive `redact`, and that `scripts/check_inventories.py` flags credential values and masks credential-shaped file, folder and member names without printing them.
 
-Section 12 also asks for property-based generation of these inputs; that is not added yet.
+Section 12 also asks for property-based generation next to those tables. `tests/adversarial/_properties.py` is a small standard-library generator (no Hypothesis or other dependency), tested by `test_properties_helper.py`, with two suites so far:
+
+- `test_property_archive_paths.py` gives `verify_archive` generated absolute names, names with a `..` part at any depth, and link and device members, and asserts each is rejected with nothing in the temporary tree created or changed. Generated safe names (ASCII, unique ignoring case, with spaces, leading dashes and shell characters) must verify and leave no restore folder.
+- `test_property_subprocess_args.py` passes generated arguments through `run_command`, many per process, and asserts a Python child receives them exactly and that no injected command creates its marker file. NUL and lone surrogates are left out because the operating system cannot pass them.
+
+The redaction properties follow separately.
+
+The seed is fixed, so every run generates the same cases; set `AGENT_PLATFORM_PROPERTY_SEED` to any string to try others (empty means the default). Each case has its own `random.Random` built from the seed, the property name and the case index, so it does not depend on `PYTHONHASHSEED` or on the cases before it. A failure keeps the original assertion and adds the seed, property name, index and the command that reruns the test, for example:
+
+```sh
+AGENT_PLATFORM_PROPERTY_SEED=12345 python3 -m unittest discover -s tests -k ArchivePathPropertyTests.test_safe_names_verify
+```
+
+To repeat only the failing case, call `case_rng(name, index)` under the same seed.
 
 ## Workflow
 
