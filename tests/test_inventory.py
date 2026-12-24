@@ -460,6 +460,51 @@ class InventoryTests(unittest.TestCase):
                 self.assertNotIn(secret, repr(sanitized))
                 self.assertEqual(redact(sanitized), sanitized)
 
+    def test_redact_replaces_a_url_with_an_invalid_port(self) -> None:
+        secret = fake_secret()
+        for port in ("99999", "abc", "-1", "80:90"):
+            for userinfo in ("", f"user:{secret}@"):
+                with self.subTest(port=port, userinfo=bool(userinfo)):
+                    self.assertEqual(redact({"u": f"http://{userinfo}host:{port}/"}), {"u": "<redacted-url>"})
+
+    def test_redact_keeps_the_brackets_of_an_ipv6_host(self) -> None:
+        secret = fake_secret()
+        cases = {
+            "http://[::1]:80/": "http://[::1]:80/",
+            "http://[::1]/p#section": "http://[::1]/p#section",
+            f"http://user:{secret}@[2001:DB8::1]:8080/p?token={secret}": "http://[2001:db8::1]:8080/p?token=%3Credacted%3E",
+            f"http://user:{secret}@[::1]:99999/": "<redacted-url>",
+            f"http://user:{secret}@[::1/": "<redacted-url>",
+            # Without the userinfo, the host has an unpaired bracket.
+            "http://user[@v1.a]/": "<redacted-url>",
+            # An IPvFuture literal is bracketed too and may have no colon.
+            "http://[v1.abc]/": "http://[v1.abc]/",
+        }
+        for url, expected in cases.items():
+            with self.subTest(url=url.replace(secret, "SECRET")):
+                sanitized = redact(url)
+                self.assertEqual(sanitized, expected)
+                self.assertEqual(redact(sanitized), sanitized)
+
+    def test_redact_replaces_a_url_whose_path_could_become_its_host(self) -> None:
+        # Older supported Python releases write these back as "http://a:token",
+        # so a second redact would read the path as a host and port.
+        for url in ("http:////a:token", "http://user@//a:token", "http://:0//a:token", "file:////a/b", "x:////a?b=1"):
+            with self.subTest(url=url):
+                sanitized = redact(url)
+                self.assertEqual(sanitized, "<redacted-url>")
+                self.assertEqual(redact(sanitized), sanitized)
+        # With a host, or with one leading slash, the path is unambiguous.
+        for kept in ("http://h//a:token", "file:///a//b"):
+            with self.subTest(url=kept):
+                self.assertEqual(redact(kept), kept)
+
+    def test_redact_replaces_a_url_that_cannot_be_encoded(self) -> None:
+        # JSON input can hold a lone surrogate, which has no UTF-8 encoding.
+        for url in ("http://h/?a=\ud800", "http://h/#a=\udfff", "http://h/?\ud800=1"):
+            with self.subTest(url=ascii(url)):
+                self.assertEqual(redact({"u": url}), {"u": "<redacted-url>"})
+
     def test_paths_under_home_are_written_home_relative(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory) / "home"
