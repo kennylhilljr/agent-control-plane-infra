@@ -278,17 +278,29 @@ def _verbose_inventory(args: argparse.Namespace, data: dict[str, Any]) -> None:
     _verbose(args, f"repositories count={len(data['repositories'])}")
 
 
-def _refuse_symlink_loop(path: Path) -> None:
-    """Fail a dry run on a looping output path, as the write of a real run would.
-
-    Path.resolve() alone raises RuntimeError for a loop before Python 3.13 and
-    nothing from 3.13 on. Other stat errors, such as a missing file, are fine.
-    """
+def _is_symlink_loop(path: Path) -> bool:
     try:
         path.stat()
     except OSError as error:
-        if error.errno == errno.ELOOP:
-            raise
+        return error.errno == errno.ELOOP
+    return False
+
+
+def _planned_output(output: Path) -> Path:
+    """The resolved output path for a dry run, which fails on a symlink loop as the write of a real run would.
+
+    Before Python 3.13, resolve() raises RuntimeError for a loop; from 3.13 it
+    does not, so stat() is checked too. The resolved path is checked as well:
+    "missing/../loop" stops stat() at the missing folder, which resolve() drops.
+    """
+    try:
+        resolved = output.resolve()
+        looping = _is_symlink_loop(output) or _is_symlink_loop(resolved)
+    except RuntimeError:
+        looping = True
+    if looping:
+        raise OSError(errno.ELOOP, os.strerror(errno.ELOOP), str(output))
+    return resolved
 
 
 def _run_inventory(args: argparse.Namespace) -> int:
@@ -297,16 +309,17 @@ def _run_inventory(args: argparse.Namespace) -> int:
     data = InventoryCollector(repositories=[Path(item).expanduser() for item in repositories]).collect()
     output = args.output or DEFAULT_INVENTORY_OUTPUT
     if args.dry_run:
-        _refuse_symlink_loop(output)
+        resolved = _planned_output(output)
     else:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+        resolved = output.resolve()
     envelope = build_envelope(
         "inventory",
         ok=True,
         changed=not args.dry_run,
         checks=[{"name": "sanitized-inventory", "status": "passed"}],
-        output=str(output.resolve()),
+        output=str(resolved),
     )
     _verbose_inventory(args, data)
     _verbose(args, "output not written" if args.dry_run else "output written")

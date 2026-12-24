@@ -169,7 +169,13 @@ class InventoryDryRunNoMutationTests(unittest.TestCase):
     def test_dry_run_with_a_symlink_loop_output_fails_without_changes(self) -> None:
         loop = self.root / "loop"
         os.symlink("loop", loop)
-        for name, output in {"file": loop, "parent": loop / "out.json"}.items():
+        cases = {
+            "file": loop,
+            "parent": loop / "out.json",
+            # stat() stops at the missing folder; resolving drops it and reaches the loop.
+            "after-missing-folder": self.root / "missing" / ".." / "loop",
+        }
+        for name, output in cases.items():
             with self.subTest(loop=name):
                 argv = ["inventory", "--dry-run", "--json", "--repository", str(self.repository), "--output", str(output)]
                 before = tree_snapshot(self.root)
