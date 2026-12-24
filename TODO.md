@@ -382,7 +382,12 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   `Agent-Engineers`. Waiting on #78 and #79; the operator runs it on the host
   under `bin/with-keychain-secrets` and commits
   `inventories/agent-engineers-retirement-<date>.json` (#107).
-- [ ] **AUTO** Remove Agent-Engineers from routing and documentation. Issue #81.
+- [~] **AUTO** Remove Agent-Engineers from routing and documentation. Issue #81.
+  2026-12-24: in this repository, `README.md`, `AGENTS.md` and
+  `HANDOFF_TO_CLAUDE.md` no longer present it as active or a work target, and
+  `tests/test_agent_engineers_docs.py` checks this. The retirement command,
+  scripts, evidence and read-only rule stay. Remaining: the runtime repository
+  and host work.
 - [x] **APPROVAL** Decide archival retention and eventual deletion date. Issue #82.
   2026-12-17: keep the archived repository and the local backup read-only for
   12 months, never delete them automatically; after 12 months the operator
@@ -410,8 +415,12 @@ Mac and in a Linux sandbox. An independent review found 2 critical, 4 high,
   dependency vulnerability scan of the installed dev and test extras (#84).
   `scripts/check.sh` gained an 80 percent diff coverage gate against
   `origin/main` and a non-decreasing full-suite coverage gate against
-  `coverage-baseline.json` (#86). Still open (see `docs/ci.md`):
-  property-based input generation and uploading the SBOM as a CI artifact.
+  `coverage-baseline.json` (#86).
+  2026-12-24: seeded property-based tests landed under `tests/adversarial/`,
+  and the SBOM preparation and log scan script
+  `scripts/prepare_sbom_artifact.py` landed. Still open (see `docs/ci.md`):
+  only the owner's workflow change that uploads the SBOM as a CI artifact
+  (lines in `HANDOFF_TO_CLAUDE.md`).
 - [x] **AUTO** Publish operator, incident, backup, restore, and upgrade runbooks. Issues #90, #91.
   2026-12-18: all five are in `docs/runbooks/` and linked from `README.md`.
   Operator and incident (#91); backup, restore and upgrade (#90), where the
