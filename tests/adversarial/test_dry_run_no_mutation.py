@@ -1,8 +1,9 @@
-"""A backup dry run leaves the source, the destination and TMPDIR untouched.
+"""Backup and inventory dry runs leave everything on disk untouched.
 
-Each case hashes a whole temporary root (source tree, destination, staging
-folder and TMPDIR) before and after `backup --dry-run` and asserts that no
-entry was created, deleted, written, chmodded or touched.
+Each case hashes a whole temporary root before and after `backup --dry-run`
+(source tree, destination, staging folder and TMPDIR) or `inventory --dry-run`
+(output paths, TMPDIR and a real Git repository) and asserts that no entry was
+created, deleted, written, chmodded or touched.
 """
 
 from __future__ import annotations
@@ -11,6 +12,8 @@ import contextlib
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,7 +29,7 @@ from _support import openai_key, tree_snapshot
 
 from agent_platform import cli
 from agent_platform.backup import BackupManager
-from agent_platform.inventory import CommandResult
+from agent_platform.inventory import CommandResult, InventoryCollector, run_command
 
 RECIPIENT = "age1" + "q" * 58
 
@@ -68,6 +71,106 @@ class _FailingRun:
     def __call__(self, command: tuple[str, ...], timeout: float = 5.0) -> CommandResult:
         self.calls.append(tuple(command))
         return CommandResult(1, "", "not available in tests", False)
+
+
+class InventoryDryRunNoMutationTests(unittest.TestCase):
+    """`inventory --dry-run` against a real Git repository with a stale index.
+
+    Only the Git commands on that repository are real; `locate` and every other
+    command are fakes, so Claude, Codex and OpenClaw never run.
+    """
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.home = self.root / "home"
+        self.repository = self.root / "repo"
+        self.work = self.root / "work"
+        tmpdir = self.root / "tmpdir"
+        for folder in (self.home, self.repository, self.work, tmpdir):
+            folder.mkdir()
+        git = shutil.which("git")
+        assert git is not None, "git is required"
+        self.git = git
+        # Built from scratch so no GIT_* variable or user config leaks in.
+        self.git_env = {
+            "PATH": os.environ.get("PATH", os.defpath),
+            "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(self.home / ".config"),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+        }
+        tracked = self.repository / "tracked.txt"
+        tracked.write_text("content\n", encoding="utf-8")
+        self.run_git("init", "--quiet")
+        self.run_git("add", "tracked.txt")
+        self.run_git("-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "initial")
+        # Same content, different file time: the index's cached stat is stale.
+        os.utime(tracked, (1_000_000_000, 1_000_000_000))
+        self.real_calls: list[tuple[str, ...]] = []
+        for patcher in (
+            mock.patch.object(tempfile, "tempdir", str(tmpdir)),
+            mock.patch.dict(os.environ, {"TMPDIR": str(tmpdir), "HOME": str(self.home)}),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def run_git(self, *args: str) -> None:
+        command = (self.git, "-C", str(self.repository), *args)
+        subprocess.run(command, env=self.git_env, check=True, capture_output=True, timeout=30)
+
+    def run_fake(self, command: tuple[str, ...], timeout: float) -> CommandResult:
+        if command[:3] == ("git", "-C", str(self.repository)):
+            self.real_calls.append(command)
+            return run_command((self.git, *command[1:]), timeout, env=self.git_env)
+        return CommandResult(1, "", "not available in tests", False)
+
+    def collector(self, *, repositories: list[Path]) -> InventoryCollector:
+        return InventoryCollector(
+            locate=lambda name: f"/fake/{name}", run=self.run_fake, home=self.home, repositories=repositories
+        )
+
+    def test_inventory_dry_run_changes_nothing(self) -> None:
+        present = self.root / "present.json"
+        present.write_text("previous inventory\n", encoding="utf-8")
+        outputs: dict[str, list[str]] = {
+            "missing": ["--output", str(self.root / "missing.json")],
+            "parent-missing": ["--output", str(self.root / "nested" / "deeper" / "out.json")],
+            "present": ["--output", str(present)],
+            "default": [],
+        }
+        for name, output in outputs.items():
+            for extra in ([], ["--json"], ["--verbose"], ["--json", "--verbose"]):
+                with self.subTest(output=name, extra=extra):
+                    argv = ["inventory", "--dry-run", "--repository", str(self.repository), *output, *extra]
+                    before = tree_snapshot(self.root)
+                    stdout = io.StringIO()
+                    with (
+                        contextlib.chdir(self.work),
+                        mock.patch.object(cli, "InventoryCollector", self.collector),
+                        contextlib.redirect_stdout(stdout),
+                        contextlib.redirect_stderr(io.StringIO()),
+                    ):
+                        status = cli.main(argv)
+                    after = tree_snapshot(self.root)
+                    self.assertEqual(status, 0)
+                    changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+                    self.assertEqual(changed, [], "dry run changed these entries")
+                    document = json.loads(stdout.getvalue())
+                    if "--json" in extra:
+                        self.assertIs(document["changed"], False)
+                    else:
+                        self.assertEqual(document["repositories"][0]["status"], "ready")
+                        self.assertFalse(document["repositories"][0]["dirty"])
+        self.assertTrue(any("status" in command for command in self.real_calls))
+
+    def test_plain_git_status_would_rewrite_the_stale_index(self) -> None:
+        """The fixture is stale enough for the unchanged index above to mean something."""
+        index = self.repository / ".git" / "index"
+        before = index.read_bytes()
+        self.run_git("status", "--porcelain=v1")
+        self.assertNotEqual(index.read_bytes(), before)
 
 
 class DryRunNoMutationTests(unittest.TestCase):
@@ -153,9 +256,13 @@ class DryRunNoMutationTests(unittest.TestCase):
 
         for dest_name, make_destination in self.destinations().items():
             destination = make_destination()
-            for extra in (["--allow-unencrypted"], [], ["--encrypt-to", RECIPIENT]):
+            for extra in (
+                [*options, *verbose]
+                for options in (["--allow-unencrypted"], [], ["--encrypt-to", RECIPIENT])
+                for verbose in ([], ["--verbose"])
+            ):
                 with self.subTest(destination=dest_name, extra=extra):
-                    stdout = io.StringIO()
+                    stdout, stderr = io.StringIO(), io.StringIO()
                     argv = [
                         "backup",
                         "--dry-run",
@@ -170,10 +277,12 @@ class DryRunNoMutationTests(unittest.TestCase):
                         mock.patch("agent_platform.backup.is_on_local_filesystem", return_value=True),
                         mock.patch("agent_platform.cli.BackupManager", side_effect=manager),
                         contextlib.redirect_stdout(stdout),
+                        contextlib.redirect_stderr(stderr),
                         self.assert_untouched(),
                     ):
                         status = cli.main(argv)
                     self.assertEqual(status, 0)
+                    self.assertEqual("backup: finished" in stderr.getvalue(), "--verbose" in extra)
                     envelope = json.loads(stdout.getvalue())
                     self.assertTrue(envelope["ok"])
                     self.assertFalse(envelope["changed"])

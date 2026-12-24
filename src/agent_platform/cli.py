@@ -55,6 +55,8 @@ def parser() -> argparse.ArgumentParser:
     inventory.add_argument("--json", action="store_true", help="Print the result envelope")
     inventory.add_argument("--output", type=Path, help="Write inventory JSON to this path")
     inventory.add_argument("--repository", action="append", default=[])
+    inventory.add_argument("--dry-run", action="store_true", help="Collect and report without creating or writing any file")
+    inventory.add_argument("--verbose", action="store_true", help="Print one stderr line per stage (counts and statuses only)")
     backup = commands.add_parser("backup", help="Create and verify an OpenClaw state backup")
     backup.add_argument("--backup-dir", required=True, type=Path)
     backup.add_argument("--source", type=Path, default=Path("~/.openclaw"))
@@ -72,6 +74,7 @@ def parser() -> argparse.ArgumentParser:
         help="Allow an unencrypted archive in a folder that looks synchronized or is not on a local file system",
     )
     backup.add_argument("--json", action="store_true")
+    backup.add_argument("--verbose", action="store_true", help="Print one stderr line per stage (counts and statuses only)")
     retire = commands.add_parser("retire-agent-engineers", help="Verify retired Agent-Engineers credentials (operator host only)")
     actions = retire.add_subparsers(dest="action", required=True)
     verify = actions.add_parser("verify", help="Probe old and replacement credentials and rerun the dependency scan")
@@ -248,24 +251,55 @@ def _stat_key(path: Path) -> tuple[int, ...] | None:
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_mode)
 
 
+# The only status words a verbose line may carry; collected strings are compared
+# with these and never printed.
+_RUNNER_STATUSES = ("ready", "missing", "timeout", "error")
+_PLUGIN_STATUSES = ("detected", "absent", "unknown")
+
+
+def _verbose(args: argparse.Namespace, line: str) -> None:
+    if args.verbose:
+        print(f"{args.command}: {line}", file=sys.stderr, flush=True)
+
+
+def _verbose_inventory(args: argparse.Namespace, data: dict[str, Any]) -> None:
+    """Summarize the sanitized inventory as fixed words and counts."""
+    if not args.verbose:
+        return
+    found = [runner["status"] for runner in data["runners"].values()]
+    _verbose(args, "runners " + " ".join(f"{status}={found.count(status)}" for status in _RUNNER_STATUSES))
+    configured = sum(provider["credential_configured"] is True for provider in data["providers"].values())
+    _verbose(args, f"providers configured={configured}")
+    for harness in ("claude", "codex"):
+        reported = data["ecc_plugins"][harness]["status"]
+        status = next((word for word in _PLUGIN_STATUSES if word == reported), "unknown")
+        _verbose(args, f"ECC plugin {harness} {status}")
+    _verbose(args, f"repositories count={len(data['repositories'])}")
+
+
 def _run_inventory(args: argparse.Namespace) -> int:
+    _verbose(args, "collection started")
     repositories = args.repository or list(DEFAULT_REPOSITORIES)
     data = InventoryCollector(repositories=[Path(item).expanduser() for item in repositories]).collect()
     output = args.output or DEFAULT_INVENTORY_OUTPUT
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    if not args.dry_run:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
     envelope = build_envelope(
         "inventory",
         ok=True,
-        changed=True,
+        changed=not args.dry_run,
         checks=[{"name": "sanitized-inventory", "status": "passed"}],
         output=str(output.resolve()),
     )
+    _verbose_inventory(args, data)
+    _verbose(args, "output not written" if args.dry_run else "output written")
     _print_json(envelope if args.json else data)
     return 0
 
 
 def _run_backup(args: argparse.Namespace) -> int:
+    _verbose(args, "started")
     result = BackupManager(
         args.source,
         args.backup_dir,
@@ -300,6 +334,10 @@ def _run_backup(args: argparse.Namespace) -> int:
         archive=str(result.archive),
         manifest=str(result.manifest),
     )
+    _verbose(args, f"files={result.file_count} links={result.link_count}")
+    _verbose(args, f"restore check {'passed' if result.verified else 'not-run'}")
+    _verbose(args, f"encryption {encryption_status}")
+    _verbose(args, "finished")
     _print_json(envelope)
     return 0
 
@@ -317,7 +355,9 @@ def main(argv: list[str] | None = None, *, retirement_deps: RetirementDeps | Non
 
         run: Callable[[argparse.Namespace], int] = _run_retirement
     elif args.command == "inventory":
-        tracker = _Tracker.for_output(args.output or DEFAULT_INVENTORY_OUTPUT)
+        # A dry run writes nothing, so there is nothing to track: a failure
+        # always reports changed false.
+        tracker = _Tracker(missing=[]) if args.dry_run else _Tracker.for_output(args.output or DEFAULT_INVENTORY_OUTPUT)
         run = _run_inventory
     elif args.command == "backup":
         tracker = _Tracker.for_backup(args.backup_dir)
