@@ -55,7 +55,9 @@ Since `schema_version` `1.1` the report has a top-level `ecc_plugins` member wit
 
 An entry is ECC when the id text before the first `@` is exactly `ecc` or `everything-claude-code`. The id comes from `id`, or from `pluginId` when `id` is missing. Entries with `installed` set to `false` are skipped. The listing may be a JSON list, or an object with an `installed` list (checked first) or a `plugins` list. Any other shape, or any entry that is not an object with a non-empty string id, makes the whole result `unreadable-output`, so a partly understood list is never reported as `absent`.
 
-`version` and `scope` are kept only when they are strings, cut to 200 characters after redaction, and `enabled` only when it is a boolean; otherwise they are `null`. No scope is guessed for Codex. No other fields, standard output or standard error from the listing are copied into the report.
+`version` and `scope` are kept only when they are strings, and `enabled` only when it is a boolean; otherwise they are `null`. `version` and `scope` are at most 200 characters, cut after redaction; a URL cut inside a parameter is shortened further.
+
+The marketplace part of an id (after the first `@`), `version` and `scope` are each redacted on their own. A value that is a single URL loses its userinfo and sensitive parameters. Any other value that contains `://`, `@` or `=` becomes `<redacted>`. No scope is guessed for Codex. No other fields, standard output or standard error from the listing are copied into the report.
 
 The real output shape of `codex plugin list --json` has not been verified on the host; Codex detection has only been tested with fake output.
 

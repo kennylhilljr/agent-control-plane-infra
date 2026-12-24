@@ -236,6 +236,8 @@ def _text(value: bytes | str | None) -> str:
 
 # Plugin id names (the text before "@") that are ECC.
 _ECC_PLUGIN_NAMES = frozenset({"ecc", "everything-claude-code"})
+# A string that is one URL and nothing else, which redact can parse.
+_SINGLE_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*://[^\s\"'<>]*")
 
 
 class InventoryCollector:
@@ -406,7 +408,7 @@ class InventoryCollector:
             return _unknown_plugins("unreadable-output")
         plugins = [
             {
-                "id": plugin_id,
+                "id": self._plugin_id(plugin_id),
                 "version": self._short_string(entry.get("version")),
                 "scope": self._short_string(entry.get("scope")),
                 "enabled": entry["enabled"] if isinstance(entry.get("enabled"), bool) else None,
@@ -421,13 +423,35 @@ class InventoryCollector:
             "plugins": plugins,
         }
 
+    def _plugin_text(self, text: str) -> str:
+        """Sanitize a string from a plugin listing, failing closed.
+
+        redact only finds credentials in a string that is a single URL, so any
+        other text that could hold URL userinfo ("@"), a parameter ("=") or an
+        embedded URL ("://") is replaced whole.
+        """
+        single_url = text.count("://") == 1 and _SINGLE_URL.fullmatch(text)
+        if not single_url and any(mark in text for mark in ("://", "@", "=")):
+            return REDACTED
+        sanitized: str = self._sanitize(text)
+        return sanitized
+
+    def _plugin_id(self, plugin_id: str) -> str:
+        # The "name@" prefix would hide a URL in the marketplace from redact.
+        name, separator, marketplace = plugin_id.partition("@")
+        return name + separator + self._plugin_text(marketplace)
+
     def _short_string(self, value: Any) -> str | None:
         if not isinstance(value, str):
             return None
         # Sanitize before cutting: a cut URL or home path may no longer be
         # recognized, which would keep part of a credential or user name.
-        sanitized: str = self._sanitize(value)
-        return sanitized[:200]
+        short = self._plugin_text(value)[:200]
+        # The whole inventory is sanitized again, which can lengthen a URL cut
+        # inside a parameter; shorten until that pass leaves the value alone.
+        while self._sanitize(short) != short:
+            short = short[:-1]
+        return short
 
     def _json_command(self, command: tuple[str, ...]) -> Any:
         result = self.run(command, 8.0)

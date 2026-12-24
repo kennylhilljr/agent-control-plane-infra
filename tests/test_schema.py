@@ -195,13 +195,16 @@ class InventorySchemaTests(unittest.TestCase):
                     self.assertEqual(findings(inventory, INVENTORY_SCHEMA), set())
 
     def test_old_and_new_evidence_validate(self) -> None:
+        # latest.json is overwritten by every default inventory run, so it may
+        # hold either version; the 1.0 case below is built here instead.
         latest = json.loads((REPO_ROOT / "inventories" / "latest.json").read_text(encoding="utf-8"))
-        self.assertEqual(latest["schema_version"], "1.0")
-        self.assertNotIn("ecc_plugins", latest)
         self.assertEqual(findings(latest, INVENTORY_SCHEMA), set())
         with tempfile.TemporaryDirectory() as directory:
             inventory = collect_inventory(Path(directory), openclaw=False, repositories=[Path(directory) / "x"])
         self.assertEqual(inventory["schema_version"], "1.1")
+        legacy = {**inventory, "schema_version": "1.0"}
+        del legacy["ecc_plugins"]
+        self.assertEqual(findings(legacy, INVENTORY_SCHEMA), set())
         plugin = {"id": "ecc@ecc", "version": None, "scope": None, "enabled": None}
         for result in (
             {"status": "detected", "reason": None, "count": 1, "plugins": [plugin]},

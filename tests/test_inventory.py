@@ -708,6 +708,43 @@ class EccPluginTests(unittest.TestCase):
         self.assertEqual(third["scope"], "<redacted-url>")
         self.assertNotIn(secret[:20], json.dumps(found))
 
+    def test_credentials_are_removed_from_ids_versions_and_scopes(self) -> None:
+        password = "fake-password"
+        url = f"https://user:{password}@market.example/plugins"
+        query = f"https://market.example/p?token={password}&view=1"
+        values = [
+            url,
+            query,
+            f"git+{url}",
+            f"mirror {url}",
+            f"other@{url}",
+            f"https://market.example/?next={url}",
+            f"user:{password}@market.example",
+            f"market?token={password}",
+        ]
+        for value in values:
+            for key in ("id", "pluginId"):
+                with self.subTest(key=key, value=value):
+                    found = self.claude([{key: f"ecc@{value}", "version": f"ecc@{value}", "scope": value}])
+                    self.assertEqual((found["status"], found["count"]), ("detected", 1))
+                    self.assertTrue(found["plugins"][0]["id"].startswith("ecc@"))
+                    self.assertNotIn(password, json.dumps(found))
+                    self.assertEqual(redact(found), found)
+        ids = [item["id"] for item in self.claude([{"id": f"ecc@{url}"}, {"id": f"ecc@{query}"}])["plugins"]]
+        self.assertEqual(ids, ["ecc@https://market.example/plugins", "ecc@https://market.example/p?token=%3Credacted%3E&view=1"])
+
+    def test_the_length_limit_holds_after_every_redaction_pass(self) -> None:
+        # Slide the sensitive parameter across the 200 character boundary.
+        for padding in range(150, 201):
+            for mark in ("?", "#"):
+                value = "https://h/" + "a" * padding + mark + "token=x"
+                with self.subTest(padding=padding, mark=mark):
+                    plugin = self.claude([{"id": "ecc", "version": value, "scope": value}])["plugins"][0]
+                    for member in ("version", "scope"):
+                        self.assertLessEqual(len(plugin[member]), 200)
+                        self.assertTrue(plugin[member].startswith("https://h/" + "a" * min(padding, 190)))
+                    self.assertEqual(redact(plugin), plugin)
+
 
 if __name__ == "__main__":
     unittest.main()
