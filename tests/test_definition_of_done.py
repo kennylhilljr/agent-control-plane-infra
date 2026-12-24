@@ -91,6 +91,38 @@ class DefinitionOfDoneTests(unittest.TestCase):
         for claim in STALE_CLAIMS:
             self.assertNotIn(claim, self.flat)
 
+    def row(self, number: int) -> dict[str, str]:
+        return dict(zip(HEADER, self.rows[number - 1], strict=True))
+
+    def test_row10_dates_approval_attribution(self) -> None:
+        row = self.row(10)
+        for needle in ("Approval rights are decided (#64", "On 2026-10-18", "`gateway-owner`"):
+            self.assertIn(needle, row["Evidence"])
+        self.assertNotIn("records the shared owner profile", row["Evidence"])
+        self.assertNotIn("approvals go through", row["Evidence"])
+        self.assertNotIn("approval rights and the audit", row["Evidence"])
+        self.assertIn("`decided_by`", row["Unverified (needs the host)"])
+        self.assertIn("shared owner profile", row["Unverified (needs the host)"])
+
+    def test_row13_records_secret_triage(self) -> None:
+        evidence = self.row(13)["Evidence"]
+        self.assertIn("The secret triage is recorded", evidence)
+        self.assertIn("inventories/agent-engineers-secret-triage-2026-12.json", evidence)
+        self.assertIn("#57, closed", evidence)
+        self.assertNotIn("triage is blocked", evidence)
+
+    def test_row15_lists_the_open_phases(self) -> None:
+        phases: list[str] = []
+        phase = None
+        for line in TODO.read_text(encoding="utf-8").splitlines():
+            if line.startswith("## "):
+                match = re.match(r"## Phase (\d+) ", line)
+                phase = match.group(1) if match else None
+            elif phase and re.match(r"- \[[ ~!]\]", line) and phase not in phases:
+                phases.append(phase)
+        expected = f"items in phases {', '.join(phases[:-1])} and {phases[-1]}."
+        self.assertIn(expected, self.row(15)["Evidence"])
+
     def test_states_committed_evidence_only(self) -> None:
         self.assertIn("used committed evidence only and made no live checks", self.flat)
         self.assertIn("2026-12-24", self.flat)
