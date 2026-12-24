@@ -63,7 +63,7 @@ The ledger counts 67 items done, 8 in progress, 4 blocked and 21 not started, wi
 | Claude Code | 2.1.322, certified 2026-12-19 | [`inventories/runner-certification-2026-12-19.json`](inventories/runner-certification-2026-12-19.json) |
 | Codex | codex-cli 0.169.1, certified 2026-12-19 | same file |
 | Delivery rules | TEAM-DELIVERY v8, approved 2026-10-29 | [`docs/TEAM-DELIVERY-v8.md`](docs/TEAM-DELIVERY-v8.md) |
-| Evidence formats | Backup manifest 1.2, inventory 1.0, retirement evidence 1.0 | [`schemas/`](schemas/) |
+| Evidence formats | Backup manifest 1.2, inventory 1.1, retirement evidence 1.0 | [`schemas/`](schemas/) |
 
 Runner versions change as the tools update. The weekly recertification writes the current ones to a new file in [`inventories/`](inventories/).
 

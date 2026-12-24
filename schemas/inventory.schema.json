@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/kennylhilljr/agent-control-plane-infra/schemas/inventory.schema.json",
   "title": "agent-platform inventory",
-  "description": "Sanitized output of `agent-platform inventory` (InventoryCollector.collect), schema_version 1.0.",
+  "description": "Sanitized output of `agent-platform inventory` (InventoryCollector.collect), schema_version 1.1. Evidence with schema_version 1.0 has no ecc_plugins.",
   "type": "object",
   "required": ["schema_version", "collected_at", "host", "runners", "providers", "installations", "ecc", "openclaw", "repositories"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": {"const": "1.0"},
+    "schema_version": {"enum": ["1.0", "1.1"]},
     "collected_at": {"$ref": "#/$defs/timestamp"},
     "host": {
       "type": "object",
@@ -52,6 +52,12 @@
         }
       }
     },
+    "ecc_plugins": {
+      "type": "object",
+      "required": ["claude", "codex"],
+      "additionalProperties": false,
+      "properties": {"claude": {"$ref": "#/$defs/ecc_plugin_list"}, "codex": {"$ref": "#/$defs/ecc_plugin_list"}}
+    },
     "openclaw": {"anyOf": [{"$ref": "#/$defs/openclaw_missing"}, {"$ref": "#/$defs/openclaw_ready"}]},
     "repositories": {"type": "array", "items": {"$ref": "#/$defs/repository"}}
   },
@@ -68,6 +74,54 @@
         "version": {"type": ["string", "null"]},
         "exit_code": {"type": ["integer", "null"]}
       }
+    },
+    "ecc_plugin": {
+      "type": "object",
+      "required": ["id", "version", "scope", "enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": ["string", "null"]},
+        "scope": {"type": ["string", "null"]},
+        "enabled": {"type": ["boolean", "null"]}
+      }
+    },
+    "ecc_plugin_list": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["status", "reason", "count", "plugins"],
+          "additionalProperties": false,
+          "properties": {
+            "status": {"const": "detected"},
+            "reason": {"type": "null"},
+            "count": {"type": "integer", "minimum": 1},
+            "plugins": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ecc_plugin"}}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["status", "reason", "count", "plugins"],
+          "additionalProperties": false,
+          "properties": {
+            "status": {"const": "absent"},
+            "reason": {"type": "null"},
+            "count": {"const": 0},
+            "plugins": {"type": "array", "items": false}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["status", "reason", "count", "plugins"],
+          "additionalProperties": false,
+          "properties": {
+            "status": {"const": "unknown"},
+            "reason": {"enum": ["cli-missing", "timeout", "command-failed", "unreadable-output"]},
+            "count": {"type": "null"},
+            "plugins": {"type": "array", "items": false}
+          }
+        }
+      ]
     },
     "openclaw_missing": {
       "type": "object",

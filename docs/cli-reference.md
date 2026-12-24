@@ -42,6 +42,25 @@ The report includes executable paths, version strings, host details, configurati
 
 Without `--repository`, the command checks the default paths declared in `src/agent_platform/cli.py`. Missing tools and non-repository paths are reported as status values rather than treated as fatal errors.
 
+### ECC plugin installs (`ecc_plugins`)
+
+Since `schema_version` `1.1` the report has a top-level `ecc_plugins` member with the keys `claude` and `codex`. When the CLI is found, the command runs `claude plugin list --json` or `codex plugin list --json` with a 15 second timeout. Each value has:
+
+| Member | Meaning |
+| --- | --- |
+| `status` | `detected`, `absent` or `unknown`. `unknown` means the listing could not be read, so ECC may or may not be installed. It is not the same as `absent`. |
+| `reason` | `null` unless `status` is `unknown`; then `cli-missing`, `timeout`, `command-failed` or `unreadable-output`. |
+| `count` | The number of ECC entries listed: `0` for `absent`, `null` for `unknown`. It counts listings, not distinct installs, so one Claude install registered at both `user` and `project` scope counts as 2. Disabled entries count too. |
+| `plugins` | One object per counted entry with `id`, `version`, `scope` and `enabled`. |
+
+An entry is ECC when the id text before the first `@` is exactly `ecc` or `everything-claude-code`. The id comes from `id`, or from `pluginId` when `id` is missing. Entries with `installed` set to `false` are skipped. The listing may be a JSON list, or an object with an `installed` list (checked first) or a `plugins` list. Any other shape, or any entry that is not an object with a non-empty string id, makes the whole result `unreadable-output`, so a partly understood list is never reported as `absent`.
+
+`version` and `scope` are kept only when they are strings, cut to 200 characters after redaction, and `enabled` only when it is a boolean; otherwise they are `null`. No scope is guessed for Codex. No other fields, standard output or standard error from the listing are copied into the report.
+
+The real output shape of `codex plugin list --json` has not been verified on the host; Codex detection has only been tested with fake output.
+
+The `ecc` member is a separate, legacy report: it only says whether the old `skills/everything-claude-code` folder exists for Claude and Codex. A native plugin install does not change it.
+
 ## backup
 
 Choose a backup root outside the repository. Preview the operation first:
