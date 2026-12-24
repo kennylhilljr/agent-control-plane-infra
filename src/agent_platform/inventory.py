@@ -480,7 +480,8 @@ class InventoryCollector:
             return {"path": str(resolved), "status": "not-a-repository"}
         branch = self.run((*base, "rev-parse", "--abbrev-ref", "HEAD"), 5.0)
         head = self.run((*base, "rev-parse", "HEAD"), 5.0)
-        status = self.run((*base, "status", "--porcelain=v1"), 5.0)
+        # Plain "git status" may refresh the index file; inventory only reads.
+        status = self.run((*base, "--no-optional-locks", "status", "--porcelain=v1"), 5.0)
         lines = [line for line in status.stdout.splitlines() if line]
         return {
             "path": str(resolved),

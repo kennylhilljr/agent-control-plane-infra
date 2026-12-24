@@ -99,6 +99,20 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(repository["changed_files"], ["secret.txt", "new.txt"])
         self.assertNotIn("contents", repository)
 
+    def test_git_status_takes_no_optional_locks(self) -> None:
+        calls: list[tuple[str, ...]] = []
+
+        def run(command: tuple[str, ...], timeout: float) -> CommandResult:
+            calls.append(command)
+            return CommandResult(0, "", "", False)
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory).resolve()
+            InventoryCollector(locate=lambda _: None, run=run, home=repo, repositories=[repo]).collect()
+
+        status = [command for command in calls if "status" in command]
+        self.assertEqual(status, [("git", "-C", str(repo), "--no-optional-locks", "status", "--porcelain=v1")])
+
     def test_configured_boolean_is_not_redacted(self) -> None:
         self.assertEqual(redact({"credential_configured": True}), {"credential_configured": True})
 
