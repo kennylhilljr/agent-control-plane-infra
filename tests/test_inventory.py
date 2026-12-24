@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -68,7 +69,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(runners["openclaw"]["status"], "ready")
         self.assertEqual(runners["codex"]["status"], "timeout")
         self.assertEqual(runners["groq"]["status"], "missing")
-        self.assertEqual(inventory["schema_version"], "1.0")
+        self.assertEqual(inventory["schema_version"], "1.1")
 
     def test_repository_inventory_does_not_include_diff_contents(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -535,6 +536,265 @@ class InventoryTests(unittest.TestCase):
             with self.subTest(path=path.name):
                 document = json.loads(path.read_text(encoding="utf-8"))
                 self.assertEqual(redact(document), document)
+
+
+class EccPluginTests(unittest.TestCase):
+    def collect(self, outputs: dict[str, object], *, home: Path | None = None) -> dict[str, Any]:
+        """Collect with fake CLIs; ``outputs`` maps a harness to a payload or a ``CommandResult``."""
+        self.calls: list[tuple[tuple[str, ...], float]] = []
+
+        def run(command: tuple[str, ...], timeout: float) -> CommandResult:
+            if command[1:] != ("plugin", "list", "--json"):
+                return CommandResult(0, "1.0.0", "", False)
+            self.calls.append((command, timeout))
+            output = outputs[command[0]]
+            if isinstance(output, CommandResult):
+                return output
+            return CommandResult(0, json.dumps(output), "", False)
+
+        with tempfile.TemporaryDirectory() as directory:
+            return InventoryCollector(
+                locate=lambda name: f"/usr/local/bin/{name}" if name in outputs else None,
+                run=run,
+                home=home or Path(directory),
+                repositories=[],
+            ).collect()
+
+    def claude(self, output: object) -> dict[str, Any]:
+        result: dict[str, Any] = self.collect({"claude": output})["ecc_plugins"]["claude"]
+        return result
+
+    def test_one_plugin_per_harness(self) -> None:
+        inventory = self.collect(
+            {
+                "claude": [{"id": "ecc@ecc", "version": "2.2.2", "scope": "user", "enabled": True}],
+                "codex": {"installed": [{"pluginId": "everything-claude-code@m", "version": "2.2.2", "enabled": True}]},
+            }
+        )
+        self.assertEqual(
+            inventory["ecc_plugins"],
+            {
+                "claude": {
+                    "status": "detected",
+                    "reason": None,
+                    "count": 1,
+                    "plugins": [{"id": "ecc@ecc", "version": "2.2.2", "scope": "user", "enabled": True}],
+                },
+                "codex": {
+                    "status": "detected",
+                    "reason": None,
+                    "count": 1,
+                    "plugins": [{"id": "everything-claude-code@m", "version": "2.2.2", "scope": None, "enabled": True}],
+                },
+            },
+        )
+        self.assertEqual(
+            self.calls,
+            [(("claude", "plugin", "list", "--json"), 15.0), (("codex", "plugin", "list", "--json"), 15.0)],
+        )
+        # The legacy skill folder report is separate and unchanged.
+        self.assertEqual(set(inventory["ecc"]["claude"]), {"present", "surface", "path"})
+        self.assertFalse(inventory["ecc"]["claude"]["present"])
+
+    def test_two_claude_scopes_count_twice_and_disabled_is_listed(self) -> None:
+        found = self.claude(
+            [
+                {"id": "ecc@ecc", "scope": "user", "enabled": True},
+                {"id": "ecc@ecc", "scope": "project", "enabled": False},
+            ]
+        )
+        self.assertEqual((found["status"], found["count"]), ("detected", 2))
+        self.assertEqual([item["scope"] for item in found["plugins"]], ["user", "project"])
+        self.assertEqual([item["enabled"] for item in found["plugins"]], [True, False])
+
+    def test_absent_when_no_ecc_entry_is_listed(self) -> None:
+        absent = {"status": "absent", "reason": None, "count": 0, "plugins": []}
+        others = [{"id": name} for name in ("eccentric@x", "other@ecc", "ECC@x", "my-ecc", " ecc@x")]
+        for payload in ([], {"installed": []}, {"plugins": []}, others, [{"id": "ecc@ecc", "installed": False}]):
+            with self.subTest(payload=payload):
+                self.assertEqual(self.claude(payload), absent)
+
+    def test_accepted_shapes_and_values(self) -> None:
+        entry = {"id": "ecc"}
+        for payload in (
+            [entry],
+            {"installed": [entry]},
+            {"plugins": [entry]},
+            {"installed": [entry], "plugins": [{"id": "ecc"}, {"id": "ecc"}]},
+            {"installed": None, "plugins": [entry]},
+        ):
+            with self.subTest(payload=payload):
+                self.assertEqual(self.claude(payload)["count"], 1)
+        found = self.claude([{"id": "ecc", "version": 2, "scope": ["user"], "enabled": "yes", "installed": 0}])
+        self.assertEqual(found["plugins"], [{"id": "ecc", "version": None, "scope": None, "enabled": None}])
+        found = self.claude([{"id": "ecc", "version": "v" * 300, "scope": "s" * 300}])
+        self.assertEqual((found["plugins"][0]["version"], found["plugins"][0]["scope"]), ("v" * 200, "s" * 200))
+
+    def assert_unknown(self, found: dict[str, Any], reason: str) -> None:
+        self.assertEqual(found, {"status": "unknown", "reason": reason, "count": None, "plugins": []})
+
+    def test_each_unknown_reason(self) -> None:
+        inventory = self.collect({})
+        for harness in ("claude", "codex"):
+            self.assert_unknown(inventory["ecc_plugins"][harness], "cli-missing")
+        self.assertEqual(self.calls, [])
+        listing = json.dumps([{"id": "ecc"}])
+        self.assert_unknown(self.claude(CommandResult(None, listing, "", True)), "timeout")
+        for code in (1, None):
+            self.assert_unknown(self.claude(CommandResult(code, listing, "boom", False)), "command-failed")
+        for stdout in ("", "not json", "[" * 200_000, "9" * 10_000):
+            with self.subTest(stdout=stdout[:10]):
+                self.assert_unknown(self.claude(CommandResult(0, stdout, "", False)), "unreadable-output")
+
+    def test_output_that_is_not_text_is_unreadable(self) -> None:
+        def run(command: tuple[str, ...], timeout: float) -> CommandResult:
+            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+
+        with tempfile.TemporaryDirectory() as directory:
+            collector = InventoryCollector(locate=lambda name: f"/bin/{name}", run=run, home=Path(directory), repositories=[])
+            self.assert_unknown(collector._ecc_plugin_list("claude"), "unreadable-output")
+
+    def test_malformed_entries_make_the_whole_result_unreadable(self) -> None:
+        good = {"id": "ecc@ecc"}
+        bad_entries: list[object] = [
+            "ecc",
+            None,
+            [],
+            {},
+            {"id": ""},
+            {"id": 1, "pluginId": "ecc"},
+            {"id": None, "pluginId": "ecc"},
+            {"pluginId": ""},
+            {"name": "ecc", "installed": False},
+        ]
+        for bad in bad_entries:
+            with self.subTest(bad=bad):
+                self.assert_unknown(self.claude([good, bad]), "unreadable-output")
+        for payload in (None, 1, "ecc", {}, {"installed": {}}, {"items": [good]}):
+            with self.subTest(payload=payload):
+                self.assert_unknown(self.claude(payload), "unreadable-output")
+
+    def test_other_fields_and_streams_are_never_copied(self) -> None:
+        secret = fake_secret()
+        entry = {"id": "ecc", "installPath": secret, "token": secret, "env": {"KEY": secret}}
+        stdout = json.dumps({"installed": [entry], "available": [secret]})
+        for result in (
+            CommandResult(0, stdout, secret, False),
+            CommandResult(1, secret, secret, False),
+            CommandResult(0, secret, secret, False),
+        ):
+            with self.subTest(returncode=result.returncode):
+                self.assertNotIn(secret, json.dumps(self.claude(result)))
+
+    def test_kept_strings_are_redacted_before_they_are_cut(self) -> None:
+        secret = fake_secret()
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            resolved = str(home.resolve())
+            padding = "a" * 180
+            entries = [
+                {"id": f"ecc@{resolved}/market", "version": f"{resolved}/v", "scope": f"https://u:{secret}@h.test/{padding}"},
+                # Cutting first would drop the "@" and leave the password as a port.
+                {"id": "ecc", "version": f"https://user:{padding}{secret}@h.test/p", "scope": f"{resolved}/{'x' * 300}"},
+                {"id": "ecc", "version": f"https://h.test/?token={secret}", "scope": "https://user:notaport"},
+            ]
+            found = self.collect({"claude": entries}, home=home)["ecc_plugins"]["claude"]
+        first, second, third = found["plugins"]
+        self.assertEqual((first["id"], first["version"]), ("ecc@~/market", "~/v"))
+        self.assertEqual(first["scope"], f"https://h.test/{padding}"[:200])
+        self.assertEqual(second["version"], "https://h.test/p")
+        self.assertEqual(second["scope"], ("~/" + "x" * 300)[:200])
+        self.assertEqual(third["version"], "https://h.test/?token=%3Credacted%3E")
+        self.assertEqual(third["scope"], "<redacted-url>")
+        self.assertNotIn(secret[:20], json.dumps(found))
+
+    def test_credentials_are_removed_from_ids_versions_and_scopes(self) -> None:
+        password = "fake-password"
+        url = f"https://user:{password}@market.example/plugins"
+        query = f"https://market.example/p?token={password}&view=1"
+        values = [
+            url,
+            query,
+            f"git+{url}",
+            f"mirror {url}",
+            f"other@{url}",
+            f"https://market.example/?next={url}",
+            f"user:{password}@market.example",
+            f"market?token={password}",
+        ]
+        for value in values:
+            for key in ("id", "pluginId"):
+                with self.subTest(key=key, value=value):
+                    found = self.claude([{key: f"ecc@{value}", "version": f"ecc@{value}", "scope": value}])
+                    self.assertEqual((found["status"], found["count"]), ("detected", 1))
+                    self.assertTrue(found["plugins"][0]["id"].startswith("ecc@"))
+                    self.assertNotIn(password, json.dumps(found))
+                    self.assertEqual(redact(found), found)
+        ids = [item["id"] for item in self.claude([{"id": f"ecc@{url}"}, {"id": f"ecc@{query}"}])["plugins"]]
+        self.assertEqual(ids, ["ecc@https://market.example/plugins", "ecc@https://market.example/p?token=%3Credacted%3E&view=1"])
+
+    def test_credentials_nested_inside_a_single_url_are_removed(self) -> None:
+        password = "fake-password"
+        userinfo = f"user:{password}@mirror.example/plugins"
+        encoded = f"user%3A{password}%40mirror.example"
+        values = [
+            f"https://market.example/?next=//{userinfo}",
+            f"https://market.example/?next={userinfo}",
+            f"https://market.example/?next=%2F%2F{encoded}",
+            f"https://market.example/?next=%252F%252F{encoded.replace('%', '%25')}",
+            f"https://market.example/?//{userinfo}",
+            f"https://market.example/#//{userinfo}",
+            f"https://market.example/#next=//{userinfo}",
+            f"https://market.example/#{encoded}",
+            f"https://market.example//{userinfo}",
+            f"https://market.example/{encoded}",
+            f"https://{encoded}/plugins",
+            f"https:///{userinfo}",
+            encoded,
+            # "&" and "=" are valid in userinfo; the parameter rules must not remove the "@" unseen.
+            f"https://market.example/#//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/?//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/?next=//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/#next=//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/?next=//user:{password}&token=x%40mirror.example/plugins",
+            f"https://market.example/?next=//user:{password}&token=x%2540mirror.example/plugins",
+            # Parameters hidden from the outer query rules.
+            f"https://market.example/?next=/p?token={password}",
+            f"https://market.example/?next=%3Ftoken%3D{password}",
+            f"https://market.example/?token%3D{password}",
+            f"https://market.example/?%2574oken={password}",
+            f"https://market.example/?view=1;token={password}",
+            f"https://market.example/p;token={password}",
+            f"https://market.example/#token%3D{password}",
+            # A lone surrogate cannot be percent-encoded; it must not stop the inventory.
+            f"https://market.example/?next=\ud800{password}",
+        ]
+        for value in values:
+            for key in ("id", "pluginId"):
+                with self.subTest(key=key, value=ascii(value)):
+                    inventory = self.collect({"claude": [{key: f"ecc@{value}", "version": value, "scope": value}]})
+                    self.assertNotIn(password, json.dumps(inventory))
+                    self.assertEqual(
+                        inventory["ecc_plugins"]["claude"]["plugins"],
+                        [{"id": f"ecc@{REDACTED}", "version": REDACTED, "scope": REDACTED, "enabled": None}],
+                    )
+        # Ordinary URLs keep their harmless parts.
+        for value in ("https://market.example/a%20b?view=1&next=%2Fplugins#top", "ssh://market.example:22/p"):
+            with self.subTest(value=value):
+                plugin = self.claude([{"id": f"ecc@{value}", "version": value, "scope": value}])["plugins"][0]
+                self.assertEqual(plugin, {"id": f"ecc@{value}", "version": value, "scope": value, "enabled": None})
+
+    def test_the_length_limit_holds_after_every_redaction_pass(self) -> None:
+        # Slide the sensitive parameter across the 200 character boundary.
+        for padding in range(150, 201):
+            for mark in ("?", "#"):
+                value = "https://h/" + "a" * padding + mark + "token=x"
+                with self.subTest(padding=padding, mark=mark):
+                    plugin = self.claude([{"id": "ecc", "version": value, "scope": value}])["plugins"][0]
+                    for member in ("version", "scope"):
+                        self.assertLessEqual(len(plugin[member]), 200)
+                        self.assertTrue(plugin[member].startswith("https://h/" + "a" * min(padding, 190)))
+                    self.assertEqual(redact(plugin), plugin)
 
 
 if __name__ == "__main__":

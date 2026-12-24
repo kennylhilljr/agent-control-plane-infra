@@ -194,6 +194,63 @@ class InventorySchemaTests(unittest.TestCase):
                     self.assertEqual([item["status"] for item in inventory["repositories"]], ["not-a-repository", "ready"])
                     self.assertEqual(findings(inventory, INVENTORY_SCHEMA), set())
 
+    def test_old_and_new_evidence_validate(self) -> None:
+        # latest.json is overwritten by every default inventory run, so it may
+        # hold either version; the 1.0 case below is built here instead.
+        latest = json.loads((REPO_ROOT / "inventories" / "latest.json").read_text(encoding="utf-8"))
+        self.assertEqual(findings(latest, INVENTORY_SCHEMA), set())
+        with tempfile.TemporaryDirectory() as directory:
+            inventory = collect_inventory(Path(directory), openclaw=False, repositories=[Path(directory) / "x"])
+        self.assertEqual(inventory["schema_version"], "1.1")
+        legacy = {**inventory, "schema_version": "1.0"}
+        del legacy["ecc_plugins"]
+        self.assertEqual(findings(legacy, INVENTORY_SCHEMA), set())
+        plugin = {"id": "ecc@ecc", "version": None, "scope": None, "enabled": None}
+        for result in (
+            {"status": "detected", "reason": None, "count": 1, "plugins": [plugin]},
+            {"status": "absent", "reason": None, "count": 0, "plugins": []},
+            {"status": "unknown", "reason": "timeout", "count": None, "plugins": []},
+        ):
+            with self.subTest(status=result["status"]):
+                inventory["ecc_plugins"] = {"claude": result, "codex": result}
+                self.assertEqual(findings(inventory, INVENTORY_SCHEMA), set())
+
+    def test_malformed_ecc_plugins_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            inventory = collect_inventory(Path(directory), openclaw=False, repositories=[Path(directory) / "x"])
+        plugin = {"id": "ecc", "version": "1", "scope": "user", "enabled": True}
+        detected = {"status": "detected", "reason": None, "count": 1, "plugins": [plugin]}
+        absent = {"status": "absent", "reason": None, "count": 0, "plugins": []}
+        unknown = {"status": "unknown", "reason": "timeout", "count": None, "plugins": []}
+        bad_results: list[Any] = [
+            None,
+            {key: value for key, value in detected.items() if key != "reason"},
+            {**detected, "extra": 1},
+            {**detected, "status": "present"},
+            {**detected, "reason": "timeout"},
+            {**detected, "count": 0},
+            {**detected, "count": None},
+            {**detected, "plugins": []},
+            {**detected, "plugins": [{**plugin, "path": "x"}]},
+            {**detected, "plugins": [{**plugin, "id": ""}]},
+            {**detected, "plugins": [{**plugin, "version": 1}]},
+            {**detected, "plugins": [{**plugin, "enabled": "yes"}]},
+            {**detected, "plugins": [{"id": "ecc"}]},
+            {**absent, "count": 1},
+            {**absent, "count": None},
+            {**absent, "plugins": [plugin]},
+            {**unknown, "reason": None},
+            {**unknown, "reason": "other"},
+            {**unknown, "count": 0},
+            {**unknown, "plugins": [plugin]},
+        ]
+        documents = [{"claude": bad, "codex": absent} for bad in bad_results]
+        documents += [{"claude": absent}, {"claude": absent, "codex": absent, "gemini": absent}]
+        for document in documents:
+            with self.subTest(document=document):
+                inventory["ecc_plugins"] = document
+                self.assertNotEqual(findings(inventory, INVENTORY_SCHEMA), set())
+
     def test_malformed_inventory_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             inventory = collect_inventory(Path(directory), openclaw=True, repositories=[Path(directory) / "x"])

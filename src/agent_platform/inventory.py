@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable, Mapping
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 REDACTED = "<redacted>"
 
@@ -211,9 +211,11 @@ def _redact_url(value: str) -> str:
     except ValueError:
         return "<redacted-url>"
     hostname = parts.hostname or ""
-    netloc = hostname
-    if parts.port:
-        netloc = f"{netloc}:{parts.port}"
+    try:
+        port = parts.port
+    except ValueError:
+        return "<redacted-url>"
+    netloc = f"{hostname}:{port}" if port else hostname
     # A fragment shaped like parameters (OAuth implicit flow: #access_token=...)
     # gets the query rules; any other fragment is an anchor and stays as it is.
     # Path segments are not redacted.
@@ -230,6 +232,14 @@ def _text(value: bytes | str | None) -> str:
     if value is None:
         return ""
     return value.decode(errors="replace") if isinstance(value, bytes) else value
+
+
+# Plugin id names (the text before "@") that are ECC.
+_ECC_PLUGIN_NAMES = frozenset({"ecc", "everything-claude-code"})
+# The host part of a URL, matched on the text after "://".
+_URL_AUTHORITY = re.compile(r"^[^/?#]*")
+# A string that is one URL and nothing else, which redact can parse.
+_SINGLE_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*://[^\s\"'<>]*")
 
 
 class InventoryCollector:
@@ -254,7 +264,7 @@ class InventoryCollector:
 
     def collect(self) -> dict[str, Any]:
         inventory = {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "collected_at": datetime.now(UTC).isoformat(),
             "host": {
                 "system": platform.system(),
@@ -266,14 +276,18 @@ class InventoryCollector:
             "providers": self._providers(),
             "installations": self._installations(),
             "ecc": self._ecc_installations(),
+            "ecc_plugins": {harness: self._ecc_plugin_list(harness) for harness in ("claude", "codex")},
             "openclaw": self._openclaw(),
             "repositories": [self._repository(path) for path in self.repositories],
         }
+        sanitized: dict[str, Any] = self._sanitize(inventory)
+        return sanitized
+
+    def _sanitize(self, value: Any) -> Any:
         # Home paths are rewritten before redaction, which percent-encodes
         # URL query values; file:// URLs are shortened only after redaction,
         # so their query values are still redacted as URL parameters.
-        sanitized: dict[str, Any] = shorten_file_urls(redact(home_relative(inventory, self._home_spellings)))
-        return sanitized
+        return shorten_file_urls(redact(home_relative(value, self._home_spellings)))
 
     def _runner(self, name: str) -> dict[str, Any]:
         executable = self.locate(name)
@@ -379,6 +393,76 @@ class InventoryCollector:
             for harness, path in candidates.items()
         }
 
+    def _ecc_plugin_list(self, harness: str) -> dict[str, Any]:
+        """Report the ECC plugins that ``<harness> plugin list --json`` names."""
+        if self.locate(harness) is None:
+            return _unknown_plugins("cli-missing")
+        try:
+            result = self.run((harness, "plugin", "list", "--json"), 15.0)
+        except UnicodeDecodeError:
+            return _unknown_plugins("unreadable-output")
+        if result.timed_out:
+            return _unknown_plugins("timeout")
+        if result.returncode != 0:
+            return _unknown_plugins("command-failed")
+        entries = _plugin_entries(result.stdout)
+        if entries is None:
+            return _unknown_plugins("unreadable-output")
+        plugins = [
+            {
+                "id": self._plugin_id(plugin_id),
+                "version": self._short_string(entry.get("version")),
+                "scope": self._short_string(entry.get("scope")),
+                "enabled": entry["enabled"] if isinstance(entry.get("enabled"), bool) else None,
+            }
+            for plugin_id, entry in entries
+            if entry.get("installed") is not False and plugin_id.split("@", 1)[0] in _ECC_PLUGIN_NAMES
+        ]
+        return {
+            "status": "detected" if plugins else "absent",
+            "reason": None,
+            "count": len(plugins),
+            "plugins": plugins,
+        }
+
+    def _plugin_text(self, text: str) -> str:
+        """Sanitize a string from a plugin listing, failing closed.
+
+        redact only finds credentials in a string that is a single URL, so any
+        other text that could hold URL userinfo ("@"), a parameter ("=") or an
+        embedded URL ("://") is replaced whole. So is a string that could still
+        hide a credential after redaction, such as "?next=//user:pass@host".
+        """
+        single_url = text.count("://") == 1 and _SINGLE_URL.fullmatch(text)
+        if not single_url and any(mark in text for mark in ("://", "@", "=")):
+            return REDACTED
+        # Before redact: it splits parameters at "&" and "=", which userinfo may
+        # contain, and could remove the "@" but keep the password.
+        if _has_nested_userinfo(text):
+            return REDACTED
+        try:
+            sanitized: str = self._sanitize(text)
+            return REDACTED if _may_hide_credentials(sanitized) else sanitized
+        except ValueError:  # not a valid URL, or text that cannot be percent-encoded
+            return REDACTED
+
+    def _plugin_id(self, plugin_id: str) -> str:
+        # The "name@" prefix would hide a URL in the marketplace from redact.
+        name, separator, marketplace = plugin_id.partition("@")
+        return name + separator + self._plugin_text(marketplace)
+
+    def _short_string(self, value: Any) -> str | None:
+        if not isinstance(value, str):
+            return None
+        # Sanitize before cutting: a cut URL or home path may no longer be
+        # recognized, which would keep part of a credential or user name.
+        short = self._plugin_text(value)[:200]
+        # The whole inventory is sanitized again, which can lengthen a URL cut
+        # inside a parameter; shorten until that pass leaves the value alone.
+        while self._sanitize(short) != short:
+            short = short[:-1]
+        return short
+
     def _json_command(self, command: tuple[str, ...]) -> Any:
         result = self.run(command, 8.0)
         if result.timed_out or result.returncode != 0:
@@ -406,6 +490,57 @@ class InventoryCollector:
             "dirty": bool(lines),
             "changed_files": [_status_path(line) for line in lines],
         }
+
+
+def _unknown_plugins(reason: str) -> dict[str, Any]:
+    return {"status": "unknown", "reason": reason, "count": None, "plugins": []}
+
+
+def _has_nested_userinfo(text: str) -> bool:
+    """Whether a URL may hold userinfo after its own authority.
+
+    Text that is percent-encoded more than once counts too, since it could hide an "@".
+    """
+    after_authority = _URL_AUTHORITY.sub("", text.partition("://")[2], count=1)
+    decoded = unquote(after_authority)
+    return "@" in decoded or unquote(decoded) != decoded
+
+
+def _may_hide_credentials(text: str) -> bool:
+    """Whether redacted text still has a place for nested userinfo or parameters.
+
+    redact has already removed the outer userinfo and sensitive parameters, so
+    a decoded component that holds "@" or "=", or that is still percent-encoded,
+    was not covered by it.
+    """
+    parts = urlsplit(text)
+    components = [unquote(parts.netloc), unquote(parts.path)]
+    for parameters in (parts.query, parts.fragment):
+        for pair in parse_qsl(parameters, keep_blank_values=True):
+            components.extend(pair)
+    return any("@" in item or "=" in item or unquote(item) != item for item in components)
+
+
+def _plugin_entries(text: str) -> list[tuple[str, dict[str, Any]]] | None:
+    """Parse a plugin listing into ``(id, entry)`` pairs, or ``None`` when any part is not understood."""
+    try:
+        payload = json.loads(text)
+    except (ValueError, TypeError, RecursionError):
+        return None
+    if isinstance(payload, dict):
+        installed = payload.get("installed")
+        payload = installed if isinstance(installed, list) else payload.get("plugins")
+    if not isinstance(payload, list):
+        return None
+    entries: list[tuple[str, dict[str, Any]]] = []
+    for entry in payload:
+        if not isinstance(entry, dict):
+            return None
+        plugin_id = entry["id"] if "id" in entry else entry.get("pluginId")
+        if not isinstance(plugin_id, str) or not plugin_id:
+            return None
+        entries.append((plugin_id, entry))
+    return entries
 
 
 def _status_path(line: str) -> str:
