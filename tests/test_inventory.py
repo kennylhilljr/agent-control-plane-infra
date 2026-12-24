@@ -486,6 +486,19 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(sanitized, expected)
                 self.assertEqual(redact(sanitized), sanitized)
 
+    def test_redact_replaces_a_url_whose_path_could_become_its_host(self) -> None:
+        # Older supported Python releases write these back as "http://a:token",
+        # so a second redact would read the path as a host and port.
+        for url in ("http:////a:token", "http://user@//a:token", "http://:0//a:token", "file:////a/b", "x:////a?b=1"):
+            with self.subTest(url=url):
+                sanitized = redact(url)
+                self.assertEqual(sanitized, "<redacted-url>")
+                self.assertEqual(redact(sanitized), sanitized)
+        # With a host, or with one leading slash, the path is unambiguous.
+        for kept in ("http://h//a:token", "file:///a//b"):
+            with self.subTest(url=kept):
+                self.assertEqual(redact(kept), kept)
+
     def test_redact_replaces_a_url_that_cannot_be_encoded(self) -> None:
         # JSON input can hold a lone surrogate, which has no UTF-8 encoding.
         for url in ("http://h/?a=\ud800", "http://h/#a=\udfff", "http://h/?\ud800=1"):

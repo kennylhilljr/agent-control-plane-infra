@@ -227,6 +227,10 @@ def _redact_url(value: str) -> str:
     if parts.netloc.rpartition("@")[2].startswith("["):
         hostname = f"[{hostname}]"
     netloc = f"{hostname}:{port}" if port else hostname
+    # Without a host, a path starting with "//" is ambiguous: urlunsplit in
+    # older supported Python releases turns it into the host.
+    if not netloc and parts.path.startswith("//"):
+        return "<redacted-url>"
     return urlunsplit((parts.scheme, netloc, parts.path, query, fragment))
 
 
