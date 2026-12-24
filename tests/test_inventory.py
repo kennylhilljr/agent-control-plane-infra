@@ -651,9 +651,7 @@ class EccPluginTests(unittest.TestCase):
             raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
 
         with tempfile.TemporaryDirectory() as directory:
-            collector = InventoryCollector(
-                locate=lambda name: f"/bin/{name}", run=run, home=Path(directory), repositories=[]
-            )
+            collector = InventoryCollector(locate=lambda name: f"/bin/{name}", run=run, home=Path(directory), repositories=[])
             self.assert_unknown(collector._ecc_plugin_list("claude"), "unreadable-output")
 
     def test_malformed_entries_make_the_whole_result_unreadable(self) -> None:
