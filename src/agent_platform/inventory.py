@@ -236,6 +236,8 @@ def _text(value: bytes | str | None) -> str:
 
 # Plugin id names (the text before "@") that are ECC.
 _ECC_PLUGIN_NAMES = frozenset({"ecc", "everything-claude-code"})
+# The host part of a URL, matched on the text after "://".
+_URL_AUTHORITY = re.compile(r"^[^/?#]*")
 # A string that is one URL and nothing else, which redact can parse.
 _SINGLE_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*://[^\s\"'<>]*")
 
@@ -434,6 +436,10 @@ class InventoryCollector:
         single_url = text.count("://") == 1 and _SINGLE_URL.fullmatch(text)
         if not single_url and any(mark in text for mark in ("://", "@", "=")):
             return REDACTED
+        # Before redact: it splits parameters at "&" and "=", which userinfo may
+        # contain, and could remove the "@" but keep the password.
+        if _has_nested_userinfo(text):
+            return REDACTED
         try:
             sanitized: str = self._sanitize(text)
             return REDACTED if _may_hide_credentials(sanitized) else sanitized
@@ -488,6 +494,16 @@ class InventoryCollector:
 
 def _unknown_plugins(reason: str) -> dict[str, Any]:
     return {"status": "unknown", "reason": reason, "count": None, "plugins": []}
+
+
+def _has_nested_userinfo(text: str) -> bool:
+    """Whether a URL may hold userinfo after its own authority.
+
+    Text that is percent-encoded more than once counts too, since it could hide an "@".
+    """
+    after_authority = _URL_AUTHORITY.sub("", text.partition("://")[2], count=1)
+    decoded = unquote(after_authority)
+    return "@" in decoded or unquote(decoded) != decoded
 
 
 def _may_hide_credentials(text: str) -> bool:

@@ -751,6 +751,13 @@ class EccPluginTests(unittest.TestCase):
             f"https://{encoded}/plugins",
             f"https:///{userinfo}",
             encoded,
+            # "&" and "=" are valid in userinfo; the parameter rules must not remove the "@" unseen.
+            f"https://market.example/#//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/?//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/?next=//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/#next=//user:{password}&token=x@mirror.example/plugins",
+            f"https://market.example/?next=//user:{password}&token=x%40mirror.example/plugins",
+            f"https://market.example/?next=//user:{password}&token=x%2540mirror.example/plugins",
             # Parameters hidden from the outer query rules.
             f"https://market.example/?next=/p?token={password}",
             f"https://market.example/?next=%3Ftoken%3D{password}",

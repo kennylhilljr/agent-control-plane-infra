@@ -57,7 +57,7 @@ An entry is ECC when the id text before the first `@` is exactly `ecc` or `every
 
 `version` and `scope` are kept only when they are strings, and `enabled` only when it is a boolean; otherwise they are `null`. `version` and `scope` are at most 200 characters, cut after redaction; a URL cut inside a parameter is shortened further.
 
-The marketplace part of an id (after the first `@`), `version` and `scope` are each redacted on their own. A value that is a single URL loses its userinfo and sensitive parameters. Any other value that contains `://`, `@` or `=` becomes `<redacted>`. So does a URL whose host, path, parameters or fragment could still hide a credential after that: a decoded part that contains `@` or `=` (for example `?next=//user:password@host`) or that is percent-encoded more than once. No scope is guessed for Codex. No other fields, standard output or standard error from the listing are copied into the report.
+The marketplace part of an id (after the first `@`), `version` and `scope` are each redacted on their own. A value that is a single URL loses its userinfo and sensitive parameters. Any other value that contains `://`, `@` or `=` becomes `<redacted>`. So does a URL that could hide a nested credential: one with an `@` anywhere after its host, before or after decoding (for example `?next=//user:password@host`), one with a decoded part that still contains `=` after redaction, or one that is percent-encoded more than once. No scope is guessed for Codex. No other fields, standard output or standard error from the listing are copied into the report.
 
 The real output shape of `codex plugin list --json` has not been verified on the host; Codex detection has only been tested with fake output.
 
