@@ -233,7 +233,7 @@ def _text(value: bytes | str | None) -> str:
 
 
 class InventoryCollector:
-    RUNNERS = ("openclaw", "claude", "codex", "gemini", "kimi", "groq", "node", "python3", "git")
+    RUNNERS = ("openclaw", "claude", "codex", "gemini", "groq", "node", "python3", "git")
 
     def __init__(
         self,
@@ -300,7 +300,6 @@ class InventoryCollector:
             "openai": ("OPENAI_API_KEY",),
             "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
             "groq": ("GROQ_API_KEY",),
-            "kimi": ("KIMI_API_KEY", "MOONSHOT_API_KEY"),
             "openrouter": ("OPENROUTER_API_KEY",),
         }
         return {
@@ -370,7 +369,6 @@ class InventoryCollector:
         candidates = {
             "claude": self.home / ".claude" / "skills" / "everything-claude-code",
             "codex": self.home / ".codex" / "skills" / "everything-claude-code",
-            "kimi": self.home / ".kimi" / "skills" / "everything-claude-code",
         }
         return {
             harness: {

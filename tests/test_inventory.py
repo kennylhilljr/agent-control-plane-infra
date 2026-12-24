@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -48,7 +50,7 @@ class InventoryTests(unittest.TestCase):
         }
 
         def locate(command: str) -> str | None:
-            return None if command == "kimi" else f"/usr/local/bin/{command}"
+            return None if command == "groq" else f"/usr/local/bin/{command}"
 
         def run(command: tuple[str, ...], timeout: float) -> CommandResult:
             return results.get(command, CommandResult(0, "1.0.0", "", False))
@@ -65,7 +67,7 @@ class InventoryTests(unittest.TestCase):
         runners = inventory["runners"]
         self.assertEqual(runners["openclaw"]["status"], "ready")
         self.assertEqual(runners["codex"]["status"], "timeout")
-        self.assertEqual(runners["kimi"]["status"], "missing")
+        self.assertEqual(runners["groq"]["status"], "missing")
         self.assertEqual(inventory["schema_version"], "1.0")
 
     def test_repository_inventory_does_not_include_diff_contents(self) -> None:
@@ -112,7 +114,23 @@ class InventoryTests(unittest.TestCase):
 
         self.assertTrue(inventory["ecc"]["claude"]["present"])
         self.assertFalse(inventory["ecc"]["codex"]["present"])
-        self.assertFalse(inventory["ecc"]["kimi"]["present"])
+
+    def test_retired_kimi_is_not_collected_even_when_configured(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            (home / ".kimi" / "skills" / "everything-claude-code").mkdir(parents=True)
+            keys = {"KIMI_API_KEY": fake_secret(), "MOONSHOT_API_KEY": fake_secret()}
+            with mock.patch.dict(os.environ, keys):
+                inventory = InventoryCollector(
+                    locate=lambda command: f"/usr/local/bin/{command}",
+                    run=lambda command, timeout: CommandResult(0, "1.0.0", "", False),
+                    home=home,
+                    repositories=[],
+                ).collect()
+
+        for section in ("runners", "providers", "ecc"):
+            with self.subTest(section=section):
+                self.assertNotIn("kimi", inventory[section])
 
     def test_openclaw_inventory_keeps_metadata_but_drops_device_tokens(self) -> None:
         payloads = {

@@ -153,7 +153,6 @@ The inventory command checks whether provider environment variables are set. It 
 | OpenAI | `OPENAI_API_KEY` |
 | Gemini | `GEMINI_API_KEY`, `GOOGLE_API_KEY` |
 | Groq | `GROQ_API_KEY` |
-| Kimi / Moonshot | `KIMI_API_KEY`, `MOONSHOT_API_KEY` |
 | OpenRouter | `OPENROUTER_API_KEY` |
 
 Do not add these values to `.env` files in this repository. Supply them to the calling process through the approved local secret manager. The `.gitignore` excludes common secret-bearing and operational paths, but ignore rules are not a substitute for secret scanning.

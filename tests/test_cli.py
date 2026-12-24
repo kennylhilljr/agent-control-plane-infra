@@ -14,6 +14,7 @@ from unittest import mock
 
 from agent_platform import cli
 from agent_platform.backup import CORRUPT_ARCHIVE_MESSAGE, BackupManager, BackupResult
+from agent_platform.schema import load_schema, validate
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 INVENTORIES = REPO_ROOT / "inventories"
@@ -525,6 +526,18 @@ class InventoryCliTests(CliTestCase):
                 self.assertNotIn(CONTENT_MARKER, stdout + stderr)
                 self.assertNotIn("Traceback", stdout + stderr)
         self.assertFalse(output.exists())
+
+
+class DefaultRepositoryTests(unittest.TestCase):
+    def test_no_default_repository_is_the_archived_agent_engineers(self) -> None:
+        for path in cli.DEFAULT_REPOSITORIES:
+            with self.subTest(path=path):
+                self.assertNotIn("agent-engineers", path.lower())
+
+    def test_committed_latest_inventory_still_validates(self) -> None:
+        schema = load_schema(REPO_ROOT / "schemas" / "inventory.schema.json")
+        document = json.loads((INVENTORIES / "latest.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(validate(document, schema)), [])
 
 
 class TemporaryDirectoryVariantTests(CliTestCase):

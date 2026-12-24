@@ -58,7 +58,7 @@ def collect_inventory(home: Path, *, openclaw: bool, repositories: list[Path]) -
     }
 
     def locate(command: str) -> str | None:
-        if command == "kimi" or (command == "openclaw" and not openclaw):
+        if command == "groq" or (command == "openclaw" and not openclaw):
             return None
         return f"/usr/local/bin/{command}"
 

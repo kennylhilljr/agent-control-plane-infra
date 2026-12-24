@@ -14,7 +14,6 @@ from .inventory import InventoryCollector
 from .retirement import REFUSED_PREFIX, RetirementDeps, default_deps, default_output, run_verify
 
 DEFAULT_REPOSITORIES = (
-    "~/Documents/GitHub/agent-engineers",
     "~/Documents/GitHub/my-research-mcp-server",
     "~/Documents/GitHub/agent-control-plane-infra",
     "~/Documents/GitHub/openclaw-ecc-orchestrator",
