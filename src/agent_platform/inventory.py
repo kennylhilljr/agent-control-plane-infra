@@ -206,21 +206,28 @@ def _map_strings(value: Any, change: Callable[[str], str]) -> Any:
 
 
 def _redact_url(value: str) -> str:
+    # ValueError covers a URL that does not parse, an invalid port, and
+    # parameters with a lone surrogate, which cannot be percent-encoded.
     try:
         parts = urlsplit(value)
+        port = parts.port
+        query = _redact_parameters(parts.query)
+        # A fragment shaped like parameters (OAuth implicit flow:
+        # #access_token=...) gets the query rules; any other fragment is an
+        # anchor and stays as it is. Path segments are not redacted.
+        fragment = _redact_parameters(parts.fragment) if "=" in parts.fragment else parts.fragment
     except ValueError:
         return "<redacted-url>"
     hostname = parts.hostname or ""
-    try:
-        port = parts.port
-    except ValueError:
+    # urlsplit pairs brackets over the whole authority, so one in the userinfo
+    # can hide an unpaired one in the host.
+    if "[" in hostname or "]" in hostname:
         return "<redacted-url>"
+    # hostname drops the brackets of an IP literal such as [::1].
+    if parts.netloc.rpartition("@")[2].startswith("["):
+        hostname = f"[{hostname}]"
     netloc = f"{hostname}:{port}" if port else hostname
-    # A fragment shaped like parameters (OAuth implicit flow: #access_token=...)
-    # gets the query rules; any other fragment is an anchor and stays as it is.
-    # Path segments are not redacted.
-    fragment = _redact_parameters(parts.fragment) if "=" in parts.fragment else parts.fragment
-    return urlunsplit((parts.scheme, netloc, parts.path, _redact_parameters(parts.query), fragment))
+    return urlunsplit((parts.scheme, netloc, parts.path, query, fragment))
 
 
 def _redact_parameters(text: str) -> str:
@@ -441,9 +448,11 @@ class InventoryCollector:
         if _has_nested_userinfo(text):
             return REDACTED
         try:
+            if single_url:
+                text.encode()  # a lone surrogate in a URL fails closed here
             sanitized: str = self._sanitize(text)
             return REDACTED if _may_hide_credentials(sanitized) else sanitized
-        except ValueError:  # not a valid URL, or text that cannot be percent-encoded
+        except ValueError:  # not a valid URL, or a URL that cannot be encoded
             return REDACTED
 
     def _plugin_id(self, plugin_id: str) -> str:
