@@ -733,6 +733,50 @@ class EccPluginTests(unittest.TestCase):
         ids = [item["id"] for item in self.claude([{"id": f"ecc@{url}"}, {"id": f"ecc@{query}"}])["plugins"]]
         self.assertEqual(ids, ["ecc@https://market.example/plugins", "ecc@https://market.example/p?token=%3Credacted%3E&view=1"])
 
+    def test_credentials_nested_inside_a_single_url_are_removed(self) -> None:
+        password = "fake-password"
+        userinfo = f"user:{password}@mirror.example/plugins"
+        encoded = f"user%3A{password}%40mirror.example"
+        values = [
+            f"https://market.example/?next=//{userinfo}",
+            f"https://market.example/?next={userinfo}",
+            f"https://market.example/?next=%2F%2F{encoded}",
+            f"https://market.example/?next=%252F%252F{encoded.replace('%', '%25')}",
+            f"https://market.example/?//{userinfo}",
+            f"https://market.example/#//{userinfo}",
+            f"https://market.example/#next=//{userinfo}",
+            f"https://market.example/#{encoded}",
+            f"https://market.example//{userinfo}",
+            f"https://market.example/{encoded}",
+            f"https://{encoded}/plugins",
+            f"https:///{userinfo}",
+            encoded,
+            # Parameters hidden from the outer query rules.
+            f"https://market.example/?next=/p?token={password}",
+            f"https://market.example/?next=%3Ftoken%3D{password}",
+            f"https://market.example/?token%3D{password}",
+            f"https://market.example/?%2574oken={password}",
+            f"https://market.example/?view=1;token={password}",
+            f"https://market.example/p;token={password}",
+            f"https://market.example/#token%3D{password}",
+            # A lone surrogate cannot be percent-encoded; it must not stop the inventory.
+            f"https://market.example/?next=\ud800{password}",
+        ]
+        for value in values:
+            for key in ("id", "pluginId"):
+                with self.subTest(key=key, value=ascii(value)):
+                    inventory = self.collect({"claude": [{key: f"ecc@{value}", "version": value, "scope": value}]})
+                    self.assertNotIn(password, json.dumps(inventory))
+                    self.assertEqual(
+                        inventory["ecc_plugins"]["claude"]["plugins"],
+                        [{"id": f"ecc@{REDACTED}", "version": REDACTED, "scope": REDACTED, "enabled": None}],
+                    )
+        # Ordinary URLs keep their harmless parts.
+        for value in ("https://market.example/a%20b?view=1&next=%2Fplugins#top", "ssh://market.example:22/p"):
+            with self.subTest(value=value):
+                plugin = self.claude([{"id": f"ecc@{value}", "version": value, "scope": value}])["plugins"][0]
+                self.assertEqual(plugin, {"id": f"ecc@{value}", "version": value, "scope": value, "enabled": None})
+
     def test_the_length_limit_holds_after_every_redaction_pass(self) -> None:
         # Slide the sensitive parameter across the 200 character boundary.
         for padding in range(150, 201):

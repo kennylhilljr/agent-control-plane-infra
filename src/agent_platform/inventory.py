@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable, Mapping
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 REDACTED = "<redacted>"
 
@@ -428,13 +428,17 @@ class InventoryCollector:
 
         redact only finds credentials in a string that is a single URL, so any
         other text that could hold URL userinfo ("@"), a parameter ("=") or an
-        embedded URL ("://") is replaced whole.
+        embedded URL ("://") is replaced whole. So is a string that could still
+        hide a credential after redaction, such as "?next=//user:pass@host".
         """
         single_url = text.count("://") == 1 and _SINGLE_URL.fullmatch(text)
         if not single_url and any(mark in text for mark in ("://", "@", "=")):
             return REDACTED
-        sanitized: str = self._sanitize(text)
-        return sanitized
+        try:
+            sanitized: str = self._sanitize(text)
+            return REDACTED if _may_hide_credentials(sanitized) else sanitized
+        except ValueError:  # not a valid URL, or text that cannot be percent-encoded
+            return REDACTED
 
     def _plugin_id(self, plugin_id: str) -> str:
         # The "name@" prefix would hide a URL in the marketplace from redact.
@@ -484,6 +488,21 @@ class InventoryCollector:
 
 def _unknown_plugins(reason: str) -> dict[str, Any]:
     return {"status": "unknown", "reason": reason, "count": None, "plugins": []}
+
+
+def _may_hide_credentials(text: str) -> bool:
+    """Whether redacted text still has a place for nested userinfo or parameters.
+
+    redact has already removed the outer userinfo and sensitive parameters, so
+    a decoded component that holds "@" or "=", or that is still percent-encoded,
+    was not covered by it.
+    """
+    parts = urlsplit(text)
+    components = [unquote(parts.netloc), unquote(parts.path)]
+    for parameters in (parts.query, parts.fragment):
+        for pair in parse_qsl(parameters, keep_blank_values=True):
+            components.extend(pair)
+    return any("@" in item or "=" in item or unquote(item) != item for item in components)
 
 
 def _plugin_entries(text: str) -> list[tuple[str, dict[str, Any]]] | None:
