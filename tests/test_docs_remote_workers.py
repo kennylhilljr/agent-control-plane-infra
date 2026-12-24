@@ -29,6 +29,28 @@ PROVIDERS = {
 }
 CITATION = re.compile(r"(https://(\S+?)/\S*), read \d{4}-\d{2}-\d{2}\)")
 WORKFLOWS = ROOT / ".github" / "workflows"
+HANDOFF = ROOT / "HANDOFF_TO_CLAUDE.md"
+LAST_STEP = "      - name: Run checks\n        run: sh scripts/check.sh\n"
+SBOM_UPLOAD = re.compile(
+    r"^        uses: actions/upload-artifact@[0-9a-f]{40} # v[0-9.]+\n"
+    r"        with:\n"
+    r"          name: sbom-\$\{\{ matrix\.python-version \}\}\n"
+    r"          path: build/upload/sbom\.cdx\.json\n"
+    r"          if-no-files-found: error\n(?! {9})",
+    re.M,
+)
+
+
+def uploads_only_prepared_sbom(workflow: str) -> bool:
+    """True when the workflow uploads nothing, or only the file scripts/prepare_sbom_artifact.py wrote."""
+    return "upload-artifact" not in SBOM_UPLOAD.sub("", workflow, count=1)
+
+
+def with_documented_lines(workflow: str) -> str:
+    """check.yml with the handoff lines applied; unchanged once the owner has applied them."""
+    section = HANDOFF.read_text(encoding="utf-8").split("## Workflow lines for the SBOM upload\n", 1)[1]
+    lines = section.split("```yaml\n", 1)[1].split("```", 1)[0]
+    return workflow.removesuffix(LAST_STEP) + lines if workflow.endswith(LAST_STEP) else workflow
 
 
 def sections(text: str) -> dict[str, str]:
@@ -125,7 +147,31 @@ class RemoteWorkersReviewTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", check)
         for text in (backup, check):
             self.assertNotIn("actions/cache", text)
-            self.assertNotIn("upload-artifact", text)
+        self.assertNotIn("upload-artifact", backup)
+        self.assertTrue(uploads_only_prepared_sbom(check))
+
+    def test_check_workflow_may_upload_only_the_prepared_sbom(self) -> None:
+        """SEC-RW-10: the documented upload is accepted; another path or a second upload is not."""
+        applied = with_documented_lines((WORKFLOWS / "check.yml").read_text(encoding="utf-8"))
+        self.assertIn("upload-artifact", applied)
+        self.assertTrue(uploads_only_prepared_sbom(applied))
+        path = "path: build/upload/sbom.cdx.json\n"
+        upload = applied[applied.index("      - name: Upload the SBOM\n") :]
+        for label, changed in (
+            ("original SBOM", applied.replace(path, "path: build/sbom.cdx.json\n")),
+            ("whole folder", applied.replace(path, "path: build/upload\n")),
+            ("path list", applied.replace(path, "path: |\n            build/upload/sbom.cdx.json\n            .\n")),
+            ("second path", applied + "          path: .\n"),
+            ("second upload", applied + upload),
+        ):
+            with self.subTest(case=label):
+                self.assertNotEqual(changed, applied)
+                self.assertFalse(uploads_only_prepared_sbom(changed))
+
+    def test_review_names_the_only_artifact(self) -> None:
+        """SEC-RW-11: the review says which artifact check.yml may upload."""
+        self.assertNotIn("or uploads an artifact today", self.text)
+        self.assertIn("uploads only the SBOM that `scripts/prepare_sbom_artifact.py` cleaned", self.text)
 
     def test_names_workflows_and_secret_loader(self) -> None:
         """SEC-RW-06: the review is grounded in the files that exist in this repository."""

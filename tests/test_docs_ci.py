@@ -10,6 +10,50 @@ WORKFLOW = ROOT / ".github" / "workflows" / "check.yml"
 RT = chr(34) + "$RUNNER_TEMP/gitleaks" + chr(34)
 SHA = "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba"
 URL = "https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz"
+HANDOFF = ROOT / "HANDOFF_TO_CLAUDE.md"
+HANDOFF_HEADING = "## Workflow lines for the SBOM upload"
+PLAIN_ENDING = "      - name: Run checks\n        run: sh scripts/check.sh\n"
+# The only other accepted ending. The pin stays open here because the owner
+# confirms it; test_actions_are_pinned_to_commit_shas checks its form.
+UPLOAD_ENDING = """\
+      - name: Run checks
+        shell: bash
+        run: |
+          set -o pipefail
+          sh scripts/check.sh 2>&1 | tee "$RUNNER_TEMP/check-output.log"
+      - name: Prepare the SBOM for upload
+        run: python3 scripts/prepare_sbom_artifact.py --log "$RUNNER_TEMP/check-output.log"
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@PIN
+        with:
+          name: sbom-${{ matrix.python-version }}
+          path: build/upload/sbom.cdx.json
+          if-no-files-found: error
+"""
+UPLOAD_PIN = re.compile(r"(?<=uses: actions/upload-artifact@)[0-9a-f]{40} # v\d+\.\d+\.\d+$", re.M)
+
+
+def documented_lines() -> str:
+    section = HANDOFF.read_text(encoding="utf-8").split(HANDOFF_HEADING + "\n", 1)[1].split("\n## ", 1)[0]
+    blocks = re.findall(r"^```yaml\n(.*?)^```$", section, re.M | re.S)
+    assert len(blocks) == 1, "the handoff section has exactly one yaml block"
+    return str(blocks[0])
+
+
+def with_documented_lines(workflow: str) -> str:
+    """The workflow with its last step replaced; unchanged once the owner has applied the lines."""
+    if workflow.endswith(PLAIN_ENDING):
+        return workflow.removesuffix(PLAIN_ENDING) + documented_lines()
+    return workflow
+
+
+def ending_problem(workflow: str) -> str | None:
+    """Say why the workflow does not end with the checks, or with the checks, the preparation and the upload."""
+    code = re.sub(r"^\s*#.*$", "", workflow, flags=re.M)
+    if code.count("scripts/check.sh") != 1:
+        return "check.sh does not run exactly once"
+    ending = UPLOAD_PIN.sub("PIN", workflow.rstrip() + "\n")
+    return None if ending.endswith(("\n" + PLAIN_ENDING, "\n" + UPLOAD_ENDING)) else "unexpected last steps"
 
 
 class DocsCiTests(unittest.TestCase):
@@ -125,10 +169,29 @@ class DocsCiTests(unittest.TestCase):
         )
 
     def test_workflow_ends_with_check_script(self) -> None:
-        """DOCS-CI-07: the last workflow line runs sh scripts/check.sh."""
-        y = self.yaml()
+        """DOCS-CI-07: check.sh runs once, followed by nothing or only by the SBOM preparation and upload."""
+        self.assertIsNone(ending_problem(self.yaml()))
 
-        self.assertIsNotNone(re.search(r"run: sh scripts/check\.sh\s*\Z", y))
+    def test_other_endings_are_rejected(self) -> None:
+        """DOCS-CI-15: a dropped safeguard, another step or another upload path is not an accepted ending."""
+        y = self.yaml()
+        extra = "      - name: Extra\n        run: echo extra\n"
+        rejected = [y + extra, y.replace("      - name: Run checks\n", PLAIN_ENDING + "      - name: Run checks\n")]
+        applied = with_documented_lines(y)
+        for old, new in (
+            ("          set -o pipefail\n", ""),
+            ("        shell: bash\n", ""),
+            (" 2>&1 | tee", " | tee"),
+            ("path: build/upload/sbom.cdx.json", "path: build"),
+            ("if-no-files-found: error", "if-no-files-found: ignore"),
+            ("      - name: Upload the SBOM\n", extra + "      - name: Upload the SBOM\n"),
+            ("      - name: Upload the SBOM\n", "      - name: Upload the SBOM\n        if: always()\n"),
+        ):
+            self.assertIn(old, applied)
+            rejected.append(applied.replace(old, new))
+        for number, workflow in enumerate(rejected):
+            with self.subTest(case=number):
+                self.assertIsNotNone(ending_problem(workflow))
 
     def test_doc_names_install_path_hook_and_later_gates(self) -> None:
         """DOCS-CI-08: the doc names the install path, the hook command and the deferred gates."""
@@ -153,6 +216,24 @@ class DocsCiTests(unittest.TestCase):
             self.assertIn(needle, before)
         self.assertNotIn("dependency vulnerability", after)
         self.assertIn("uploading the SBOM as a CI artifact", after)
+        self.assertIn("secret scanning of CI logs and artifacts", after)
+
+    def test_doc_describes_sbom_preparation(self) -> None:
+        """DOCS-CI-16: the doc describes the script, points at the handoff lines and states the scan's limits."""
+        for needle in (
+            "scripts/prepare_sbom_artifact.py --log FILE",
+            HANDOFF_HEADING.removeprefix("## "),
+            "cannot hide a secret that was printed",
+            "does not run when the checks fail",
+        ):
+            self.assertIn(needle, self.text)
+
+    def test_handoff_lines_are_the_accepted_ending(self) -> None:
+        """DOCS-CI-17: the handoff documents exactly the accepted lines and how to confirm the pin."""
+        self.assertEqual(UPLOAD_PIN.sub("PIN", documented_lines()), UPLOAD_ENDING)
+        self.assertIn(
+            "gh api repos/actions/upload-artifact/git/ref/tags/v4.6.2 --jq .object.sha", HANDOFF.read_text(encoding="utf-8")
+        )
 
     def test_doc_describes_optional_check_steps(self) -> None:
         """DOCS-CI-10: the doc says ShellCheck and the inventory validator are skipped when absent."""
@@ -171,6 +252,15 @@ class DocsCiTests(unittest.TestCase):
         for text in (self.text, self.workflow):
             self.assertNotIn(chr(0x2013), text)
             self.assertNotIn(chr(0x2014), text)
+
+
+class DocumentedUploadWorkflowTests(DocsCiTests):
+    """Every rule above also holds for the workflow with the handoff lines applied."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.workflow = with_documented_lines(self.workflow)
+        self.assertIn("actions/upload-artifact@", self.workflow)
 
 
 if __name__ == "__main__":

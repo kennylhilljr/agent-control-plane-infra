@@ -4,7 +4,26 @@
 
 ## SBOM
 
-The SBOM stage generates a CycloneDX 1.6 SBOM of the `python3` environment with `cyclonedx-py` from the `cyclonedx-bom` package in the `dev` extra: `python3 -m cyclonedx_py environment --pyproject pyproject.toml --output-reproducible -o build/sbom.cdx.json`. `pyproject.toml` supplies the root component, so the SBOM covers this package and every installed requirement, including the extras. The stage removes an old `build/sbom.cdx.json` first, so a generator that writes nothing cannot pass on a stale file, and then runs `scripts/check_sbom.py build/sbom.cdx.json`. That checker fails unless the file is strict JSON with `bomFormat` `CycloneDX`, a `specVersion`, a `metadata.component` naming the project, and a `components` list that names the project and every requirement of every extra in `pyproject.toml` (names compared after PEP 503 normalization). The package itself is listed only when it is installed, so install with `python3 -m pip install -e ".[dev]"`. Like the other dev tool stages, a missing `cyclonedx_py` module fails the stage unless `ALLOW_NO_DEV_TOOLS=1` is set. `build/` is in `.gitignore`: the SBOM records the local checkout path, so it is never committed. CI does not upload it as an artifact yet; that needs a workflow change.
+The SBOM stage generates a CycloneDX 1.6 SBOM of the `python3` environment with `cyclonedx-py` from the `cyclonedx-bom` package in the `dev` extra: `python3 -m cyclonedx_py environment --pyproject pyproject.toml --output-reproducible -o build/sbom.cdx.json`. `pyproject.toml` supplies the root component, so the SBOM covers this package and every installed requirement, including the extras. The stage removes an old `build/sbom.cdx.json` first, so a generator that writes nothing cannot pass on a stale file, and then runs `scripts/check_sbom.py build/sbom.cdx.json`. That checker fails unless the file is strict JSON with `bomFormat` `CycloneDX`, a `specVersion`, a `metadata.component` naming the project, and a `components` list that names the project and every requirement of every extra in `pyproject.toml` (names compared after PEP 503 normalization). The package itself is listed only when it is installed, so install with `python3 -m pip install -e ".[dev]"`. Like the other dev tool stages, a missing `cyclonedx_py` module fails the stage unless `ALLOW_NO_DEV_TOOLS=1` is set. `build/` is in `.gitignore`: the SBOM records the local checkout path, so it is never committed. CI does not upload it as an artifact yet; that needs a workflow change by the owner (see the next section).
+
+## SBOM upload preparation
+
+`python3 scripts/prepare_sbom_artifact.py --log FILE [--sbom build/sbom.cdx.json] [--output build/upload/sbom.cdx.json]` turns the SBOM into a file that is safe to upload. `FILE` is the captured output of `scripts/check.sh`. The workflow does not call the script yet. The exact lines for the owner to apply are in `HANDOFF_TO_CLAUDE.md` under "Workflow lines for the SBOM upload".
+
+The script works in this order and stops at the first step that fails:
+
+1. It refuses an output path that is the same file as the SBOM or the log, then removes an old output file, so a failed run leaves nothing to upload.
+2. It reads the log and the SBOM. A missing, unreadable or empty file fails.
+3. It makes a cleaned copy in memory: `externalReferences` entries and package URL qualifiers that hold a `file:` URL or a local absolute path are dropped, and the repository root and the home folder become `<local-path>` in every other string. Equal strings are rewritten equally, so `bom-ref` values and dependency references still match; two different `bom-ref` values that would become equal fail.
+4. It fails when a string or member name of the copy, also after percent-decoding, still holds a `file:` URL, the repository root, the home folder or a home folder path that names a user. Member names are checked but not rewritten.
+5. It validates the copy with the functions in `scripts/check_sbom.py`.
+6. It scans the log, the original SBOM and the copy with built-in patterns for private keys and common API tokens.
+7. It runs `gitleaks dir` on the log and the copy in a private temporary folder, with a timeout, and always removes the folder. A missing gitleaks fails unless `ALLOW_NO_GITLEAKS=1` is set.
+8. It writes the output atomically.
+
+It exits 0 on success and 1 on any failure, usage errors included. A finding is printed as an input label, a line number and a fixed rule name, for example `log line 12: github-token`; matched text, file contents, gitleaks output and exception text are never printed. Line numbers for `cleaned SBOM` refer to the copy, which is not kept on failure.
+
+The scan has two limits. It runs after the log was already shown in the job, so it blocks the upload but cannot hide a secret that was printed: revoke that secret and delete the run's log. It also does not run when the checks fail, because the job stops before it, so the log of a failed run is not scanned.
 
 ## Coverage gates
 
@@ -70,6 +89,6 @@ The validator is `src/agent_platform/schema.py`, standard library only. It imple
 
 These gates from MIGRATION_SPEC section 12 are still deferred (lint, type checking and the formatter now run in `scripts/check.sh`). Each one needs its own change once the tooling is chosen.
 
-- uploading the SBOM as a CI artifact (SBOM generation runs in `scripts/check.sh`, see above)
+- uploading the SBOM as a CI artifact (SBOM generation runs in `scripts/check.sh` and the preparation script exists, see above; the upload waits for the owner's workflow change)
 - schema validation for handoffs and task files (in `openclaw-ecc-orchestrator`; inventory output and backup manifests are validated here, see above)
-- secret scanning of CI logs and artifacts
+- secret scanning of CI logs and artifacts (`scripts/prepare_sbom_artifact.py` does it for the check log and the SBOM once the owner's workflow change calls it)

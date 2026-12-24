@@ -70,6 +70,34 @@ Use the minimum implementation that satisfies the spec. Add tests before behavio
 - Every mutating operation needs a dry run/preflight where practical and a rollback path.
 - Do not commit or push unless the operator explicitly requests it.
 
+## Workflow lines for the SBOM upload
+
+These lines are for the owner to apply; agents do not edit `.github/workflows/`. They replace the last step of `.github/workflows/check.yml` (`Run checks`), and nothing follows them. `docs/ci.md` describes `scripts/prepare_sbom_artifact.py`.
+
+```yaml
+      - name: Run checks
+        shell: bash
+        run: |
+          set -o pipefail
+          sh scripts/check.sh 2>&1 | tee "$RUNNER_TEMP/check-output.log"
+      - name: Prepare the SBOM for upload
+        run: python3 scripts/prepare_sbom_artifact.py --log "$RUNNER_TEMP/check-output.log"
+      - name: Upload the SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom-${{ matrix.python-version }}
+          path: build/upload/sbom.cdx.json
+          if-no-files-found: error
+```
+
+Confirm the pinned commit first. It was not checked against GitHub during planning, so do not apply the lines unless this prints the same SHA:
+
+```bash
+gh api repos/actions/upload-artifact/git/ref/tags/v4.6.2 --jq .object.sha
+```
+
+`set -o pipefail` keeps a failed check failing the job although its output goes through `tee`. `tests/test_docs_ci.py` and `tests/test_docs_remote_workers.py` accept the workflow with or without these lines and reject other steps after the checks and other upload paths. After applying them, update the sentences in `docs/ci.md` and `docs/security/remote-workers.md` that say the upload is waiting.
+
 ## Validation before reporting progress
 
 ```bash
