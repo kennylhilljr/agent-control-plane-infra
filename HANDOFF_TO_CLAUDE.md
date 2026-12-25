@@ -1,74 +1,49 @@
 # Handoff to Claude: ECC + OpenClaw Agent Platform Migration
 
-Continue implementing the approved migration described by `MIGRATION_SPEC.md` and tracked in `TODO.md`. The operator has explicitly approved the full specification and its non-destructive implementation actions. Preserve safety gates for credentials, destructive operations, human identity/roles, merges, and external publication.
+Current as of 2026-12-24. `TODO.md` is the ledger; if it and this page differ, follow the ledger.
+
+## Where to start
+
+Read `AGENTS.md`, then `MIGRATION_SPEC.md`, `TODO.md` and `USER_ACTIONS.md`. Read each repository's `AGENTS.md` before editing it.
 
 ## Repositories
 
-- Infrastructure: `/Users/bkh223/Documents/GitHub/agent-control-plane-infra`
-- Runtime: `/Users/bkh223/Documents/GitHub/openclaw-ecc-orchestrator`
-- Pilot application: `/Users/bkh223/Documents/GitHub/my-research-mcp-server`
-- Legacy, read-only until pilot succeeds: `/Users/bkh223/Documents/GitHub/agent-engineers`
-- Backups: `/Users/bkh223/AgentPlatformBackups`
+- `agent-control-plane-infra` (this repository): plan, ledger, runbooks, evidence and CLI
+- `openclaw-ecc-orchestrator`: the runtime
+- `research-mcp`: the pilot project
 
-Read these first:
+## What is done
 
-1. `MIGRATION_SPEC.md`
-2. `TODO.md`
-3. `USER_ACTIONS.md`
-4. Repository `AGENTS.md` files before editing each repository
+- Claude, Codex, Gemini and Groq passed runner certification on 2026-12-19; those certifications expire on 2026-12-26.
+- The orchestrator runtime is built and the OpenClaw round trip passed on 2026-10-18. A few Phase 4 items are still in progress.
+- The first pilot milestone is complete and its report is published (`docs/pilot-report-research-mcp.md`).
+- Agent-Engineers is archived on GitHub (2026-12-19) and its dependency report is committed. Shutdown, rotation and removal work is still open.
+- Runbooks, weekly recertification, the CI gates, property-based tests and the SBOM preparation script are in place.
+- The last definition-of-done check (`docs/definition-of-done.md`) found the migration not finished.
 
-## Verified completed work
+## Open owner decisions and actions
 
-- OpenClaw upgraded and validated at `2026.9.6`; gateway, UI, sessions, devices, jobs, and plugins are healthy.
-- OpenClaw gateway tokens migrated to its protected SQLite secret store. `openclaw secrets audit --check --json` is clean.
-- Backups and disposable restore rehearsal pass. See `inventories/openclaw-2026.9.6-validation.json`.
-- Codex CLI repaired under native arm64 Node 24.16.0: `codex-cli 0.158.0-alpha.7`, authenticated through ChatGPT.
-- Claude Code repaired under native arm64 Node 24.16.0: version `2.1.281`.
-- ECC installed natively in Claude as `ecc@ecc` version `2.2.2`, user scope, enabled. Its manifest defaults to hooks enabled with the `standard` profile.
-- ECC marketplace added to Codex and native `ecc@ecc` version `2.2.2` installed and enabled.
-- Kimi ECC project surface installed in the runtime repo at `.kimi-code/` using `ecc-universal@2.2.1`, profile `core`. Kimi hooks were correctly skipped because the adapter does not support them.
-- Infrastructure unit tests previously passed: `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
-- Gitleaks passes for the new repositories. Legacy Agent-Engineers has 23 findings requiring credential triage; do not print, move, delete, or commit those secrets.
+- #63: name the human operators and their roles.
+- #65: decide on remote access.
+- #72: approve the pilot's platform corrections and wider rollout.
+- #77, #78: disable the Agent-Engineers daemons, startup items, schedules and integrations.
+- #79: rotate the migrated credentials; #107 then records the host verification.
+- #117: accept or roll back OpenClaw 2026.11.3.
+- #66: clear the audit findings (`USER_ACTIONS.md`, Credentials item 10).
+- SBOM upload: apply the workflow lines below.
+- Retired Kimi key: revoke it at the provider (`USER_ACTIONS.md`, Provider retention decisions item 3).
 
-## Immediate reconciliation work
+## Unverified without the host
 
-1. Verify all three ECC installations and record sanitized evidence:
-   - `source ~/.nvm/nvm.sh && nvm use default`
-   - `claude --version`
-   - `claude plugin list --json`
-   - `codex --version`
-   - `codex plugin list --json`
-   - inspect `openclaw-ecc-orchestrator/.kimi-code/ecc-install-state.json`
-2. Update `TODO.md` Phase 2 accurately. Kimi credential remains unconfigured and must stay pending.
-3. Update `USER_ACTIONS.md`: the Claude user scope, standard hooks, native Codex plugin, and Kimi project surface were approved and installed on 2026-09-24. Remove the stale statement that installation is pending approval.
-4. Run secret scans and tests after documentation changes.
-5. The old directories below are duplicate manual Skillfish convention skills, not ECC 2.x:
-   - `~/.claude/skills/everything-claude-code`
-   - `~/.codex/skills/everything-claude-code`
-   Verify their `.skillfish.json` markers, archive them under the approved backup root, and move them out of active skill paths only after native ECC verification. Do not use destructive deletion.
+- Which OpenClaw version the Gateway runs now.
+- Current plugin registrations, and the real output shape of `codex plugin list --json`.
+- Whether the runners recertify after 2026-12-26.
+- Which Agent-Engineers consumers still run (last scanned 2026-12-20) and whether the repository is still archived.
+- Whether the second pilot milestone has moved since 2026-12-18.
 
-## Then continue the specification
+## Check command
 
-Implement the runtime in small, test-driven slices, following Phase 3 and Phase 4 order:
-
-1. Runner readiness probes and certification for Claude, Codex, Gemini, Groq, OpenRouter, and optionally Kimi.
-2. Dynamic provider/model discovery. Do not hard-code retired Groq model IDs.
-3. Cost-aware routing that automatically chooses economical models for low-risk tasks, with capability/risk-based escalation and independent review for high-risk work.
-4. Versioned task, handoff, routing, budget, status, and verification schemas.
-5. Durable DAG/run state, isolated Git worktrees, process streaming/cancellation, gates, reviewer assignment, conflict prediction, and merge queue.
-6. OpenClaw integration for progress, approvals, attention events, and later multiplayer agent reconciliation.
-
-Use the minimum implementation that satisfies the spec. Add tests before behavior. Do not start the research MCP pilot until runner/runtime gates pass. Do not retire Agent-Engineers until the pilot succeeds and credentials are rotated.
-
-## Important constraints
-
-- Never expose credential values in output, Git, prompts, reports, or handoffs.
-- Do not infer Kimi credentials, human operator identities, approval roles, OpenRouter source-code policy, or remote-access topology.
-- Keep Windsurf and Pi out of active routes.
-- Routine direct OpenAI API coding should remain disabled in favor of subscription-backed Codex.
-- Use `apply_patch` for file edits. Preserve unrelated user changes.
-- Every mutating operation needs a dry run/preflight where practical and a rollback path.
-- Do not commit or push unless the operator explicitly requests it.
+Run `sh scripts/check.sh` before opening a pull request. Commit and pull request rules are in `AGENTS.md`.
 
 ## Workflow lines for the SBOM upload
 
@@ -97,17 +72,3 @@ gh api repos/actions/upload-artifact/git/ref/tags/v4.6.2 --jq .object.sha
 ```
 
 `set -o pipefail` keeps a failed check failing the job although its output goes through `tee`. `tests/test_docs_ci.py` and `tests/test_docs_remote_workers.py` accept the workflow with or without these lines and reject other steps after the checks and other upload paths. After applying them, update the sentences in `docs/ci.md` and `docs/security/remote-workers.md` that say the upload is waiting.
-
-## Validation before reporting progress
-
-```bash
-cd /Users/bkh223/Documents/GitHub/agent-control-plane-infra
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-gitleaks dir . --no-banner --redact --exit-code 1
-
-cd /Users/bkh223/Documents/GitHub/openclaw-ecc-orchestrator
-gitleaks dir . --no-banner --redact --exit-code 1
-git status --short
-```
-
-Continue autonomously until a genuinely manual choice, credential entry, destructive action, merge, or external publication is required. Keep `TODO.md` current as the durable ledger.

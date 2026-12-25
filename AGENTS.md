@@ -2,7 +2,7 @@
 
 This repository holds the migration plan and a small standard-library Python CLI for an ECC + OpenClaw agent platform. The CLI has three subcommands: `inventory` writes a sanitized report of local tools, providers and repositories, `backup` creates and verifies an OpenClaw state checkpoint, and `retire-agent-engineers verify` checks on the operator's host that the retired Agent-Engineers credentials are rejected, their replacements work and no active consumer remains (Phase 7, issue #80). Runtime orchestration lives in a separate repository, `openclaw-ecc-orchestrator`.
 
-Before changing code, the CLI, `MIGRATION_SPEC.md` or the safety rules below, read `MIGRATION_SPEC.md` (target design and section 6 safety invariants), `TODO.md` (the status ledger) and `USER_ACTIONS.md` (decisions reserved for the operator). Documentation-only changes (README text and diagrams, typo fixes, `docs/` prose, this file) need no such review: make the change, check it renders, and open the PR. `HANDOFF_TO_CLAUDE.md` has the latest handoff notes; its absolute paths refer to the operator's machine.
+Before changing code, the CLI, `MIGRATION_SPEC.md` or the safety rules below, read `MIGRATION_SPEC.md` (target design and section 6 safety invariants), `TODO.md` (the status ledger) and `USER_ACTIONS.md` (decisions reserved for the operator). Documentation-only changes (README text and diagrams, typo fixes, `docs/` prose, this file) need no such review: make the change, check it renders, and open the PR. `HANDOFF_TO_CLAUDE.md` has the current handoff: where to start, what is done, open owner decisions and what is unverified without the host.
 
 ## Layout
 
@@ -13,9 +13,10 @@ Before changing code, the CLI, `MIGRATION_SPEC.md` or the safety rules below, re
 - `src/agent_platform/retirement.py` holds the `retire-agent-engineers verify` command: the names-only manifest and dotenv parsers, the provider probes, the runner certification check, the dependency scan wrapper and the evidence validator.
 - `src/agent_platform/schema.py` is a standard-library validator for the JSON Schema subset used by `schemas/`.
 - `schemas/` holds the JSON Schemas for inventory output, backup manifests and other committed evidence.
-- `tests/` has `unittest` test cases for inventory and backup; `tests/adversarial/` holds the table-driven dry-run no-mutation and adversarial tests (MIGRATION_SPEC section 12).
+- `tests/` has `unittest` test cases for inventory and backup; `tests/adversarial/` holds the table-driven dry-run no-mutation and adversarial tests (MIGRATION_SPEC section 12). The `test_property_*.py` modules there are seeded property tests for redaction, archive paths and subprocess arguments; `tests/adversarial/_properties.py` generates the cases from a fixed default seed, `AGENT_PLATFORM_PROPERTY_SEED` overrides it, and a failure prints the seed and a rerun command.
 - `inventories/` stores sanitized evidence JSON that is committed to Git.
 - `scripts/scan_agent_engineers_deps.py` is the read-only Agent-Engineers dependency scan (Phase 7). It writes sanitized evidence with `--output`, never loads, unloads, edits or kills anything, and never uses sudo. With `--expect-none` it exits 4 when coverage is incomplete, 3 when active or possibly active consumers remain, and 5 when only the permitted root or admin gaps remain (0 with `--accept-permitted-gaps`). Its tests use fakes for every command and temporary folders for every path.
+- `scripts/prepare_sbom_artifact.py` makes a copy of the SBOM without local paths, validates it, scans it, the original and the `scripts/check.sh` log for secrets, and writes the output only when all of that passes (see `docs/ci.md`). The workflow does not run it yet; the owner applies the lines in `HANDOFF_TO_CLAUDE.md`.
 
 ## Setup
 
@@ -25,6 +26,8 @@ Nothing to install. `pyproject.toml` requires Python 3.11.4 or newer, because th
 python3 --version
 ./bin/agent-platform --help
 ```
+
+`inventory --dry-run` runs the same discovery but creates no folder and writes no file. `--verbose` on `inventory` and `backup` prints one line per stage to stderr and leaves stdout unchanged. `docs/cli-reference.md` lists every option.
 
 ## Tests and checks
 
@@ -44,7 +47,7 @@ python3 -m unittest discover -s tests -v
 
 Each test module puts the repository `src/` directory on `sys.path` itself, so bare discovery and direct runs such as `python3 tests/test_inventory.py` work without a `PYTHONPATH` prefix (the older `PYTHONPATH=src` form still works). The tests are standard library `unittest` cases, so the command above needs no packages. `tests/test_tmpdirs.py` reruns the full suite in fresh subprocesses with `TMPDIR=/tmp` and with `TMPDIR` under a disposable home's `.openclaw/tmp`, so both temporary-directory setups are covered by the suite itself; it never touches real OpenClaw state. pytest also runs them, using the settings in `pyproject.toml`, once the optional `test` extra is installed (`python3 -m pip install -e ".[test]"`). `__pycache__/` and `*.pyc` are ignored by Git.
 
-ruff (lint rules `E`, `F`, `W`, `B`, `I`, and the formatter with `line-length = 130`), mypy (`strict = true`) and coverage are configured in `pyproject.toml`. Format code with `python3 -m ruff format .` before committing; `scripts/check.sh` fails on unformatted files. The handoff notes ask for a secret scan before reporting progress; `scripts/check.sh` runs it, and it also runs on its own:
+ruff (lint rules `E`, `F`, `W`, `B`, `I`, and the formatter with `line-length = 130`), mypy (`strict = true`) and coverage are configured in `pyproject.toml`. Format code with `python3 -m ruff format .` before committing; `scripts/check.sh` fails on unformatted files. `scripts/check.sh` runs the secret scan, and it also runs on its own:
 
 ```bash
 gitleaks dir . --no-banner --redact --exit-code 1
@@ -92,6 +95,8 @@ Review bots read this file on every PR and treat a broken rule as a defect. Each
 - Backups do not follow symlinks during traversal. The supplied source root itself is resolved first; inside it, a symlink is recorded in the manifest's `symlinks` map with its target and left out of the archive, and symlinked folders are not entered. The top-level `logs/` and `tmp/` folders are skipped, and a backup folder that overlaps the source is refused. The overlap check compares file identity (`st_dev`/`st_ino` of each existing ancestor), not path text, so a case-variant spelling on a case-insensitive volume is caught.
 - `verify_archive` first checks that the archive is one strict gzip member (gzip magic, deflate method, no reserved FLG bits, a matching header CRC when FHCRC is set, no bytes after the trailer) and decompresses the whole stream so the gzip CRC and length trailer are checked, and raises a `ValueError` starting with `Archive compressed stream is corrupt` when that fails. It then rejects absolute member names, names with a `..` part, and symlink, hard link and device members before it extracts anything, then restores into a new folder beside the archive (or under `restore_root` when given), removes that folder after extraction and hashing (best effort when either raises) and then compares checksums.
 - With `--encrypt-to`, `BackupManager` builds and restore-checks the plaintext archive in a new 0700 staging folder that does not overlap the backup root or look synchronized (inside the source only under an excluded top-level folder), runs age through its injected `run` callable with a recipient-validated argument tuple, copies only the age-headed ciphertext into the checkpoint and removes the staging folder pass or fail; a success whose staging folder cannot be removed raises `OSError` instead. Without it, a destination whose path looks synchronized, or that `is_on_local_filesystem` cannot confirm is on a local mount (it runs `mount` through the same injected `run` and matches the destination's `st_dev` against mount points listed as local, failing closed on any error or unsupported platform), is refused unless `--allow-unencrypted` is given. Tests answer `mount` with a fake, never the real tool.
+- A `claude` or `codex` plugin list that is missing, fails, times out or cannot be read is reported as `unknown`, never `absent`.
+- `--verbose` lines from `inventory` and `backup` hold only fixed text, statuses and counts, never collected strings or paths.
 - JSON is written with `indent=2` and `sort_keys=True`: inventory files, backup manifests, CLI envelopes and the `scripts/check_inventories.py` findings.
 
 ## Safety rules
@@ -101,6 +106,6 @@ Review bots read this file on every PR and treat a broken rule as a defect. Each
 - Do not run `backup` against the real `~/.openclaw` or run `inventory` against the real machine unless the operator asks. With no `--output`, `inventory` overwrites the tracked `inventories/latest.json`.
 - Use `backup --dry-run` before any real backup. Do not add restores, upgrades or cleanup that delete data; every mutation needs a dry run or preflight and a rollback path.
 - Treat the legacy Agent-Engineers repository as read-only.
-- Do not guess Kimi credentials, operator identities, approval roles, OpenRouter source-code policy or remote-access topology.
+- Do not guess operator identities, approval roles, OpenRouter source-code policy or remote-access topology. Kimi is retired (#59, #60): do not add it back to any route or load its key.
 - Commit and push on a branch and open a PR as your bot. Merge it yourself when it is documentation-only or a low-risk change covered by passing tests; changes to `MIGRATION_SPEC.md`, the safety invariants or anything in `USER_ACTIONS.md` wait for the operator. Never push to `main` directly.
 - Keep `TODO.md` current when work changes migration status.

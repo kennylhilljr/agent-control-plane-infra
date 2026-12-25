@@ -12,7 +12,7 @@
 
 AI coding agents change a lot of code quickly, which is useful until one of them changes the wrong thing. This repository holds the plan for running a team of agents safely, plus the tools that make each risky step checkable and reversible.
 
-The platform it supports replaces Agent-Engineers, a large custom system whose integrations had gone stale. The replacement uses maintained parts. OpenClaw handles sessions, approvals and the operator UI. ECC supplies shared skills, roles and review rules. Native coding tools such as Claude Code and Codex edit the repositories. Cheaper models such as Gemini Flash and Groq take small, low-risk jobs, and the router picks the cheapest model that can do each one. Every change lands through a Git branch, its own worktree and a pull request.
+The platform it supports is the successor to Agent-Engineers, a large custom system whose integrations had gone stale and which is now archived. The replacement uses maintained parts. OpenClaw handles sessions, approvals and the operator UI. ECC supplies shared skills, roles and review rules. Native coding tools such as Claude Code and Codex edit the repositories. Cheaper models such as Gemini Flash and Groq take small, low-risk jobs, and the router picks the cheapest model that can do each one. Every change lands through a Git branch, its own worktree and a pull request.
 
 This repository does not run agents, dispatch work or hold credentials. The runtime lives in [openclaw-ecc-orchestrator](https://github.com/kennylhilljr/openclaw-ecc-orchestrator). What you find here:
 
@@ -34,7 +34,7 @@ This repository does not run agents, dispatch work or hold credentials. The runt
 
 ## Where the project stands
 
-As of 2026-12-20, the migration is not finished. The plan has 15 completion conditions. The last full check, on 2026-12-18, found 4 met, 3 partly met and 8 not met ([`docs/definition-of-done.md`](docs/definition-of-done.md)). A few rows are older than the ledger entries that followed them, such as the pilot report and the GitHub archiving of Agent-Engineers, so the page needs a recheck before anyone calls the migration complete. Issue #97, which asked for that check, is closed.
+As of 2026-12-24, the migration is not finished. The plan has 15 completion conditions. The last check, on 2026-12-24, found 5 met, 6 partly met and 4 not met ([`docs/definition-of-done.md`](docs/definition-of-done.md)). It used committed evidence only and made no live checks.
 
 The spec ([`MIGRATION_SPEC.md`](MIGRATION_SPEC.md), created 2026-09-23) still carries the status line "Draft for implementation". The owner approved it for implementation, and the delivery rules in [TEAM-DELIVERY v8](docs/TEAM-DELIVERY-v8.md) were approved on 2026-10-29, so treat the spec as the working plan. Two parts are out of date: the section 3 table of installed versions, which dates from the start of the migration, and its references to Kimi, which was retired on 2026-12-17. Changes to the spec wait for the owner, so the status line has not been updated.
 
@@ -47,10 +47,10 @@ The spec ([`MIGRATION_SPEC.md`](MIGRATION_SPEC.md), created 2026-09-23) still ca
 | 4. Orchestrator runtime | Built in [openclaw-ecc-orchestrator](https://github.com/kennylhilljr/openclaw-ecc-orchestrator). A few items are still in progress. |
 | 5. Agents and multiplayer | Roster and approval rights are decided. Operator identities, spending limits, fallbacks, audit checks and remote access are open. |
 | 6. Pilot (Research MCP v2) | The first milestone is complete (23 of 23 units merged). The second has stalled at 5 of 31. The report of 2026-12-18 shows 3 of 7 targets missed. Rollout approval is open (#72). |
-| 7. Retire Agent-Engineers | GitHub shows the repository archived. The dependency report, daemon shutdown and credential rotation are open (#74, #77 to #79). |
-| 8. Production readiness | Runbooks, weekly recertification and the CI gates are done. Property-based tests and an SBOM upload are open. |
+| 7. Retire Agent-Engineers | GitHub shows the repository archived. The dependency report is done (#74). Daemon shutdown (#77, #78), credential rotation (#79) and removal from routing and documentation (#81) are open. |
+| 8. Production readiness | Runbooks, weekly recertification, the CI gates and property-based tests are done. The SBOM preparation script exists, and the upload waits for the owner's workflow change. Adding application repositories (#92) is open. |
 
-The ledger counts 67 items done, 8 in progress, 4 blocked and 21 not started, with 17 open issues. Decisions waiting on the owner include rotating the credentials found in the legacy repository (#79), accepting or rolling back OpenClaw 2026.11.3 (#117), approving the pilot corrections (#72) and revoking the retired Kimi key at the provider. [`USER_ACTIONS.md`](USER_ACTIONS.md) has the full list.
+The ledger counts 67 items done, 10 in progress, 4 blocked and 19 not started, with 14 open issues. Decisions waiting on the owner include rotating the credentials found in the legacy repository (#79), accepting or rolling back OpenClaw 2026.11.3 (#117), approving the pilot corrections (#72) and revoking the retired Kimi key at the provider. [`USER_ACTIONS.md`](USER_ACTIONS.md) has the full list.
 
 ## Versions
 
@@ -98,7 +98,8 @@ flowchart LR
 | [skills-catalog](https://github.com/kennylhilljr/skills-catalog) | Shared, de-duplicated agent skills | In use |
 | [research-mcp](https://github.com/kennylhilljr/research-mcp) | Research MCP v2, the pilot project | Pilot, first milestone complete |
 | [my-research-mcp-server](https://github.com/kennylhilljr/my-research-mcp-server) | Research MCP v1 | Legacy, read-only |
-| [Agent-Engineers](https://github.com/kennylhilljr/Agent-Engineers) | The platform being replaced | Archived on GitHub, shutdown steps open |
+
+The earlier platform, [Agent-Engineers](https://github.com/kennylhilljr/Agent-Engineers), is archived on GitHub, and some of its shutdown steps are still open.
 
 ## Try it
 
@@ -125,7 +126,7 @@ echo hello > "$demo/state/example.txt"
 
 The result shows `"ok": true` and `"changed": false`, and the `backups` folder is still empty afterward.
 
-Run `inventory` and the real `backup` only on the host they describe, and send the inventory to a file outside the repository (`--output "$HOME/inventory.json"`). With no `--output`, `inventory` overwrites the tracked `inventories/latest.json`.
+Run `inventory` and the real `backup` only on the host they describe, and send the inventory to a file outside the repository (`--output "$HOME/inventory.json"`). With no `--output`, `inventory` overwrites the tracked `inventories/latest.json`. To see the report without writing any file, use `inventory --dry-run`.
 
 ## The three commands
 
@@ -173,6 +174,7 @@ The invariants behind these rules are in section 6 of [`MIGRATION_SPEC.md`](MIGR
 │   ├── check_inventories.py        # Leak and schema checker for inventories/
 │   ├── check_sbom.py               # SBOM validator
 │   ├── coverage_gate.py            # Diff coverage and non-decreasing coverage gates
+│   ├── prepare_sbom_artifact.py    # Cleans, scans and copies the SBOM for upload
 │   └── scan_agent_engineers_deps.py  # Read-only dependency scan for Phase 7
 ├── tests/                          # unittest suite, including tests/adversarial/
 ├── inventories/                    # Sanitized evidence committed to Git
@@ -193,7 +195,7 @@ The invariants behind these rules are in section 6 of [`MIGRATION_SPEC.md`](MIGR
 ├── MIGRATION_SPEC.md               # Target design and safety invariants
 ├── TODO.md                         # Phase ledger
 ├── USER_ACTIONS.md                 # Decisions that need the operator
-├── HANDOFF_TO_CLAUDE.md            # September handoff notes; TODO.md is current
+├── HANDOFF_TO_CLAUDE.md            # Short current handoff for the next agent
 └── pyproject.toml                  # Python floor, dev extra, ruff, mypy and coverage settings
 ```
 
